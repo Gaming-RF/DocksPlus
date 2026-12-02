@@ -24,3 +24,5 @@ and sizes. List with sizes: `catalog/widgets.toml` (entries with `desk` in `surf
 
 ## Gate (phase 6)
 Snapshot tests pass for every widget × size × appearance; real refresh rate measured and documented.
+
+**COSMIC:** layer-shell background surfaces; see `cosmic.md`.

@@ -1,4 +1,4 @@
-# CI: Linux lint + tests + headless GNOME e2e on every push and PR.
+# CI: Linux lint + tests + headless GNOME e2e, and the COSMIC applet build + smoke, on every push and PR.
 name: ci
 on: [push, pull_request]
 jobs:
@@ -17,3 +17,16 @@ jobs:
       - run: just lint
       - run: just test
       - run: just e2e
+
+  cosmic:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: "rustfmt, clippy" }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: "cosmic -> target\n. -> target" }
+      - uses: extractions/setup-just@v2
+      - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev libinput-dev libudev-dev libexpat1-dev libfontconfig-dev libfreetype-dev gnome-shell
+      - run: just cosmic-lint
+      - run: just cosmic-smoke

@@ -18,3 +18,5 @@ One `PanelMenu.Button` per item in `Main.panel` right box; fixed natural_width; 
 
 ## Gate (phase 2)
 Defaults < 1% CPU / ~12 MB.
+
+**COSMIC:** one panel applet per item; Timers built. See `cosmic.md`.

@@ -1,0 +1,16 @@
+[package]
+name = "dp-cosmic-applet"
+description = "COSMIC panel applet: DockPlus menu bar items (phase 1: Timers) via dockplusd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "dockplus-cosmic-applet"
+path = "src/main_applet.rs"
+
+[dependencies]
+dp-client.workspace = true
+libcosmic.workspace = true
+futures-util = "0.3"
+tokio = { version = "1", features = ["time", "macros"] }

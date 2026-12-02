@@ -111,7 +111,12 @@ impl Core {
 
 impl Drop for Core {
     fn drop(&mut self) {
-        self.shared.stop.store(true, Ordering::SeqCst);
+        // Set the flag under the lock: the scheduler holds it from its stop check until it waits,
+        // so the notify below cannot slip into that gap and be lost (that hung Drop forever).
+        {
+            let _guard = self.shared.state.lock().unwrap();
+            self.shared.stop.store(true, Ordering::SeqCst);
+        }
         self.shared.wake.notify_all();
         if let Some(h) = self.scheduler.take() {
             let _ = h.join();

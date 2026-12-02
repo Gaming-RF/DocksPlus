@@ -1,0 +1,13 @@
+[Desktop Entry]
+# COSMIC panel applet entry: X-CosmicApplet makes it addable in Settings > Desktop > Panel > Applets.
+Type=Application
+Name=DockPlus Timers
+Comment=Shared DockPlus timers in the panel
+Exec=dockplus-cosmic-applet
+Icon=alarm-symbolic
+Terminal=false
+NoDisplay=true
+Categories=COSMIC;
+Keywords=COSMIC;DockPlus;Timer;
+X-CosmicApplet=true
+X-OverflowPriority=10

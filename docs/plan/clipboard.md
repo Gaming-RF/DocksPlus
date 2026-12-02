@@ -40,3 +40,5 @@ and known password-manager windows.
 
 ## Gate (phase 2)
 Opens < 80 ms; no password-manager copy ever stored (1Password, Bitwarden, KeePassXC tested).
+
+**COSMIC:** data-control protocol + shortcut; see `cosmic.md`.

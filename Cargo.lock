@@ -291,6 +291,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "dp-client"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "zbus",
+]
+
+[[package]]
 name = "dp-codegen"
 version = "0.1.0"
 dependencies = [

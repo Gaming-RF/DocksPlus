@@ -37,3 +37,5 @@ index. Preview in pane; sushi if installed. Ask via Ollama if present. `inode/di
 
 ## Gate (phase 7)
 10,000-item folder scrolls smoothly; every destructive op undoable or confirmed.
+
+**COSMIC:** the GTK app as-is; see `cosmic.md`.

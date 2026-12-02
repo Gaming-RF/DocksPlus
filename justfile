@@ -50,17 +50,42 @@ cli *args: build
 e2e: build ext
     timeout -k 5 120 scripts/e2e-gnome.sh
 
-# Install daemon, D-Bus activation, systemd unit and extension for this user (log out/in to load the extension)
-install: ext
+# Install daemon + CLI, D-Bus activation and systemd user unit (shared by GNOME and COSMIC)
+install-core:
     cargo build --release -p dp-daemon -p dp-cli
     install -Dm755 target/release/dockplusd ~/.local/bin/dockplusd
     install -Dm755 target/release/dockplus ~/.local/bin/dockplus
     sed "s|@BINDIR@|$HOME/.local/bin|" packaging/linux/org.dockplus.Core1.service | install -Dm644 /dev/stdin ~/.local/share/dbus-1/services/org.dockplus.Core1.service
     sed "s|@BINDIR@|$HOME/.local/bin|" packaging/linux/dockplusd.service | install -Dm644 /dev/stdin ~/.config/systemd/user/dockplusd.service
     systemctl --user daemon-reload
+
+# GNOME: install core + extension for this user (log out/in to load the extension)
+install: install-core ext
     rm -rf ~/.local/share/gnome-shell/extensions/{{uuid}}
     cp -r {{ext}}/dist ~/.local/share/gnome-shell/extensions/{{uuid}}
     @echo "Installed. Log out and in, then: gnome-extensions enable {{uuid}}"
+
+# COSMIC applet (separate workspace in cosmic/: libcosmic is a heavy first build)
+cosmic:
+    cd cosmic && cargo build
+
+# COSMIC: fmt + clippy
+cosmic-lint:
+    cd cosmic && cargo fmt --check && cargo clippy -- -D warnings
+
+# COSMIC applet smoke test: boots under a headless compositor, checks its D-Bus link (isolated)
+cosmic-smoke: build cosmic
+    timeout -k 5 90 scripts/cosmic-applet-smoke.sh
+
+# dp-client against a live daemon in a private D-Bus session
+client-smoke:
+    timeout 60 scripts/client-smoke.sh
+
+# Install the COSMIC applet for this user (then add it in Settings > Desktop > Panel > Applets)
+install-cosmic: install-core
+    cd cosmic && cargo build --release
+    install -Dm755 cosmic/target/release/dockplus-cosmic-applet ~/.local/bin/dockplus-cosmic-applet
+    install -Dm644 cosmic/applet/data/io.github.gaming_rf.DockPlus.Timers.desktop ~/.local/share/applications/io.github.gaming_rf.DockPlus.Timers.desktop
 
 # macOS only: build the Rust core as an XCFramework, then generate the Xcode project
 mac:

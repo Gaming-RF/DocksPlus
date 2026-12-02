@@ -1,0 +1,22 @@
+# COSMIC workspace: kept apart from the root workspace because libcosmic (iced, wgpu) is a heavy build.
+[workspace]
+resolver = "2"
+members = ["applet"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+
+[workspace.dependencies]
+dp-client = { path = "../core/dp-client" }
+
+# libcosmic is git-only; pinned so API churn never breaks a build by surprise. Bump deliberately.
+[workspace.dependencies.libcosmic]
+git = "https://github.com/pop-os/libcosmic"
+rev = "009fb9d4138f25615122c4ccc42d025472da9cdd"
+default-features = false
+features = ["applet", "applet-token"]
+
+[profile.release]
+lto = "thin"

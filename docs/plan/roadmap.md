@@ -4,7 +4,7 @@ Nine phases, ~36 weeks, one developer + coding agent. Each phase ships on both p
 
 | # | Phase | Wks | Gate |
 |---|---|---|---|
-| 1 | Foundation: core crates, store, bus, settings, UniFFI, dockplusd, empty app + extension, tokens, CI, Unlock spike | 3 | CLI timer appears + counts in Mac test window and GNOME top bar; Unlock spike verdict written |
+| 1 | Foundation: core crates, store, bus, settings, UniFFI, dockplusd, empty app + extension + COSMIC applet, tokens, CI, Unlock spike | 3 | CLI timer appears + counts in Mac test window, GNOME top bar and COSMIC panel; Unlock spike verdict written |
 | 2 | MenuBar + Clipboard | 4 | see menubar.md, clipboard.md |
 | 3 | Island | 4 | see island.md |
 | 4 | Dock | 5 | see dock.md |
@@ -19,7 +19,7 @@ Nine phases, ~36 weeks, one developer + coding agent. Each phase ships on both p
 - Mac: XCTest stores, XCUITest Settings + Files, widget snapshots in all appearances × sizes.
 - GNOME: nested headless gnome-shell in CI; gtk4 test harness for apps.
 - Perf: CI job measures idle CPU + memory against budgets; fails when exceeded.
-- Manual matrix: macOS 14/15/26 (notch + non-notch); Ubuntu 24.04, 26.04, Fedora 41+, Axon-OS; single/multi-monitor; light/dark.
+- Manual matrix: macOS 14/15/26 (notch + non-notch); Ubuntu 24.04, 26.04, Fedora 41+, Axon-OS; Pop!_OS COSMIC; single/multi-monitor; light/dark.
 
 ## Distribution
 | Platform | Channel | Notes |
@@ -39,4 +39,6 @@ Nine phases, ~36 weeks, one developer + coding agent. Each phase ships on both p
 | AI-tool formats change | one adapter per tool, version checks, show "unknown" |
 | Scope | phase gates; each phase a usable beta |
 | Too close to ZincWolf | original name, icons, copy, visuals |
+| libcosmic API churn (git-only) | pinned rev; bump deliberately with smoke test |
+| COSMIC withholds protocols (toplevel mgmt, data control) | spike per module; Tiles not on COSMIC v1 |
 | Battery drain | providers sleep unwatched; CI budgets |

@@ -37,3 +37,5 @@ Sets (Everyday, Developer, Designer, Student, Minimal) turn their tabs on and th
 
 ## Gate (phase 3)
 Never takes keyboard focus unless a text field is clicked; works on notch, non-notch, multi-monitor.
+
+**COSMIC:** layer-shell pill; see `cosmic.md`.

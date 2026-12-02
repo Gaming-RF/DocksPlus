@@ -1,0 +1,35 @@
+# Platform: COSMIC (System76)
+
+Third shell, beside macOS and GNOME. COSMIC (Epoch 1+, cosmic-comp, Wayland only) has no extension API:
+each DockPlus surface is its own libcosmic (iced, Rust) client of `dockplusd`, using the generated
+`dp-client` crate. Code: `cosmic/` (own Cargo workspace). Targets: Pop!_OS 24.04+, Fedora COSMIC, Arch.
+
+## Process model
+| Piece | COSMIC |
+|---|---|
+| Core | same `dockplusd` + D-Bus activation as GNOME |
+| MenuBar | panel applets: `X-CosmicApplet=true` .desktop per item; one binary (`dockplus-cosmic-applet`) |
+| Island, Dock, Widgets | layer-shell surfaces from a `dockplus-cosmic-shell` process (phase 3+) |
+| Files, Settings | the GTK4 apps (run fine on COSMIC); libcosmic ports later if wanted |
+| Look | libcosmic theme (follows COSMIC light/dark, accent, roundness); spring from `design/tokens.json` |
+
+## Module feasibility (verify each ★ with a spike before its phase)
+| Module | Plan on COSMIC | Limits |
+|---|---|---|
+| MenuBar | applets in cosmic-panel; popups via `app_popup` | panel decides placement/order |
+| Island | top-centre layer-shell overlay, pill (no notch); hover = pointer enter; keyboard "on demand" only when a field is clicked | ★ OSD replacement not possible: signs show beside cosmic-osd |
+| Dock | layer-shell bottom/left/right with exclusive zone; apps from .desktop + ★ `ext_foreign_toplevel_list` / `zcosmic_toplevel_info`; activate via ★ `zcosmic_toplevel_management` | user turns COSMIC Dock off (we tell them how); no Genie |
+| Widgets | layer-shell on the background/bottom layer, one surface per widget | edit mode is ours (no desktop menu hook) |
+| Tiles | **not in v1**: cosmic-comp has its own tiling; no protocol lets clients move other windows | offer a page linking to COSMIC tiling settings |
+| Clipboard | ★ `ext-data-control-v1` (cosmic-comp: needs `COSMIC_DATA_CONTROL_ENABLED=1`); open via a custom shortcut running `dockplus clipboard open` | no double-tap modifier; paste-back needs ★ virtual-keyboard |
+| Files | GTK app; `inode/directory` default | — |
+| Unlock | Howdy through PAM (cosmic-greeter/locker use PAM) | no lock-screen visuals hook |
+
+## Rules
+- Applets stay thin like the GNOME extension: state comes from the core, never stored locally.
+- Report surfaces with `surface_visible` (ids: `cosmic-panel`, `cosmic-island`, `cosmic-dock`, `cosmic-widgets`).
+- libcosmic is git-only: pinned `rev` in `cosmic/Cargo.toml`; bump on purpose, then `just cosmic cosmic-lint cosmic-smoke`.
+
+## Status
+Phase 1: Timers applet built; `just cosmic-smoke` boots it under a headless compositor and checks its
+D-Bus link. Not yet run inside a real cosmic-panel (needs a COSMIC session or VM).

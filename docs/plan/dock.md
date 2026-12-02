@@ -32,3 +32,5 @@ Widget list: `catalog/widgets.toml` (entries with `dock` in `surfaces`).
 
 ## Gate (phase 4)
 System dock always restored after quit, crash and kill; idle CPU < 0.5%.
+
+**COSMIC:** layer-shell dock; see `cosmic.md`.

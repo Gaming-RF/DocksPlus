@@ -14,6 +14,8 @@ and handles input. Keeps parity cheap and the GNOME extension small (GNOME break
 | Unlock | DockPlusUnlockHelper (SMAppService) + lock-screen panel | Howdy PAM; extension draws island on unlock dialog |
 | Updater | Sparkle 2 | distro packages / Flatpak / extensions.gnome.org |
 
+COSMIC reuses `dockplusd`; its surfaces are libcosmic processes using `core/dp-client` (see `cosmic.md`).
+
 ## IPC and data flow
 - One versioned API (`api/dockplus.api.toml`): commands (`timer.start`, `shelf.add`, `clip.pin`),
   queries (`timer.list`), events (`timer.changed`, `shelf.changed`, `activity.started`).

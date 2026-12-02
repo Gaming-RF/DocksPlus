@@ -32,3 +32,5 @@ declares `session-modes: ["user", "unlock-dialog"]`; never handles the password.
 
 ## Gate (phase 8)
 Fails closed on every tested spoof (printed photo, phone screen, video); off by default.
+
+**COSMIC:** Howdy via PAM only; see `cosmic.md`.

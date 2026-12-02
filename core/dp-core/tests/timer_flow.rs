@@ -111,3 +111,11 @@ fn timers_persist_and_overdue_ones_finish_on_open() {
         .collect();
     assert_eq!(states, ["running", "finished"]);
 }
+
+#[test]
+fn drop_never_hangs() {
+    // Regression: stop flag was set outside the lock, so a notify could be lost and Drop's join hung.
+    for _ in 0..500 {
+        drop(Core::in_memory().unwrap());
+    }
+}

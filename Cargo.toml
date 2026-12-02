@@ -1,7 +1,8 @@
 # Rust workspace: every crate under core/ (see core/AGENTS.md).
 [workspace]
 resolver = "2"
-members = ["core/dp-core", "core/dp-daemon", "core/dp-cli", "core/dp-ffi", "core/dp-codegen"]
+exclude = ["cosmic"]  # own workspace: libcosmic is heavy
+members = ["core/dp-client", "core/dp-core", "core/dp-daemon", "core/dp-cli", "core/dp-ffi", "core/dp-codegen"]
 
 [workspace.package]
 version = "0.1.0"

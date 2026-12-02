@@ -11,7 +11,8 @@ purpose() { # first comment/heading line of a file, without the comment marker
     case "$1" in
         *.json) echo "(data)"; return ;;
         *.md) sed -n 's/^# //p' "$1" | head -1; return ;;
-        */Cargo.toml) sed -n 's/^description = "\(.*\)"/\1/p' "$1" | head -1; return ;;
+        */Cargo.toml) d=$(sed -n 's/^description = "\(.*\)"/\1/p' "$1" | head -1)
+            [ -n "$d" ] && { echo "$d"; return; } ;;
     esac
     sed -n '1,3{
         s|^//! *||p; t

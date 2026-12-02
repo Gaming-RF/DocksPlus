@@ -1,5 +1,6 @@
 //! dp-codegen: `just gen` writes every gen/ file; `--check` fails if any is stale (CI).
 
+mod emit_rust;
 mod emit_swift;
 mod emit_ts;
 mod model;
@@ -25,6 +26,10 @@ fn outputs(root: &Path) -> Vec<(PathBuf, String)> {
         (ts.join("tokens.ts"), emit_ts::tokens(&tokens)),
         (ts.join("tokens.css"), emit_ts::css(&tokens)),
         (swift.join("Api.swift"), emit_swift::api(&api)),
+        (
+            root.join("core/dp-client/src/gen/api.rs"),
+            emit_rust::api(&api),
+        ),
         (swift.join("Tokens.swift"), emit_swift::tokens(&tokens)),
     ]
 }

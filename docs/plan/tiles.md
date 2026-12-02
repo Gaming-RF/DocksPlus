@@ -29,3 +29,5 @@ Layouts keyed by CGDisplay UUID set; auto-restore on `didChangeScreenParametersN
 
 ## Gate (phase 5)
 Every action correct on 3 display arrangements; built-in tiling restored on quit.
+
+**COSMIC:** not in v1 (cosmic-comp tiling; no window-move protocol). See `cosmic.md`.
