@@ -1,0 +1,72 @@
+# DockPlus core API: the single contract between the core and every shell.
+# Transport is generic: Call(method, json_args) -> json and Event(topic, json).
+#   Linux: D-Bus org.dockplus.Core1 at /org/dockplus/Core1 (core/dp-daemon)
+#   macOS: UniFFI Core.call / Core.subscribe (core/dp-ffi)
+# `just gen` writes typed clients from this file into gen/ folders. Bump `version` on breaking change.
+# Types: string, bool, u32, u64, i64, <TypeName>, [<Type>] (list), ?<Type> (optional).
+
+version = 1
+
+[type.Timer]
+id          = "string"
+label       = "string"
+duration_ms = "u64"
+state       = "string"   # running | paused | finished
+ends_at_ms  = "?i64"     # unix ms, set while running: clients draw remaining = ends_at - now
+remaining_ms = "u64"     # exact while paused; at start/resume time while running
+started_by  = "string"   # surface id that started it
+ring_owner  = "?string"  # set on finish: the one surface that rings
+created_at_ms = "i64"
+
+[type.Ok]
+ok = "bool"
+
+# ---- commands (change state) ----
+
+[command."timer.start"]
+args = { label = "string", duration_ms = "u64", surface = "string" }
+returns = "Timer"
+
+[command."timer.pause"]
+args = { id = "string" }
+returns = "Timer"
+
+[command."timer.resume"]
+args = { id = "string" }
+returns = "Timer"
+
+[command."timer.cancel"]
+args = { id = "string" }
+returns = "Ok"
+
+[command."timer.dismiss"]
+doc = "Remove a finished timer."
+args = { id = "string" }
+returns = "Ok"
+
+[command."surface.visible"]
+doc = "A shell surface reports whether it is on screen; used for ring ownership and provider subscriptions."
+args = { surface = "string", visible = "bool" }
+returns = "Ok"
+
+# ---- queries ----
+
+[query."timer.list"]
+args = {}
+returns = "[Timer]"
+
+[query."core.version"]
+args = {}
+returns = "u32"
+
+# ---- events (pushed to every shell) ----
+
+[event."timer.changed"]
+payload = "Timer"
+
+[event."timer.removed"]
+payload = { id = "string" }
+
+[event."timer.finished"]
+doc = "Only the surface named in ring_owner plays a sound; others show it silently."
+payload = "Timer"

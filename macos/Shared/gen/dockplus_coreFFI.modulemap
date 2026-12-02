@@ -1,0 +1,4 @@
+module dockplus_coreFFI {
+    header "dockplus_coreFFI.h"
+    export *
+}

@@ -1,0 +1,14 @@
+[package]
+name = "dp-cli"
+description = "dockplus CLI: talks to dockplusd over D-Bus"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "dockplus"
+path = "src/dockplus.rs"
+
+[dependencies]
+zbus.workspace = true
+serde_json.workspace = true

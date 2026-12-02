@@ -1,0 +1,7 @@
+{
+  "id": "everyday",
+  "modules": ["dock", "island", "menubar"],
+  "dock": ["clock", "up_next", "now_playing", "timer", "battery"],
+  "island_set": "everyday",
+  "menubar": ["cpu", "memory", "calendar"]
+}

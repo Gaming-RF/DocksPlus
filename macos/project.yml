@@ -1,0 +1,34 @@
+# XcodeGen spec: `just mac` generates DockPlus.xcodeproj (gitignored). Never edit the .xcodeproj.
+name: DockPlus
+options:
+  bundleIdPrefix: io.github.gaming-rf
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+targets:
+  DockPlus:
+    type: application
+    platform: macOS
+    sources:
+      - App
+      - Shared
+      - Modules
+    dependencies:
+      - framework: build/DockPlusCore.xcframework   # from `just mac-core`
+        embed: false
+    info:
+      path: build/Info.plist
+      properties:
+        LSUIElement: true
+        CFBundleDisplayName: DockPlus
+    entitlements:
+      path: build/DockPlus.entitlements
+      properties:
+        com.apple.security.application-groups: [$(TeamIdentifierPrefix)io.github.gaming-rf.dockplus]
+    settings:
+      base:
+        SWIFT_INCLUDE_PATHS: $(SRCROOT)/Shared/gen
+        OTHER_LDFLAGS: -lc++

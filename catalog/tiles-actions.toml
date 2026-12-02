@@ -1,0 +1,57 @@
+# 42 Tiles actions (checked by tests). key is added to the modifier (^⌥ Mac, Ctrl+Alt Linux); "" = unassigned.
+# rect = [x, y, w, h] as fractions of the work area; actions without rect are computed in core/dp-tiles.
+# Plan conflict: "C" was listed for both centre half and place centre; centre half is unassigned here.
+
+action = [
+  { id = "left_half",          group = "halves",  key = "Left",  rect = [0.0, 0.0, 0.5, 1.0] },
+  { id = "right_half",         group = "halves",  key = "Right", rect = [0.5, 0.0, 0.5, 1.0] },
+  { id = "top_half",           group = "halves",  key = "Up",    rect = [0.0, 0.0, 1.0, 0.5] },
+  { id = "bottom_half",        group = "halves",  key = "Down",  rect = [0.0, 0.5, 1.0, 0.5] },
+  { id = "centre_half",        group = "halves",  key = "",      rect = [0.25, 0.0, 0.5, 1.0] },
+
+  { id = "top_left",           group = "corners", key = "U", rect = [0.0, 0.0, 0.5, 0.5] },
+  { id = "top_right",          group = "corners", key = "I", rect = [0.5, 0.0, 0.5, 0.5] },
+  { id = "bottom_left",        group = "corners", key = "J", rect = [0.0, 0.5, 0.5, 0.5] },
+  { id = "bottom_right",       group = "corners", key = "K", rect = [0.5, 0.5, 0.5, 0.5] },
+
+  { id = "first_third",        group = "thirds",  key = "D", rect = [0.0, 0.0, 0.3333, 1.0] },
+  { id = "centre_third",       group = "thirds",  key = "F", rect = [0.3333, 0.0, 0.3334, 1.0] },
+  { id = "last_third",         group = "thirds",  key = "G", rect = [0.6667, 0.0, 0.3333, 1.0] },
+  { id = "first_two_thirds",   group = "thirds",  key = "E", rect = [0.0, 0.0, 0.6667, 1.0] },
+  { id = "centre_two_thirds",  group = "thirds",  key = "R", rect = [0.1667, 0.0, 0.6666, 1.0] },
+  { id = "last_two_thirds",    group = "thirds",  key = "T", rect = [0.3333, 0.0, 0.6667, 1.0] },
+
+  { id = "first_fourth",       group = "fourths", key = "", rect = [0.0, 0.0, 0.25, 1.0] },
+  { id = "second_fourth",      group = "fourths", key = "", rect = [0.25, 0.0, 0.25, 1.0] },
+  { id = "third_fourth",       group = "fourths", key = "", rect = [0.5, 0.0, 0.25, 1.0] },
+  { id = "last_fourth",        group = "fourths", key = "", rect = [0.75, 0.0, 0.25, 1.0] },
+  { id = "first_three_fourths",  group = "fourths", key = "", rect = [0.0, 0.0, 0.75, 1.0] },
+  { id = "centre_three_fourths", group = "fourths", key = "", rect = [0.125, 0.0, 0.75, 1.0] },
+  { id = "last_three_fourths",   group = "fourths", key = "", rect = [0.25, 0.0, 0.75, 1.0] },
+
+  { id = "top_left_sixth",     group = "sixths",  key = "", rect = [0.0, 0.0, 0.3333, 0.5] },
+  { id = "top_centre_sixth",   group = "sixths",  key = "", rect = [0.3333, 0.0, 0.3334, 0.5] },
+  { id = "top_right_sixth",    group = "sixths",  key = "", rect = [0.6667, 0.0, 0.3333, 0.5] },
+  { id = "bottom_left_sixth",  group = "sixths",  key = "", rect = [0.0, 0.5, 0.3333, 0.5] },
+  { id = "bottom_centre_sixth",group = "sixths",  key = "", rect = [0.3333, 0.5, 0.3334, 0.5] },
+  { id = "bottom_right_sixth", group = "sixths",  key = "", rect = [0.6667, 0.5, 0.3333, 0.5] },
+
+  { id = "maximise",           group = "size",    key = "Return", rect = [0.0, 0.0, 1.0, 1.0] },
+  { id = "almost_maximise",    group = "size",    key = "",       rect = [0.05, 0.05, 0.9, 0.9] },
+  { id = "maximise_height",    group = "size",    key = "Shift+Up" },
+  { id = "maximise_width",     group = "size",    key = "" },
+  { id = "larger",             group = "size",    key = "=" },
+  { id = "smaller",            group = "size",    key = "-" },
+
+  { id = "centre",             group = "place",   key = "C" },
+  { id = "restore",            group = "place",   key = "BackSpace" },
+  { id = "move_left",          group = "place",   key = "Super+Left" },
+  { id = "move_right",         group = "place",   key = "Super+Right" },
+  { id = "move_up",            group = "place",   key = "Super+Up" },
+  { id = "move_down",          group = "place",   key = "Super+Down" },
+  { id = "next_display",       group = "place",   key = "" },
+  { id = "previous_display",   group = "place",   key = "" },
+]
+
+# Repeating an action cycles through these.
+cycle = { left_half = ["left_half", "first_two_thirds", "first_third"], right_half = ["right_half", "last_two_thirds", "last_third"] }

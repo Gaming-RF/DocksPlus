@@ -1,0 +1,7 @@
+{
+  "id": "sysmon",
+  "modules": ["dock"],
+  "dock": ["activity", "network", "storage", "temp_fans"],
+  "island_set": "minimal",
+  "menubar": []
+}

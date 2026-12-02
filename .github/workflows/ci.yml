@@ -1,0 +1,19 @@
+# CI: Linux lint + tests + headless GNOME e2e on every push and PR.
+name: ci
+on: [push, pull_request]
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: "rustfmt, clippy" }
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: extractions/setup-just@v2
+      - run: sudo apt-get update && sudo apt-get install -y gnome-shell dbus-x11 libglib2.0-bin
+      - run: cd gnome/extension && npm ci
+      - run: just lint
+      - run: just test
+      - run: just e2e

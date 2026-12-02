@@ -1,0 +1,15 @@
+[package]
+name = "dp-daemon"
+description = "dockplusd: serves dp-core on the session D-Bus (Linux)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "dockplusd"
+path = "src/dockplusd.rs"
+
+[dependencies]
+dp-core.workspace = true
+zbus.workspace = true
+tokio.workspace = true

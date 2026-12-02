@@ -1,0 +1,22 @@
+# Rust workspace: every crate under core/ (see core/AGENTS.md).
+[workspace]
+resolver = "2"
+members = ["core/dp-core", "core/dp-daemon", "core/dp-cli", "core/dp-ffi", "core/dp-codegen"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED" # open decision: docs/adr/0003-license.md
+rust-version = "1.80"
+
+[workspace.dependencies]
+dp-core = { path = "core/dp-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+rusqlite = { version = "0.32", features = ["bundled"] }
+thiserror = "1"
+zbus = { version = "5", default-features = false, features = ["tokio", "blocking-api"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "signal"] }
+uniffi = "0.28"
+tempfile = "3"

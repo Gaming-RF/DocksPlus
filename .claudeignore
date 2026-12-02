@@ -1,0 +1,12 @@
+# Ignored by rg/fd and agents: generated, build output, vendored, big binaries
+gen/
+target/
+build/
+dist/
+node_modules/
+*.lock
+package-lock.json
+*.xcodeproj/
+*.xcworkspace/
+DerivedData/
+tests/fixtures/**/*.bin

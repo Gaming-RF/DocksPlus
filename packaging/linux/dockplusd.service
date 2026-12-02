@@ -1,0 +1,13 @@
+# systemd user unit for the DockPlus core daemon.
+[Unit]
+Description=DockPlus core daemon
+PartOf=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=org.dockplus.Core1
+ExecStart=@BINDIR@/dockplusd
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

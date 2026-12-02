@@ -1,0 +1,20 @@
+[package]
+name = "dp-ffi"
+description = "UniFFI bindings of dp-core for Swift (macOS)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "dockplus_core"
+path = "src/dp_ffi.rs"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/uniffi_bindgen.rs"
+
+[dependencies]
+dp-core.workspace = true
+thiserror.workspace = true
+uniffi = { workspace = true, features = ["cli"] }

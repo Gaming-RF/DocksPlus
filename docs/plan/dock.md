@@ -1,0 +1,34 @@
+# Module: Dock
+
+Glass dock replacing the system dock: app icons plus 47 widget tiles. Click = the widget's quick job;
+press-and-hold (350 ms) grows it into a full card in place (shared spring); click outside / Esc closes.
+Widget list: `catalog/widgets.toml` (entries with `dock` in `surfaces`).
+
+## Behaviour
+- Apps: pinned, running indicators, recent section, open animation (Genie, Scale, None), magnification with size slider.
+- Folders (Downloads, any): newest file as icon, live download progress ring, one "hop" on finish;
+  click opens a card grouped by day (previews, kinds, sizes, times), searchable, drag-out.
+- Overflow: paged sets (chevron + dots) or a stack above the dock that stays under the pointer.
+- Settings with live preview (point at preview, real dock follows): size, magnification, position
+  (bottom/left/right), auto-hide, animation, indicators, recents, overflow mode.
+- Starter docks: Everyday, Developer, Productivity, Student, System Monitor.
+- Drag files onto app icons to open; onto Shelf tile to store.
+
+## macOS
+- Borderless non-activating NSPanel at `.statusBar` level on chosen edge; collectionBehavior
+  `.canJoinAllSpaces, .stationary, .fullScreenAuxiliary`.
+- Hide system Dock: save `com.apple.dock` autohide + autohide-delay, set autohide with huge delay,
+  restart Dock; restore on quit and crash (launch-time check repairs a missed restore).
+- Running apps via NSWorkspace notifications; icons `NSWorkspace.icon(forFile:)`; launch `openApplication`.
+- Genie is our own Core Animation mesh warp.
+- Downloads: FSEvents; `.download/.crdownload/.part` for progress.
+- Spaces, Desktop Icons, Lock & Sleep: public routes only; drop anything needing private APIs.
+
+## GNOME
+- Own St.Widget dock on `Main.layoutManager` with struts (reference: Dash to Dock / Dash to Panel).
+- Apps: Shell.AppSystem, Shell.AppFavorites; running: Shell.WindowTracker.
+- Magnification by scaling actors; Genie via Clutter deform effect. Downloads via Gio.FileMonitor.
+- Disable stock dash while on; restore on disable.
+
+## Gate (phase 4)
+System dock always restored after quit, crash and kill; idle CPU < 0.5%.

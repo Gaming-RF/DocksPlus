@@ -1,0 +1,5 @@
+# D-Bus activation: the first call to org.dockplus.Core1 starts dockplusd via systemd.
+[D-BUS Service]
+Name=org.dockplus.Core1
+Exec=@BINDIR@/dockplusd
+SystemdService=dockplusd.service

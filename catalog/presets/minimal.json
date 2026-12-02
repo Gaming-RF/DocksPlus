@@ -1,0 +1,7 @@
+{
+  "id": "minimal",
+  "modules": ["island"],
+  "dock": [],
+  "island_set": "minimal",
+  "menubar": ["now_playing", "timers", "battery"]
+}

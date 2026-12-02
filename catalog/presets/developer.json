@@ -1,0 +1,7 @@
+{
+  "id": "developer",
+  "modules": ["dock", "island", "menubar", "clipboard"],
+  "dock": ["ai_usage", "git", "github", "containers", "dev_servers", "activity", "clipboard"],
+  "island_set": "developer",
+  "menubar": ["overview", "cpu", "memory", "ai_usage", "git", "docker", "dev_servers"]
+}

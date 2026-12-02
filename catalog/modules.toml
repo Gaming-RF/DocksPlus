@@ -1,0 +1,13 @@
+# The 8 modules. id is the path segment everywhere (see AGENTS.md).
+# perms: asked only when the module is first turned on. phase: roadmap phase that builds it.
+
+module = [
+  { id = "menubar",   default = true,  phase = 2, perms = [] },
+  { id = "clipboard", default = false, phase = 2, perms = ["accessibility", "input_monitoring"] },
+  { id = "island",    default = true,  phase = 3, perms = [] },
+  { id = "dock",      default = true,  phase = 4, perms = [] },
+  { id = "tiles",     default = false, phase = 5, perms = ["accessibility", "input_monitoring"] },
+  { id = "widgets",   default = false, phase = 6, perms = [] },
+  { id = "files",     default = false, phase = 7, perms = ["full_disk_access"] },
+  { id = "unlock",    default = false, phase = 8, perms = ["camera", "accessibility"] },
+]

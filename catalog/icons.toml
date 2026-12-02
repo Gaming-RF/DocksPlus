@@ -1,0 +1,19 @@
+# Logical icon name -> platform icon. Code asks for the logical name only.
+# mac = SF Symbol, gnome = Adwaita symbolic icon name.
+
+[icon]
+timer      = { mac = "timer",                gnome = "alarm-symbolic" }
+stopwatch  = { mac = "stopwatch",            gnome = "preferences-system-time-symbolic" }
+note       = { mac = "note.text",            gnome = "accessories-text-editor-symbolic" }
+todo       = { mac = "checklist",            gnome = "object-select-symbolic" }
+shelf      = { mac = "tray.full",            gnome = "folder-symbolic" }
+clipboard  = { mac = "doc.on.clipboard",     gnome = "edit-paste-symbolic" }
+colour     = { mac = "eyedropper",           gnome = "color-select-symbolic" }
+keep_awake = { mac = "cup.and.saucer",       gnome = "weather-clear-night-symbolic" }
+battery    = { mac = "battery.100",          gnome = "battery-full-symbolic" }
+cpu        = { mac = "cpu",                  gnome = "utilities-system-monitor-symbolic" }
+network    = { mac = "network",              gnome = "network-wired-symbolic" }
+calendar   = { mac = "calendar",             gnome = "x-office-calendar-symbolic" }
+play       = { mac = "play.fill",            gnome = "media-playback-start-symbolic" }
+pause      = { mac = "pause.fill",           gnome = "media-playback-pause-symbolic" }
+stop       = { mac = "stop.fill",            gnome = "media-playback-stop-symbolic" }

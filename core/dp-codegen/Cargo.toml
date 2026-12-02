@@ -1,0 +1,14 @@
+[package]
+name = "dp-codegen"
+description = "Generates typed clients (TS, Swift) and design tokens (TS, CSS, Swift) into gen/ folders"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "dp-codegen"
+path = "src/dp_codegen.rs"
+
+[dependencies]
+toml = { workspace = true, features = ["preserve_order"] }
+serde_json = { workspace = true, features = ["preserve_order"] }

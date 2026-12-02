@@ -1,0 +1,7 @@
+{
+  "id": "designer",
+  "modules": ["dock", "island", "menubar", "clipboard"],
+  "dock": ["color_picker", "mirror", "shelf", "clipboard"],
+  "island_set": "designer",
+  "menubar": ["colours", "shelf"]
+}

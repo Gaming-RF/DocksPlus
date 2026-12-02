@@ -1,0 +1,4 @@
+# Pins rustup to stable (system /usr/bin/cargo is too old).
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]

@@ -1,0 +1,99 @@
+# Every widget, once. surfaces: dock (tile+card), desk (desktop widget). sizes apply to desk.
+# os: omit = both; ["mac"] = macOS only. Counts are checked by tests: dock = 47, desk = 56.
+# id is the filename everywhere: macos/Widgets/<PascalId>Widget.swift, gnome/extension/src/widgets/<id>.ts
+
+widget = [
+  # Time and calendar
+  { id = "clock",          name = "Clock",              group = "time",    surfaces = ["dock", "desk"], sizes = ["S", "M", "L"] },
+  { id = "up_next",        name = "Up Next",            group = "time",    surfaces = ["dock", "desk"], sizes = ["S", "M", "L", "XL"] },
+  { id = "countdown",      name = "Countdown",          group = "time",    surfaces = ["dock", "desk"], sizes = ["S", "M"] },
+  { id = "progress",       name = "Progress",           group = "time",    surfaces = ["dock", "desk"], sizes = ["S", "M"] },
+  { id = "moon",           name = "Moon",               group = "time",    surfaces = ["dock", "desk"], sizes = ["S"] },
+  { id = "sky_clock",      name = "Sky Clock",          group = "clocks",  surfaces = ["desk"], sizes = ["S", "M", "L"] },
+  { id = "numerals_clock", name = "Numerals Clock",     group = "clocks",  surfaces = ["desk"], sizes = ["S"] },
+  { id = "day_night",      name = "Day and Night",      group = "clocks",  surfaces = ["desk"], sizes = ["M", "L"] },
+  { id = "minimal_clock",  name = "Minimal Clock",      group = "clocks",  surfaces = ["desk"], sizes = ["S", "M"] },
+  { id = "digital_clock",  name = "Digital Clock",      group = "clocks",  surfaces = ["desk"], sizes = ["S", "M"] },
+  { id = "flip_clock",     name = "Flip Clock",         group = "clocks",  surfaces = ["desk"], sizes = ["S", "M"] },
+  { id = "modular_clock",  name = "Modular Clock",      group = "clocks",  surfaces = ["desk"], sizes = ["S", "M"] },
+  { id = "calendar_month", name = "Calendar Month",     group = "day",     surfaces = ["desk"], sizes = ["S", "M", "L"] },
+  { id = "today",          name = "Today at a Glance",  group = "day",     surfaces = ["desk"], sizes = ["M", "L"] },
+  { id = "weekend",        name = "Weekend",            group = "day",     surfaces = ["desk"], sizes = ["S", "M"] },
+  { id = "birthdays",      name = "Birthdays",          group = "day",     surfaces = ["desk"], sizes = ["M", "L"] },
+  { id = "year_dots",      name = "Year in Dots",       group = "day",     surfaces = ["desk"], sizes = ["S", "M", "L"] },
+  { id = "daylight",       name = "Daylight",           group = "day",     surfaces = ["desk"], sizes = ["S", "M"] },
+  { id = "word_of_day",    name = "Word of the Day",    group = "day",     surfaces = ["desk"], sizes = ["S", "M"] },
+
+  # Focus
+  { id = "timer",          name = "Timer",              group = "focus",   surfaces = ["dock", "desk"], sizes = ["S", "M", "L"] },
+  { id = "pomodoro",       name = "Pomodoro",           group = "focus",   surfaces = ["dock", "desk"], sizes = ["S", "M"] },
+  { id = "stopwatch",      name = "Stopwatch",          group = "focus",   surfaces = ["dock", "desk"], sizes = ["S", "M"] },
+  { id = "todo",           name = "To-Do",              group = "focus",   surfaces = ["dock", "desk"], sizes = ["S", "M", "L"] },
+  { id = "counter",        name = "Counter",            group = "focus",   surfaces = ["dock"] },
+  { id = "breathe",        name = "Breathe",            group = "focus",   surfaces = ["dock"] },
+  { id = "focus_time",     name = "Focus Time",         group = "focus",   surfaces = ["desk"], sizes = ["S", "M"] },
+
+  # Screen Time
+  { id = "screen_time",      name = "Screen Time",      group = "screentime", surfaces = ["dock", "desk"], sizes = ["M", "L"] },
+  { id = "screen_time_week", name = "Screen Time Week", group = "screentime", surfaces = ["desk"], sizes = ["M", "L"] },
+  { id = "categories",       name = "Categories",       group = "screentime", surfaces = ["desk"], sizes = ["M", "L"] },
+  { id = "breaks",           name = "Breaks",           group = "screentime", surfaces = ["desk"], sizes = ["S", "M"] },
+  { id = "app_time",         name = "App Time",         group = "screentime", surfaces = ["desk"], sizes = ["S", "M"] },
+  { id = "most_used",        name = "Most Used",        group = "screentime", surfaces = ["desk"], sizes = ["S", "M"] },
+
+  # Music, photos, camera
+  { id = "now_playing",    name = "Now Playing",        group = "media",   surfaces = ["dock", "desk"], sizes = ["S", "M", "L"] },
+  { id = "photo_frame",    name = "Photo Frame",        group = "media",   surfaces = ["dock", "desk"], sizes = ["S", "M", "L"] },
+  { id = "mirror",         name = "Mirror",             group = "media",   surfaces = ["dock"] },
+  { id = "lyrics",         name = "Lyrics",             group = "media",   surfaces = ["desk"], sizes = ["M", "L"] },
+  { id = "on_this_day",    name = "On This Day",        group = "media",   surfaces = ["desk"], sizes = ["S", "M", "L"] },
+
+  # Your computer
+  { id = "activity",       name = "Activity",           group = "system",  surfaces = ["dock", "desk"], sizes = ["S", "M", "L"] },
+  { id = "battery",        name = "Battery",            group = "system",  surfaces = ["dock", "desk"], sizes = ["S", "M", "L"] },
+  { id = "network",        name = "Network",            group = "system",  surfaces = ["dock", "desk"], sizes = ["S", "M"] },
+  { id = "storage",        name = "Storage and Drives", group = "system",  surfaces = ["dock", "desk"], sizes = ["S", "M"] },
+  { id = "sound",          name = "Sound",              group = "system",  surfaces = ["dock"] },
+  { id = "keep_awake",     name = "Keep Awake",         group = "system",  surfaces = ["dock"] },
+  { id = "mic_camera",     name = "Mic & Camera",       group = "system",  surfaces = ["dock"] },
+  { id = "lock_sleep",     name = "Lock & Sleep",       group = "system",  surfaces = ["dock"] },
+  { id = "desktop_icons",  name = "Desktop Icons",      group = "system",  surfaces = ["dock"] },
+  { id = "controls",       name = "Controls",           group = "system",  surfaces = ["dock"] },
+  { id = "spaces",         name = "Spaces",             group = "system",  surfaces = ["dock"] },
+  { id = "devices",        name = "Devices",            group = "system",  surfaces = ["desk"], sizes = ["S", "M"] },
+  { id = "temp_fans",      name = "Temperature and Fans", group = "system", surfaces = ["desk"], sizes = ["S", "M"] },
+  { id = "machine_health", name = "Machine Health",     group = "system",  surfaces = ["desk"], sizes = ["S", "M"] },
+  { id = "wifi",           name = "Wi-Fi Signal",       group = "system",  surfaces = ["desk"], sizes = ["S", "M"] },
+  { id = "top_apps",       name = "Top Apps",           group = "system",  surfaces = ["desk"], sizes = ["M", "L"] },
+  { id = "disk_activity",  name = "Disk Activity",      group = "system",  surfaces = ["desk"], sizes = ["S", "M"] },
+  { id = "backups",        name = "Backups",            group = "system",  surfaces = ["desk"], sizes = ["S", "M"] },
+
+  # Developer
+  { id = "ai_usage",       name = "AI Usage",           group = "dev",     surfaces = ["dock", "desk"], sizes = ["S", "M", "L"] },
+  { id = "dev_servers",    name = "Dev Servers",        group = "dev",     surfaces = ["dock", "desk"], sizes = ["M", "L"] },
+  { id = "git",            name = "Git",                group = "dev",     surfaces = ["dock", "desk"], sizes = ["M", "L"] },
+  { id = "github",         name = "GitHub",             group = "dev",     surfaces = ["dock", "desk"], sizes = ["M", "L"] },
+  { id = "containers",     name = "Containers",         group = "dev",     surfaces = ["dock", "desk"], sizes = ["M", "L"] },
+  { id = "endpoints",      name = "Endpoints",          group = "dev",     surfaces = ["dock", "desk"], sizes = ["M", "L"] },
+  { id = "simulators",     name = "Simulators",         group = "dev",     surfaces = ["dock"], os = ["mac"] },
+  { id = "timestamp",      name = "Timestamp",          group = "dev",     surfaces = ["dock"] },
+  { id = "gh_actions",     name = "GitHub Actions",     group = "dev",     surfaces = ["desk"], sizes = ["M", "L"] },
+  { id = "gh_contrib",     name = "GitHub Contributions", group = "dev",   surfaces = ["desk"], sizes = ["M", "L"] },
+  { id = "commands",       name = "Commands",           group = "dev",     surfaces = ["desk"], sizes = ["S", "M", "L"] },
+  { id = "reviews",        name = "Reviews",            group = "dev",     surfaces = ["desk"], sizes = ["S"] },
+
+  # Tools
+  { id = "generator",      name = "Generator",          group = "tools",   surfaces = ["dock"] },
+  { id = "calculator",     name = "Calculator",         group = "tools",   surfaces = ["dock"] },
+  { id = "color_picker",   name = "Color Picker",       group = "tools",   surfaces = ["dock"] },
+  { id = "dictionary",     name = "Dictionary",         group = "tools",   surfaces = ["dock"] },
+  { id = "converter",      name = "Converter",          group = "tools",   surfaces = ["dock"] },
+  { id = "qr_code",        name = "QR Code",            group = "tools",   surfaces = ["dock"] },
+  { id = "text_tools",     name = "Text Tools",         group = "tools",   surfaces = ["dock"] },
+  { id = "shelf",          name = "Shelf",              group = "tools",   surfaces = ["dock"] },
+  { id = "note",           name = "Note",               group = "tools",   surfaces = ["dock", "desk"], sizes = ["S", "M", "L"] },
+  { id = "clipboard",      name = "Clipboard",          group = "tools",   surfaces = ["dock"] },
+  { id = "shortcuts",      name = "Shortcuts",          group = "tools",   surfaces = ["dock"] },
+  { id = "appearance",     name = "Appearance",         group = "tools",   surfaces = ["dock"] },
+  { id = "emoji",          name = "Emoji",              group = "tools",   surfaces = ["dock"] },
+]

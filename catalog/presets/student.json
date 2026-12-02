@@ -1,0 +1,7 @@
+{
+  "id": "student",
+  "modules": ["dock", "island", "menubar", "widgets"],
+  "dock": ["timer", "pomodoro", "note", "todo", "up_next"],
+  "island_set": "student",
+  "menubar": ["timers", "todos", "calendar"]
+}

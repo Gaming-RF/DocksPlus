@@ -1,0 +1,28 @@
+# Read-only data providers. Code: core/dp-providers/src/<id>.rs. interval in seconds; 0 = event-driven.
+# Providers poll only while at least one visible surface subscribes.
+
+provider = [
+  { id = "cpu",        interval = 2,   mac = "host_processor_info, host_statistics64", linux = "/proc/stat, /proc/meminfo" },
+  { id = "gpu",        interval = 2,   mac = "IOKit IOAccelerator",                     linux = "/sys/class/drm, nvidia-smi, amdgpu sysfs" },
+  { id = "disk",       interval = 5,   mac = "statfs, IOKit block storage",             linux = "statvfs, /proc/diskstats" },
+  { id = "net",        interval = 1,   mac = "getifaddrs",                              linux = "/proc/net/dev" },
+  { id = "sensors",    interval = 3,   mac = "IOHID (Apple Silicon), SMC (Intel)",      linux = "hwmon sysfs" },
+  { id = "battery",    interval = 30,  mac = "IOKit AppleSmartBattery",                 linux = "UPower D-Bus" },
+  { id = "devices",    interval = 60,  mac = "IOBluetooth + ioreg",                     linux = "UPower devices, BlueZ battery" },
+  { id = "wifi",       interval = 5,   mac = "CoreWLAN",                                linux = "NetworkManager D-Bus" },
+  { id = "vpn_ping",   interval = 5,   mac = "NEVPNManager / scutil; ICMP",             linux = "NetworkManager; ICMP" },
+  { id = "media",      interval = 0,   mac = "MediaRemote adapter, AppleScript fallback; LRCLIB", linux = "MPRIS; LRCLIB" },
+  { id = "calendar",   interval = 0,   mac = "EventKit, Contacts",                      linux = "Evolution Data Server" },
+  { id = "screentime", interval = 10,  mac = "frontmost app sampling",                  linux = "extension focus events" },
+  { id = "ai_usage",   interval = 60,  mac = "per-tool adapters",                       linux = "per-tool adapters" },
+  { id = "git",        interval = 0,   mac = "git2, on FS change",                      linux = "git2, on FS change" },
+  { id = "github",     interval = 120, mac = "REST/GraphQL, token in Keychain",         linux = "REST/GraphQL, token in libsecret" },
+  { id = "docker",     interval = 5,   mac = "Docker Engine socket",                    linux = "Docker or Podman socket" },
+  { id = "devservers", interval = 5,   mac = "listening ports via libproc",             linux = "/proc/net/tcp + /proc/<pid>" },
+  { id = "simulators", interval = 30,  mac = "xcrun simctl list --json",                linux = "" },
+  { id = "endpoints",  interval = 60,  mac = "HTTP HEAD/GET to user URLs",              linux = "same" },
+  { id = "backups",    interval = 60,  mac = "tmutil status",                           linux = "Deja Dup / Timeshift" },
+]
+
+# AI usage adapters: core/dp-providers/src/ai_usage/<id>.rs. Verify each against the tool's current version.
+ai_adapter = ["claude_code", "codex", "gemini_cli", "opencode", "copilot_cli", "droid"]
