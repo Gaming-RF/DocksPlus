@@ -17,6 +17,7 @@ import { ShelfTab } from '../island/tabs/shelf-tab.js';
 import { TabHost } from '../island/tabs/tab.js';
 import { CardContent, DockCard } from './dock-card.js';
 import { QUICK, QuickCard } from './quick-tiles.js';
+import { shortcutsCard } from './shortcuts-card.js';
 import { Tile, faceLabel } from './tile.js';
 
 function log(e: unknown): void {
@@ -225,6 +226,20 @@ const SPECS: Record<string, Spec> = {
         },
     },
     breathe: { name: 'Breathe', icon: 'focus', card: () => breathe() },
+    shortcuts: { name: 'Shortcuts', icon: 'input-keyboard-symbolic', card: () => shortcutsCard() },
+    counter: {
+        name: 'Counter', icon: 'list-add-symbolic',
+        label: (t, set) => {
+            t.listen('counter.changed', c => set(String(c.count)));
+            t.present(up => { if (up) t.api.counterGet().then(c => set(String(c.count))).catch(log); });
+        },
+        quick: c => { c.api.counterAdd({ by: 1 }).catch(log); },
+        card: c => buttons([
+            ['+1', () => { c.api.counterAdd({ by: 1 }).catch(log); }],
+            ['−1', () => { c.api.counterAdd({ by: -1 }).catch(log); }],
+            ['Reset to 0', () => { c.api.counterSet({ count: 0 }).catch(log); }],
+        ]),
+    },
     controls: {
         name: 'Controls', icon: 'spaces',
         quick: () => (Main.panel.statusArea as unknown as Record<string, { menu: { toggle(): void } }>).quickSettings?.menu.toggle(),

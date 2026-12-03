@@ -376,6 +376,10 @@ export interface Count {
     count: number;
 }
 
+export interface CounterValue {
+    count: number;
+}
+
 export interface AppTime {
     app_id: string;
     name: string;
@@ -805,6 +809,16 @@ export class Api {
         return this.call('screentime.clear', {}) as Promise<Ok>;
     }
 
+    /** Add to the count (default 1; negative counts down). */
+    counterAdd(args: { by: number | null }): Promise<CounterValue> {
+        return this.call('counter.add', args) as Promise<CounterValue>;
+    }
+
+    /** Set the count (0 resets). */
+    counterSet(args: { count: number | null }): Promise<CounterValue> {
+        return this.call('counter.set', args) as Promise<CounterValue>;
+    }
+
     timerList(): Promise<Timer[]> {
         return this.call('timer.list', {}) as Promise<Timer[]>;
     }
@@ -957,7 +971,12 @@ export class Api {
         return this.call('awake.state', {}) as Promise<AwakeState>;
     }
 
-    /** A dock quick tool on some text: calculator, converter, timestamp, generator, text_tools, qr_code, emoji. */
+    /** The dock Counter tile's count (shared by every shell). */
+    counterGet(): Promise<CounterValue> {
+        return this.call('counter.get', {}) as Promise<CounterValue>;
+    }
+
+    /** A dock quick tool on some text: calculator, converter, timestamp, generator, text_tools, qr_code, emoji, dictionary (offline word list). */
     toolsRun(args: { tool: string; input: string; utc_offset_min: number }): Promise<ToolOutput> {
         return this.call('tools.run', args) as Promise<ToolOutput>;
     }
@@ -979,6 +998,7 @@ export class Api {
 
 /** Event topic -> payload type. */
 export interface Events {
+    'counter.changed': CounterValue;
     'timer.changed': Timer;
     'timer.removed': { id: string };
     'timer.finished': Timer;

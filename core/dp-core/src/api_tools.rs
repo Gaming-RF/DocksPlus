@@ -1,4 +1,4 @@
-//! API: awake.* (keep the machine awake; the daemon holds the inhibitor), colour.* (picked-colour recents), tools.run.
+//! API: awake.* (keep awake; the daemon holds the inhibitor), colour.* (picked-colour recents), tools.run, counter.*.
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -22,6 +22,20 @@ pub struct AwakeState {
 struct On {
     on: bool,
 }
+#[derive(Deserialize)]
+struct CounterArgs {
+    by: Option<i64>,
+    count: Option<i64>,
+}
+
+const COUNTER_KEY: &str = "counter.count";
+
+fn counter(st: &State) -> Result<i64, Error> {
+    Ok(kv_get(&st.store.db, COUNTER_KEY)?
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(0))
+}
+
 #[derive(Deserialize)]
 struct Run {
     tool: String,
@@ -85,12 +99,36 @@ pub(crate) fn dispatch(
         }
         "tools.run" => {
             let a: Run = parse(args)?;
+            if a.tool == "dictionary" {
+                // The system word list (offline); a system without one gets a hint from spell().
+                let words = ["/usr/share/dict/words", "/usr/dict/words"]
+                    .iter()
+                    .find_map(|p| std::fs::read_to_string(p).ok())
+                    .unwrap_or_default();
+                let out = match dp_widgets::quick_words::spell(&a.input, &words) {
+                    Ok(lines) => json!({ "lines": lines, "qr": [], "error": "" }),
+                    Err(e) => json!({ "lines": [], "qr": [], "error": e }),
+                };
+                return Ok(Outcome::reply(out));
+            }
             if !dp_widgets::quick::TOOLS.contains(&a.tool.as_str()) {
                 return Err(Error::BadArgs(format!("unknown tool {}", a.tool)));
             }
             let out =
                 dp_widgets::quick::run(&a.tool, &a.input, now, a.utc_offset_min, &random(now));
             Ok(Outcome::reply(to_json(&out)))
+        }
+        "counter.get" => Ok(Outcome::reply(json!({ "count": counter(st)? }))),
+        "counter.add" | "counter.set" => {
+            let a: CounterArgs = parse(args)?;
+            let n = if method == "counter.add" {
+                counter(st)?.saturating_add(a.by.unwrap_or(1))
+            } else {
+                a.count.unwrap_or(0)
+            };
+            kv_set(&st.store.db, COUNTER_KEY, Some(&n.to_string()))?;
+            let v = json!({ "count": n });
+            Ok(Outcome::with(v.clone(), vec![("counter.changed", v)]))
         }
         "colour.recent" => Ok(Outcome::reply(to_json(&colours(st)?))),
         "colour.add" => {
@@ -164,5 +202,12 @@ mod tests {
             1
         )
         .is_err());
+
+        call(&mut st, "counter.add", json!({}), 1).unwrap();
+        let out = call(&mut st, "counter.add", json!({ "by": -3 }), 1).unwrap();
+        assert_eq!(out.reply, json!({ "count": -2 }));
+        call(&mut st, "counter.set", json!({ "count": 0 }), 1).unwrap();
+        let out = call(&mut st, "counter.get", json!({}), 1).unwrap();
+        assert_eq!(out.reply, json!({ "count": 0 }));
     }
 }

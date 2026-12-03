@@ -332,6 +332,9 @@ laps = "[u64]"           # total elapsed at each lap, oldest first
 [type.Count]
 count = "u32"
 
+[type.CounterValue]
+count = "i64"
+
 [type.AppTime]
 app_id = "string"
 name = "string"
@@ -886,8 +889,26 @@ returns = "[ShelfItem]"
 args = {}
 returns = "AwakeState"
 
+[query."counter.get"]
+doc = "The dock Counter tile's count (shared by every shell)."
+args = {}
+returns = "CounterValue"
+
+[command."counter.add"]
+doc = "Add to the count (default 1; negative counts down)."
+args = { by = "?i64" }
+returns = "CounterValue"
+
+[command."counter.set"]
+doc = "Set the count (0 resets)."
+args = { count = "?i64" }
+returns = "CounterValue"
+
+[event."counter.changed"]
+payload = "CounterValue"
+
 [query."tools.run"]
-doc = "A dock quick tool on some text: calculator, converter, timestamp, generator, text_tools, qr_code, emoji."
+doc = "A dock quick tool on some text: calculator, converter, timestamp, generator, text_tools, qr_code, emoji, dictionary (offline word list)."
 args = { tool = "string", input = "string", utc_offset_min = "i64" }
 returns = "ToolOutput"
 

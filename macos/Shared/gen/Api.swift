@@ -378,6 +378,10 @@ public struct DPCount: Codable, Equatable, Sendable {
     public let count: UInt32
 }
 
+public struct DPCounterValue: Codable, Equatable, Sendable {
+    public let count: Int64
+}
+
 public struct DPAppTime: Codable, Equatable, Sendable {
     public let appId: String
     public let name: String
@@ -940,6 +944,18 @@ public struct DPApi {
         try run("screentime.clear", [:])
     }
 
+    /// Add to the count (default 1; negative counts down).
+    @discardableResult
+    public func counterAdd(by: Int64?) throws -> DPCounterValue {
+        try run("counter.add", ["by": by])
+    }
+
+    /// Set the count (0 resets).
+    @discardableResult
+    public func counterSet(count: Int64?) throws -> DPCounterValue {
+        try run("counter.set", ["count": count])
+    }
+
     @discardableResult
     public func timerList() throws -> [DPTimer] {
         try run("timer.list", [:])
@@ -1125,7 +1141,13 @@ public struct DPApi {
         try run("awake.state", [:])
     }
 
-    /// A dock quick tool on some text: calculator, converter, timestamp, generator, text_tools, qr_code, emoji.
+    /// The dock Counter tile's count (shared by every shell).
+    @discardableResult
+    public func counterGet() throws -> DPCounterValue {
+        try run("counter.get", [:])
+    }
+
+    /// A dock quick tool on some text: calculator, converter, timestamp, generator, text_tools, qr_code, emoji, dictionary (offline word list).
     @discardableResult
     public func toolsRun(tool: String, input: String, utcOffsetMin: Int64) throws -> DPToolOutput {
         try run("tools.run", ["tool": tool, "input": input, "utc_offset_min": utcOffsetMin])
@@ -1150,6 +1172,7 @@ public struct DPApi {
 }
 
 public enum DPEvent: Equatable, Sendable {
+    case counterChanged(DPCounterValue)
     case timerChanged(DPTimer)
     case timerRemoved(DPTimerRemovedPayload)
     /// Only the surface named in ring_owner plays a sound; others show it silently.
@@ -1204,6 +1227,7 @@ public enum DPEvent: Equatable, Sendable {
     public static func decode(topic: String, payload: String) -> DPEvent? {
         let d = Data(payload.utf8)
         switch topic {
+        case "counter.changed": return (try? dpDecoder.decode(DPCounterValue.self, from: d)).map { .counterChanged($0) }
         case "timer.changed": return (try? dpDecoder.decode(DPTimer.self, from: d)).map { .timerChanged($0) }
         case "timer.removed": return (try? dpDecoder.decode(DPTimerRemovedPayload.self, from: d)).map { .timerRemoved($0) }
         case "timer.finished": return (try? dpDecoder.decode(DPTimer.self, from: d)).map { .timerFinished($0) }

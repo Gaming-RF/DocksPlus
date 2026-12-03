@@ -14,6 +14,7 @@ mod faces_time;
 pub mod jobs;
 pub mod quick;
 mod quick_text;
+pub mod quick_words;
 pub mod screen;
 pub mod time;
 

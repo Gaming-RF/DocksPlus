@@ -62,5 +62,7 @@ System dock always restored after quit, crash and kill; idle CPU < 0.5%.
 - COSMIC: running dots from `ext_foreign_toplevel_list` + `zcosmic_toplevel_info` on a Wayland thread
   (`dock_toplevels.rs`; checked on a live COSMIC session); auto-hide shrinks the surface to a 4 px edge strip
   700 ms after the pointer leaves and grows it back on touch.
-- Not yet: live preview, a "stack" overflow mode, tiles Counter, Dictionary, Shortcuts, running-but-unpinned apps
+- Counter (counter.*, shared count), Dictionary (offline spelling against /usr/share/dict/words, tools.run) and
+  Shortcuts (the desktop's key bindings, searchable) tiles.
+- Not yet: live preview, a "stack" overflow mode, running-but-unpinned apps
   and focus-on-click on COSMIC, Ubuntu Dock detection on GNOME, macOS.

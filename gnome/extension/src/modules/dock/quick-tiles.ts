@@ -1,4 +1,4 @@
-// Dock quick-tool cards (Calculator, Converter, Timestamp, Generator, Text Tools, QR Code, Emoji): type, see answers, click copies.
+// Dock quick-tool cards (Calculator, Converter, Timestamp, Generator, Text Tools, QR Code, Emoji, Dictionary): type, see answers, click copies.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -16,6 +16,7 @@ export const QUICK: Record<string, { name: string; icon: string; hint: string }>
     text_tools: { name: 'Text Tools', icon: 'format-text-bold-symbolic', hint: 'Type or paste text' },
     qr_code: { name: 'QR Code', icon: 'view-grid-symbolic', hint: 'Text or a link to encode' },
     emoji: { name: 'Emoji', icon: 'face-smile-symbolic', hint: 'Search: heart, rocket, thumbs…' },
+    dictionary: { name: 'Dictionary', icon: 'accessories-dictionary-symbolic', hint: 'Check a spelling (offline word list)' },
 };
 
 const QR_PX = 220;

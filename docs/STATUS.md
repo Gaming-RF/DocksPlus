@@ -163,11 +163,11 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
   after 300 ms and a double tap opens the clipboard with no overview flash (untried with a real keyboard).
 - Clipboard keeps text, links, images and files; rich-text formatting (HTML) is not kept. COSMIC captures via
   ext-data-control-v1 (island Clipboard tab to copy again; you paste yourself).
-- Dock (GNOME): 43 of 47 dock widgets have tiles: face tiles for every widget the core draws (value on the tile,
+- Dock (GNOME): 46 of 47 dock widgets have tiles: face tiles for every widget the core draws (value on the tile,
   click = its action, hold = the widget card), tool tiles (Shelf, Clipboard, Keep Awake, Color Picker, Mirror,
   Lock & Sleep, Appearance, Spaces, Sound, Controls, Mic & Camera, Desktop Icons, Breathe) and quick tools
-  (Calculator, Converter, Timestamp, Generator, Text Tools, QR Code, Emoji; query `tools.run`). Left: Counter,
-  Dictionary, Shortcuts (and Simulators, macOS only). The e2e builds every starter dock and every tool tile.
+  (Calculator, Converter, Timestamp, Generator, Text Tools, QR Code, Emoji; query `tools.run`). Counter, Dictionary
+  (offline spelling) and Shortcuts too: all 46 Linux dock widgets (Simulators is macOS only). The e2e builds every starter dock and every tool tile.
 - Tiles (GNOME): size picker (Ctrl+Alt+Space; arrows, Shift+arrows, drag, Enter), Todo mode (Ctrl+Alt+B, refit
   Ctrl+Alt+N), Super+right-drag resize while on, drag-away restores the old size, Ctrl+Alt+Super+1-4 restore
   layouts, and a layout comes back when its displays are plugged in. Grid and strip settings in the Settings app.

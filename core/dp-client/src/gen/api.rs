@@ -428,6 +428,11 @@ pub struct Count {
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CounterValue {
+    pub count: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AppTime {
     pub app_id: String,
     pub name: String,
@@ -1010,6 +1015,18 @@ impl Client {
         self.call_typed("screentime.clear", serde_json::json!({  })).await
     }
 
+    /// Add to the count (default 1; negative counts down).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn counter_add(&self, by: Option<i64>) -> Result<CounterValue, Error> {
+        self.call_typed("counter.add", serde_json::json!({ "by": by })).await
+    }
+
+    /// Set the count (0 resets).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn counter_set(&self, count: Option<i64>) -> Result<CounterValue, Error> {
+        self.call_typed("counter.set", serde_json::json!({ "count": count })).await
+    }
+
     #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn timer_list(&self) -> Result<Vec<Timer>, Error> {
         self.call_typed("timer.list", serde_json::json!({  })).await
@@ -1195,7 +1212,13 @@ impl Client {
         self.call_typed("awake.state", serde_json::json!({  })).await
     }
 
-    /// A dock quick tool on some text: calculator, converter, timestamp, generator, text_tools, qr_code, emoji.
+    /// The dock Counter tile's count (shared by every shell).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn counter_get(&self) -> Result<CounterValue, Error> {
+        self.call_typed("counter.get", serde_json::json!({  })).await
+    }
+
+    /// A dock quick tool on some text: calculator, converter, timestamp, generator, text_tools, qr_code, emoji, dictionary (offline word list).
     #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn tools_run(&self, tool: &str, input: &str, utc_offset_min: i64) -> Result<ToolOutput, Error> {
         self.call_typed("tools.run", serde_json::json!({ "tool": tool, "input": input, "utc_offset_min": utc_offset_min })).await
@@ -1221,6 +1244,7 @@ impl Client {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Event {
+    CounterChanged(CounterValue),
     TimerChanged(Timer),
     TimerRemoved(TimerRemovedPayload),
     /// Only the surface named in ring_owner plays a sound; others show it silently.
@@ -1276,6 +1300,7 @@ impl Event {
     /// None for unknown topics (newer core) or bad payloads.
     pub fn decode(topic: &str, payload: &str) -> Option<Event> {
         match topic {
+            "counter.changed" => serde_json::from_str(payload).ok().map(Event::CounterChanged),
             "timer.changed" => serde_json::from_str(payload).ok().map(Event::TimerChanged),
             "timer.removed" => serde_json::from_str(payload).ok().map(Event::TimerRemoved),
             "timer.finished" => serde_json::from_str(payload).ok().map(Event::TimerFinished),
