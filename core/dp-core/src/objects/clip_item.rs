@@ -126,13 +126,47 @@ pub(crate) fn list(
     db: &Connection,
     kind: Option<&str>,
     pinned: bool,
+    limit: usize,
 ) -> Result<Vec<ClipItem>, Error> {
     let mut st = db.prepare_cached(&format!(
         "SELECT {COLS} FROM clip_item
          WHERE (?1 IS NULL OR kind = ?1) AND (?2 = 0 OR pinboard IS NOT NULL)
-         ORDER BY copied_at_ms DESC, id DESC"
+         ORDER BY copied_at_ms DESC, id DESC LIMIT ?3"
     ))?;
-    let rows = st.query_map(params![kind, pinned as i32], from_row)?;
+    let rows = st.query_map(params![kind, pinned as i32, limit as i64], from_row)?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
+}
+
+/// What search looks at: no blobs, no html, and only the head of long text (search reads 4 KiB at most).
+pub(crate) struct SearchRow {
+    pub id: String,
+    pub title: String,
+    pub text: String,
+    pub source_app: String,
+    pub files: Vec<String>,
+    pub copied_at_ms: i64,
+}
+
+pub(crate) fn search_rows(
+    db: &Connection,
+    kind: Option<&str>,
+    pinned: bool,
+) -> Result<Vec<SearchRow>, Error> {
+    let mut st = db.prepare_cached(
+        "SELECT id, title, substr(text, 1, 4096), source_app, files, copied_at_ms FROM clip_item
+         WHERE (?1 IS NULL OR kind = ?1) AND (?2 = 0 OR pinboard IS NOT NULL)
+         ORDER BY copied_at_ms DESC, id DESC",
+    )?;
+    let rows = st.query_map(params![kind, pinned as i32], |r| {
+        Ok(SearchRow {
+            id: r.get(0)?,
+            title: r.get(1)?,
+            text: r.get(2)?,
+            source_app: r.get(3)?,
+            files: serde_json::from_str(&r.get::<_, String>(4)?).unwrap_or_default(),
+            copied_at_ms: r.get(5)?,
+        })
+    })?;
     Ok(rows.collect::<rusqlite::Result<_>>()?)
 }
 

@@ -14,7 +14,6 @@ use crate::objects::pinboard::{self, Pinboard};
 
 const PAUSE_KEY: &str = "clipboard.paused_until_ms";
 const DAY_MS: i64 = 86_400_000;
-const DEFAULT_LIMIT: usize = 200;
 const MAX_HTML: usize = 1024 * 1024;
 
 #[derive(Deserialize)]
@@ -27,16 +26,6 @@ struct Add {
     #[serde(default)]
     types: Vec<String>,
     source_app: String,
-}
-
-#[derive(Deserialize)]
-struct List {
-    #[serde(default)]
-    query: String,
-    #[serde(default)]
-    filter: String,
-    #[serde(default)]
-    limit: u32,
 }
 
 #[derive(Deserialize)]
@@ -215,49 +204,6 @@ fn add(st: &mut State, a: Add, now: i64) -> Result<Outcome, Error> {
     })
 }
 
-fn list(st: &State, a: List, now: i64) -> Result<Value, Error> {
-    let (kind, pinned) = match a.filter.as_str() {
-        "" | "all" => (None, false),
-        "pinned" => (None, true),
-        k => match Kind::parse(k) {
-            Some(k) => (Some(k.as_str()), false),
-            None => return Err(Error::BadArgs(format!("filter {k}"))),
-        },
-    };
-    let limit = if a.limit == 0 {
-        DEFAULT_LIMIT
-    } else {
-        a.limit as usize
-    };
-    let items = clip_item::list(&st.store.db, kind, pinned)?;
-    if a.query.trim().is_empty() {
-        return Ok(to_json(&items.into_iter().take(limit).collect::<Vec<_>>()));
-    }
-    let q = search::parse(&a.query, search::day_start(now));
-    let mut hits: Vec<(f64, ClipItem)> = items
-        .into_iter()
-        .filter_map(|c| {
-            let doc = search::Doc {
-                title: &c.title,
-                text: &c.text,
-                source_app: &c.source_app,
-                files: &c.files,
-                copied_at_ms: c.copied_at_ms,
-            };
-            search::score(&q, &doc).map(|s| (s, c))
-        })
-        .collect();
-    // Best match first; equal scores keep newest first (the list was already newest first).
-    hits.sort_by(|a, b| b.0.total_cmp(&a.0));
-    Ok(to_json(
-        &hits
-            .into_iter()
-            .take(limit)
-            .map(|(_, c)| c)
-            .collect::<Vec<_>>(),
-    ))
-}
-
 pub(crate) fn dispatch(
     st: &mut State,
     method: &str,
@@ -266,7 +212,7 @@ pub(crate) fn dispatch(
 ) -> Result<Outcome, Error> {
     Ok(match method {
         "clipboard.add" => add(st, parse(args)?, now)?,
-        "clipboard.list" => Outcome::reply(list(st, parse(args)?, now)?),
+        "clipboard.list" => Outcome::reply(crate::api_clip_list::list(st, parse(args)?, now)?),
         "clipboard.state" => Outcome::reply(state(st, now)?),
         "clipboard.use" => {
             let a: Id = parse(args)?;

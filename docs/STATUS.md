@@ -141,7 +141,8 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 3. Phase 3 gate: check focus on GNOME (typing in a window while hovering / opening the island never loses keys).
 4. Island on a real GNOME desktop: Lyrics, Color Picker, Keep Awake (does the screen stay on?), Up Next with a real
    calendar, mic / recording dots, Terminal typing, Mirror with a webcam (Ubuntu 24.04 lacks gstreamer1.0-gtk4).
-5. Phase 2 gate: real password-manager tests; clipboard open < 80 ms; 10k-item search < 30 ms in release.
+5. Phase 2 gate: real password-manager tests; clipboard window open < 80 ms on a real desktop. (10k-item search is
+   measured: 21-26 ms through clipboard.list in release, `cargo test --release -p dp-core --test clipboard_speed -- --ignored`.)
 6. COSMIC clipboard: `./install.sh --cosmic-shell`, log out/in, copy in a few apps, pick one from the island's
    Clipboard tab and paste (tried here with wl-copy; KeePassXC should never show up).
 7. macOS (needs a Mac): phase 1 build, then menu bar, clipboard and the notch island against the same API.

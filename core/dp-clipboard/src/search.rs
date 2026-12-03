@@ -70,12 +70,16 @@ pub fn score(q: &Query, d: &Doc) -> Option<f64> {
     if q.terms.is_empty() {
         return Some(1.0);
     }
-    let text = head(d.text).to_lowercase();
-    let title = d.title.to_lowercase();
-    let meta = format!("{} {}", d.source_app, d.files.join(" ")).to_lowercase();
+    let text = lower(head(d.text));
+    let title = lower(d.title);
+    // Built only when a term is not in the title or text (rare for real queries).
+    let mut meta: Option<String> = None;
     let mut total = 0.0;
     for term in &q.terms {
-        total += term_score(term, &title, &text, &meta)?;
+        total += term_score(term, &title, &text, &mut || {
+            meta.get_or_insert_with(|| lower(&format!("{} {}", d.source_app, d.files.join(" "))))
+                .clone()
+        })?;
     }
     Some(total)
 }
@@ -91,7 +95,20 @@ fn head(s: &str) -> &str {
     &s[..end]
 }
 
-fn term_score(term: &str, title: &str, text: &str, meta: &str) -> Option<f64> {
+fn lower(s: &str) -> String {
+    if s.is_ascii() {
+        s.to_ascii_lowercase()
+    } else {
+        s.to_lowercase()
+    }
+}
+
+fn term_score(
+    term: &str,
+    title: &str,
+    text: &str,
+    meta: &mut dyn FnMut() -> String,
+) -> Option<f64> {
     if let Some(i) = title.find(term).or_else(|| text.find(term)) {
         let hay = if title.contains(term) { title } else { text };
         let word_start = i == 0
@@ -101,7 +118,7 @@ fn term_score(term: &str, title: &str, text: &str, meta: &str) -> Option<f64> {
                 .is_some_and(char::is_alphanumeric);
         return Some(if word_start { 4.0 } else { 3.0 });
     }
-    if meta.contains(term) {
+    if meta().contains(term) {
         return Some(2.0);
     }
     let n = term.chars().count();
@@ -120,6 +137,9 @@ fn term_score(term: &str, title: &str, text: &str, meta: &str) -> Option<f64> {
 
 /// Levenshtein distance <= max, with an early exit per row.
 fn within(a: &str, b: &str, max: usize) -> bool {
+    if a.is_ascii() && b.is_ascii() && b.len() < 64 {
+        return within_ascii(a.as_bytes(), b.as_bytes(), max);
+    }
     let a: Vec<char> = a.chars().collect();
     let b: Vec<char> = b.chars().collect();
     let mut prev: Vec<usize> = (0..=b.len()).collect();
@@ -134,6 +154,30 @@ fn within(a: &str, b: &str, max: usize) -> bool {
             return false;
         }
         prev = cur;
+    }
+    prev[b.len()] <= max
+}
+
+/// `within` for short ASCII words: two rows on the stack, no allocation (the hot path of typo search).
+fn within_ascii(a: &[u8], b: &[u8], max: usize) -> bool {
+    let mut prev = [0usize; 64];
+    let mut cur = [0usize; 64];
+    for (j, p) in prev.iter_mut().enumerate().take(b.len() + 1) {
+        *p = j;
+    }
+    for (i, ca) in a.iter().enumerate() {
+        cur[0] = i + 1;
+        let mut best = cur[0];
+        for (j, cb) in b.iter().enumerate() {
+            cur[j + 1] = (prev[j] + usize::from(ca != cb))
+                .min(prev[j + 1] + 1)
+                .min(cur[j] + 1);
+            best = best.min(cur[j + 1]);
+        }
+        if best > max {
+            return false;
+        }
+        std::mem::swap(&mut prev, &mut cur);
     }
     prev[b.len()] <= max
 }
@@ -186,6 +230,19 @@ mod tests {
         assert!(within("kitten", "sitten", 1));
         assert!(!within("kitten", "sitting", 2) || within("kitten", "sitting", 3));
         assert!(!within("abcd", "wxyz", 1));
+        for (a, b, m) in [
+            ("kitten", "sitting", 3),
+            ("invoce", "invoice", 1),
+            ("ab", "ba", 1),
+            ("abc", "", 2),
+        ] {
+            let wide = |x: &str| {
+                x.chars()
+                    .map(|c| if c == 'a' { 'á' } else { c })
+                    .collect::<String>()
+            };
+            assert_eq!(within(a, b, m), within(&wide(a), &wide(b), m), "{a} {b}");
+        }
     }
 
     #[test]

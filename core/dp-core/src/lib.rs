@@ -4,6 +4,7 @@ mod activities;
 mod api;
 mod api_art;
 mod api_calendar;
+mod api_clip_list;
 mod api_clipboard;
 mod api_dock;
 mod api_island;
