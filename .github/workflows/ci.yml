@@ -31,6 +31,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libadwaita-1-dev libgtk-4-bin
       - run: just files-lint
       - run: just files-smoke
+        env: { FILES_SLOW_PCT: "5" }   # shared runner, software rendering; the 1% gate is measured on a desktop
 
   release:
     runs-on: ubuntu-24.04
