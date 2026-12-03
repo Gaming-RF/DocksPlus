@@ -6,3 +6,4 @@ pub mod pinboard;
 pub mod stopwatch;
 pub mod timer;
 pub mod todo;
+pub mod usage;

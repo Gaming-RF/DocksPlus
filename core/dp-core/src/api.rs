@@ -103,6 +103,7 @@ pub const METHODS: &[&str] = &[
     "widgets.update",
     "widgets.remove",
     "widgets.set_appearance",
+    "widgets.set_screen_time",
     "widgets.state",
     "widgets.gallery",
     "widgets.faces",
@@ -133,6 +134,9 @@ pub const METHODS: &[&str] = &[
     "todo.delete",
     "todo.clear_done",
     "todo.list",
+    "screentime.focus",
+    "screentime.apps",
+    "screentime.clear",
 ];
 
 pub(crate) fn parse<T: DeserializeOwned>(v: Value) -> Result<T, Error> {
@@ -164,6 +168,7 @@ pub(crate) fn dispatch(
         "unlock" => api_unlock::dispatch(st, method, args),
         "shelf" => api_shelf::dispatch(st, method, args, now),
         "stopwatch" | "todo" => api_todo::dispatch(st, method, args, now),
+        "screentime" => crate::api_screentime::dispatch(st, method, args, now),
         "awake" | "colour" => api_tools::dispatch(st, method, args, now),
         "calendar" => api_calendar::dispatch(st, method, args, now),
         "lyrics" => api_lyrics::dispatch(st, method, args),

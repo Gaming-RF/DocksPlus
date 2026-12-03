@@ -42,6 +42,8 @@ pub(crate) struct State {
     pub lyrics_fetch: Option<LyricsFetch>,
     /// Accessory name -> when it was first seen connected (the headphones activity shows briefly).
     pub device_seen: std::collections::BTreeMap<String, i64>,
+    /// The app in focus since when (screen time); written to the usage table when focus moves.
+    pub focus: Option<crate::objects::usage::Usage>,
 }
 
 /// Platform media backend's control hook: (player, action, position_ms) -> Ok or a message.
@@ -69,6 +71,7 @@ impl State {
             lyrics: None,
             lyrics_fetch: None,
             device_seen: Default::default(),
+            focus: None,
         }
     }
 
@@ -167,6 +170,7 @@ impl Core {
             lyrics: None,
             lyrics_fetch: None,
             device_seen: Default::default(),
+            focus: None,
         };
         crate::api_clipboard::prune(&mut state, now_ms())?; // retention may have passed while we were off
         let shared = Arc::new(Shared {

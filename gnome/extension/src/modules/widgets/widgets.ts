@@ -9,6 +9,7 @@ import { CoreClient } from '../../core-client.js';
 import { WidgetDef, WidgetInstance, WidgetsState } from '../../gen/api.js';
 import { sizePx, WidgetCard } from './widget-card.js';
 import { addDesktopItems, asksText, CardMenu, logError, runAction } from './widgets-menu.js';
+import { ScreenTime } from './screen-time.js';
 
 export const SURFACE = 'gnome-widgets';
 const LIVE_MS = 2000;
@@ -27,8 +28,10 @@ export class WidgetsModule {
     private refreshId = 0;
     private tickId = 0;
     private removeMenus: (() => void) | null = null;
+    private readonly screenTime: ScreenTime;
 
     constructor(private readonly core: CoreClient) {
+        this.screenTime = new ScreenTime(core);
         this.offs.push(
             core.on('widgets.state', s => this.sync(s)),
             // Shared objects a face shows: redraw soon after any surface changes them.
@@ -36,7 +39,7 @@ export class WidgetsModule {
             core.on('todo.list', () => this.soon()),
             core.on('timer.changed', () => this.soon()),
             core.on('timer.removed', () => this.soon()),
-            core.onPresence(up => { if (up) this.start(); }),
+            core.onPresence(up => { if (up) { this.screenTime.resend(); this.start(); } }),
         );
         this.sigs.push([Main.layoutManager, Main.layoutManager.connect('monitors-changed', () => this.relayout())]);
         this.sigs.push([this.iface, this.iface.connect('changed::color-scheme', () => this.refresh())]);
@@ -185,6 +188,7 @@ export class WidgetsModule {
     }
 
     destroy(): void {
+        this.screenTime.destroy();
         this.offs.splice(0).forEach(off => off());
         this.sigs.splice(0).forEach(([o, id]) => o.disconnect(id));
         if (this.refreshId) GLib.source_remove(this.refreshId);

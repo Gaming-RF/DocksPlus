@@ -46,6 +46,7 @@ Planned: `dp-tiles` (5), `dp-files` (7), `dp-unlock` (8).
   from LRCLIB, its `awake.rs` holds the inhibitor).
 - `api_island.rs`: island tabs, sets, signs (settings), notes (`objects/note.rs`), `media.now` / `media.control`.
 - `api_todo.rs`: the shared stopwatch (kv JSON, `objects/stopwatch.rs`) and to-do list (`objects/todo.rs`).
+- `api_screentime.rs`: focus stretches for screen time (`objects/usage.rs`); sums live in `dp-widgets/src/screen.rs`.
 
 ## Adding an API method
 1. Add it to `api/dockplus.api.toml`.

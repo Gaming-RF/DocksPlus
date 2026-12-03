@@ -262,6 +262,7 @@ options = "[WidgetOption]"
 [type.WidgetsState]
 appearance = "string"    # auto | light | dark | clear | tinted
 instances = "[WidgetInstance]"
+screen_time = "bool"     # record the focused app for the screen time widgets (local only)
 
 [type.WidgetDef]
 id = "string"
@@ -313,6 +314,12 @@ laps = "[u64]"           # total elapsed at each lap, oldest first
 
 [type.Count]
 count = "u32"
+
+[type.AppTime]
+app_id = "string"
+name = "string"
+category = "string"       # catalog/app-categories.toml id, or other
+ms = "i64"
 
 [type.TodoItem]
 id = "string"
@@ -599,6 +606,11 @@ returns = "WidgetsState"
 args = { appearance = "string" }
 returns = "WidgetsState"
 
+[command."widgets.set_screen_time"]
+doc = "Turn screen time recording on or off (off drops the open stretch; stored time stays until screentime.clear)."
+args = { on = "bool" }
+returns = "WidgetsState"
+
 [command."preset.apply"]
 doc = "Apply a persona preset (modules, dock tiles, island set, menu bar; never face unlock). id keep = finish first run, change nothing."
 args = { id = "string" }
@@ -799,6 +811,21 @@ returns = "Stopwatch"
 doc = "Open items first (in the order added), then done ones (latest first)."
 args = {}
 returns = "[TodoItem]"
+
+[command."screentime.focus"]
+doc = "The app now in focus (app_id \"\" when idle, locked or nothing focused). Ignored when widgets.screen_time is off."
+args = { app_id = "string", name = "string", categories = "string" }
+returns = "Ok"
+
+[command."screentime.clear"]
+doc = "Forget all screen time."
+args = {}
+returns = "Ok"
+
+[query."screentime.apps"]
+doc = "Time per app since since_ms, most used first."
+args = { since_ms = "i64" }
+returns = "[AppTime]"
 
 [query."shelf.list"]
 args = {}

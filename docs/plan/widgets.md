@@ -43,5 +43,7 @@ Snapshot tests pass for every widget × size × appearance; real refresh rate me
   Dev Servers, Containers have data (providers sensors, wifi, devservers, docker, backups, devices, ai_usage).
 - Phase 9: faces carry `actions` (label, API method, JSON args; "{text}" asks for text). Click runs the first,
   the card menu lists all. Stopwatch and To-do objects (`objects/stopwatch.rs`, `objects/todo.rs`, `api_todo.rs`).
+- Phase 9: screen time — `screentime.focus` from the GNOME widgets module (`screen-time.ts`), `objects/usage.rs`,
+  `api_screentime.rs`, sums in `dp-widgets/src/screen.rs`, faces in `faces_screen.rs`.
 - Not yet: GTK gallery app, per-instance settings UI (options via `widgets.update`), Desktop Icons NG moved aside,
   dimming with the desktop, interactive widgets (tick a to-do, start a timer from the card), macOS WidgetKit.

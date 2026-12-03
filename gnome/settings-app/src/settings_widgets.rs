@@ -1,4 +1,4 @@
-//! Widgets page: the look shared by every desktop widget, and how many are placed.
+//! Widgets page: the look shared by every desktop widget, how many are placed, and screen time (on / clear).
 
 use std::rc::Rc;
 
@@ -7,7 +7,7 @@ use dp_client::WidgetsState;
 
 use crate::settings_catalog::shell;
 use crate::settings_core::Ctx;
-use crate::settings_rows::{group, note, Combo, Guard, Page};
+use crate::settings_rows::{button_row, group, note, switch, Combo, Guard, Page};
 
 pub fn page(ctx: &Ctx) -> Page {
     let widget = adw::PreferencesPage::new();
@@ -48,8 +48,87 @@ pub fn page(ctx: &Ctx) -> Page {
             );
         });
     }
+    // Screen time: recorded locally from the focused app; feeds seven widgets.
+    let sg = group(
+        "Screen time",
+        "Which app has focus, kept on this computer for 30 days.",
+    );
+    widget.add(&sg);
+    let record = switch(
+        "Record screen time",
+        "For Screen Time, Focus Time, Breaks and other widgets",
+    );
+    let (today, clear) = button_row("Today", "", "Clear All");
+    sg.add(&record);
+    sg.add(&today);
+    {
+        let (c, gd) = (ctx.clone(), guard.clone());
+        record.connect_active_notify(move |r| {
+            if gd.quiet() {
+                return;
+            }
+            let on = r.is_active();
+            c.write(
+                move |cl| async move { cl.widgets_set_screen_time(on).await },
+                |_| {},
+            );
+        });
+    }
+    {
+        let c = ctx.clone();
+        let t = today.clone();
+        clear.connect_clicked(move |_| {
+            let (c2, t2) = (c.clone(), t.clone());
+            c.confirm(
+                "Clear screen time?",
+                "All recorded app time is deleted.",
+                "Clear",
+                move || {
+                    let t3 = t2.clone();
+                    c2.write(
+                        |cl| async move { cl.screentime_clear().await },
+                        move |_| t3.set_subtitle("Nothing recorded"),
+                    );
+                },
+            );
+        });
+    }
+    let show_today = {
+        let ctx = ctx.clone();
+        move || {
+            let t = today.clone();
+            let since = gtk::glib::DateTime::now_local()
+                .ok()
+                .and_then(|d| {
+                    d.add_seconds(-((d.hour() * 3600 + d.minute() * 60 + d.second()) as f64))
+                        .ok()
+                })
+                .map_or(0, |d| d.to_unix() * 1000);
+            ctx.call(
+                move |cl| async move { cl.screentime_apps(since).await },
+                move |apps| {
+                    let ms: i64 = apps.iter().map(|a| a.ms).sum();
+                    let top: Vec<String> = apps.iter().take(3).map(|a| a.name.clone()).collect();
+                    t.set_subtitle(&if ms < 60_000 {
+                        "Nothing recorded".to_string()
+                    } else {
+                        format!(
+                            "{} h {} min · {}",
+                            ms / 3_600_000,
+                            ms / 60_000 % 60,
+                            top.join(", ")
+                        )
+                    });
+                },
+            );
+        }
+    };
     let show = move |st: WidgetsState| {
-        guard.hold(|| look.select_value(&st.appearance));
+        guard.hold(|| {
+            look.select_value(&st.appearance);
+            record.set_active(st.screen_time);
+        });
+        show_today();
         let n = st.instances.len();
         count.set_subtitle(&match n {
             0 => "No widgets yet".to_string(),

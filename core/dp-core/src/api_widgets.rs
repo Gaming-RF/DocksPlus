@@ -41,7 +41,7 @@ fn os() -> &'static str {
 
 fn state(st: &State) -> Value {
     to_json(
-        &json!({ "appearance": st.settings.widgets.appearance, "instances": st.settings.widgets.instances }),
+        &json!({ "appearance": st.settings.widgets.appearance, "instances": st.settings.widgets.instances, "screen_time": st.settings.widgets.screen_time }),
     )
 }
 
@@ -96,6 +96,11 @@ fn inputs(st: &State, now: i64, offset_min: i64) -> Result<dp_widgets::Inputs, E
             .map(to_json),
         photo_dates: vec![],
         stopwatch: Some(to_json(&crate::api_todo::stopwatch(st)?)),
+        usage: crate::api_screentime::to_rows(&crate::api_screentime::stretches(
+            st,
+            now - 8 * 86_400_000,
+            now,
+        )?),
         todos: crate::objects::todo::list(&st.store.db)?
             .iter()
             .map(to_json)
@@ -252,6 +257,18 @@ pub(crate) fn dispatch(
                 return Err(Error::BadArgs(format!("appearance {}", a.appearance)));
             }
             st.settings.widgets.appearance = a.appearance;
+            saved(st)?
+        }
+        "widgets.set_screen_time" => {
+            #[derive(Deserialize)]
+            struct On {
+                on: bool,
+            }
+            let a: On = parse(args)?;
+            st.settings.widgets.screen_time = a.on;
+            if !a.on {
+                st.focus = None; // the open stretch is dropped, not written
+            }
             saved(st)?
         }
         other => return Err(Error::UnknownMethod(other.to_string())),

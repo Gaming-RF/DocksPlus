@@ -5,7 +5,7 @@ use std::path::Path;
 use rusqlite::Connection;
 
 use crate::error::Error;
-use crate::objects::{clip_item, note, pinboard, timer, todo};
+use crate::objects::{clip_item, note, pinboard, timer, todo, usage};
 
 /// Each entry is one migration; append only, never edit a shipped one.
 const MIGRATIONS: &[&str] = &[
@@ -14,6 +14,7 @@ const MIGRATIONS: &[&str] = &[
     pinboard::SCHEMA,
     note::SCHEMA,
     todo::SCHEMA,
+    usage::SCHEMA,
 ];
 
 pub struct Store {

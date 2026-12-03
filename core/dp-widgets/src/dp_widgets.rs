@@ -5,9 +5,11 @@ mod faces_day;
 mod faces_dev;
 mod faces_focus;
 mod faces_hardware;
+mod faces_screen;
 mod faces_system;
 mod faces_tasks;
 mod faces_time;
+pub mod screen;
 pub mod time;
 
 use std::sync::OnceLock;
@@ -182,6 +184,8 @@ pub struct Inputs {
     pub stopwatch: Option<Value>,
     /// `TodoItem`s, open first.
     pub todos: Vec<Value>,
+    /// Focus stretches of the last 7 local days (the open one ends now).
+    pub usage: Vec<screen::Use>,
 }
 
 impl Inputs {
@@ -213,8 +217,6 @@ pub fn rows(size: &str) -> usize {
 /// Widgets whose data source is not built yet: why, so the face can say so.
 fn missing(widget: &str) -> Option<&'static str> {
     Some(match widget {
-        "focus_time" | "screen_time" | "screen_time_week" | "categories" | "breaks"
-        | "app_time" | "most_used" => "Needs the screen time provider (not built yet)",
         "git" | "github" | "endpoints" | "gh_actions" | "gh_contrib" | "commands" | "reviews" => {
             "Needs its developer provider (not built yet)"
         }
@@ -241,7 +243,8 @@ pub fn face(widget: &str, size: &str, appearance: &str, o: &Options, i: &Inputs)
             .or_else(|| faces_agenda::face(widget, size, o, i))
             .or_else(|| faces_hardware::face(widget, size, o, i))
             .or_else(|| faces_dev::face(widget, size, o, i))
-            .or_else(|| faces_tasks::face(widget, size, o, i))?,
+            .or_else(|| faces_tasks::face(widget, size, o, i))
+            .or_else(|| faces_screen::face(widget, size, o, i))?,
     };
     if f.title.is_empty() {
         f.title = opt(o, "label").unwrap_or(&def.name).to_string();

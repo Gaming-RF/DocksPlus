@@ -8,6 +8,7 @@ mod api_dock;
 mod api_island;
 mod api_lyrics;
 mod api_preset;
+mod api_screentime;
 mod api_settings;
 mod api_shelf;
 mod api_tiles;

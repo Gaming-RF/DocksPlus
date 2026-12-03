@@ -296,6 +296,7 @@ export interface WidgetInstance {
 export interface WidgetsState {
     appearance: string;
     instances: WidgetInstance[];
+    screen_time: boolean;
 }
 
 export interface WidgetDef {
@@ -354,6 +355,13 @@ export interface Stopwatch {
 
 export interface Count {
     count: number;
+}
+
+export interface AppTime {
+    app_id: string;
+    name: string;
+    category: string;
+    ms: number;
 }
 
 export interface TodoItem {
@@ -667,6 +675,11 @@ export class Api {
         return this.call('widgets.set_appearance', args) as Promise<WidgetsState>;
     }
 
+    /** Turn screen time recording on or off (off drops the open stretch; stored time stays until screentime.clear). */
+    widgetsSetScreenTime(args: { on: boolean }): Promise<WidgetsState> {
+        return this.call('widgets.set_screen_time', args) as Promise<WidgetsState>;
+    }
+
     /** Apply a persona preset (modules, dock tiles, island set, menu bar; never face unlock). id keep = finish first run, change nothing. */
     presetApply(args: { id: string }): Promise<PresetState> {
         return this.call('preset.apply', args) as Promise<PresetState>;
@@ -740,6 +753,16 @@ export class Api {
 
     todoClearDone(): Promise<Count> {
         return this.call('todo.clear_done', {}) as Promise<Count>;
+    }
+
+    /** The app now in focus (app_id "" when idle, locked or nothing focused). Ignored when widgets.screen_time is off. */
+    screentimeFocus(args: { app_id: string; name: string; categories: string }): Promise<Ok> {
+        return this.call('screentime.focus', args) as Promise<Ok>;
+    }
+
+    /** Forget all screen time. */
+    screentimeClear(): Promise<Ok> {
+        return this.call('screentime.clear', {}) as Promise<Ok>;
     }
 
     timerList(): Promise<Timer[]> {
@@ -864,6 +887,11 @@ export class Api {
     /** Open items first (in the order added), then done ones (latest first). */
     todoList(): Promise<TodoItem[]> {
         return this.call('todo.list', {}) as Promise<TodoItem[]>;
+    }
+
+    /** Time per app since since_ms, most used first. */
+    screentimeApps(args: { since_ms: number }): Promise<AppTime[]> {
+        return this.call('screentime.apps', args) as Promise<AppTime[]>;
     }
 
     shelfList(): Promise<ShelfItem[]> {

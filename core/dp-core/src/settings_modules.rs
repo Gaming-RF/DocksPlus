@@ -27,6 +27,8 @@ pub struct WidgetsSettings {
     /// auto | light | dark | clear | tinted
     pub appearance: String,
     pub instances: Vec<WidgetInstance>,
+    /// Record which app has focus (local only) for the screen time widgets.
+    pub screen_time: bool,
 }
 
 impl Default for WidgetsSettings {
@@ -34,6 +36,7 @@ impl Default for WidgetsSettings {
         WidgetsSettings {
             appearance: "auto".into(),
             instances: vec![],
+            screen_time: true,
         }
     }
 }

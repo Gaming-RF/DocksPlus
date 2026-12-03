@@ -1,0 +1,44 @@
+# Screen time categories: an app falls in the first category whose `match` holds one of its desktop-file Categories.
+# `work = true` counts toward Focus Time. Apps matching none are "Other".
+
+[[category]]
+id = "dev"
+name = "Development"
+match = ["Development", "IDE", "TerminalEmulator", "Debugger", "RevisionControl"]
+work = true
+
+[[category]]
+id = "work"
+name = "Productivity"
+match = ["Office", "Education", "Science", "ProjectManagement", "Calendar", "Finance", "TextEditor", "WordProcessor", "Spreadsheet"]
+work = true
+
+[[category]]
+id = "creative"
+name = "Creativity"
+match = ["Graphics", "2DGraphics", "3DGraphics", "Photography", "AudioVideoEditing", "Publishing"]
+work = true
+
+[[category]]
+id = "social"
+name = "Social"
+match = ["Chat", "InstantMessaging", "Email", "IRCClient", "VideoConference", "Telephony"]
+work = false
+
+[[category]]
+id = "web"
+name = "Browsing"
+match = ["WebBrowser"]
+work = false
+
+[[category]]
+id = "fun"
+name = "Entertainment"
+match = ["Game", "AudioVideo", "Audio", "Video", "Player", "Music", "TV"]
+work = false
+
+[[category]]
+id = "system"
+name = "Utilities"
+match = ["System", "Settings", "Utility", "FileManager", "Accessories", "Monitor"]
+work = false

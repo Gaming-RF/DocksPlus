@@ -338,6 +338,7 @@ pub struct WidgetInstance {
 pub struct WidgetsState {
     pub appearance: String,
     pub instances: Vec<WidgetInstance>,
+    pub screen_time: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -403,6 +404,14 @@ pub struct Stopwatch {
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Count {
     pub count: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AppTime {
+    pub app_id: String,
+    pub name: String,
+    pub category: String,
+    pub ms: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -840,6 +849,12 @@ impl Client {
         self.call_typed("widgets.set_appearance", serde_json::json!({ "appearance": appearance })).await
     }
 
+    /// Turn screen time recording on or off (off drops the open stretch; stored time stays until screentime.clear).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn widgets_set_screen_time(&self, on: bool) -> Result<WidgetsState, Error> {
+        self.call_typed("widgets.set_screen_time", serde_json::json!({ "on": on })).await
+    }
+
     /// Apply a persona preset (modules, dock tiles, island set, menu bar; never face unlock). id keep = finish first run, change nothing.
     #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn preset_apply(&self, id: &str) -> Result<PresetState, Error> {
@@ -930,6 +945,18 @@ impl Client {
     #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn todo_clear_done(&self) -> Result<Count, Error> {
         self.call_typed("todo.clear_done", serde_json::json!({  })).await
+    }
+
+    /// The app now in focus (app_id "" when idle, locked or nothing focused). Ignored when widgets.screen_time is off.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn screentime_focus(&self, app_id: &str, name: &str, categories: &str) -> Result<Ok, Error> {
+        self.call_typed("screentime.focus", serde_json::json!({ "app_id": app_id, "name": name, "categories": categories })).await
+    }
+
+    /// Forget all screen time.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn screentime_clear(&self) -> Result<Ok, Error> {
+        self.call_typed("screentime.clear", serde_json::json!({  })).await
     }
 
     #[allow(clippy::too_many_arguments)] // one argument per API arg
@@ -1081,6 +1108,12 @@ impl Client {
     #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn todo_list(&self) -> Result<Vec<TodoItem>, Error> {
         self.call_typed("todo.list", serde_json::json!({  })).await
+    }
+
+    /// Time per app since since_ms, most used first.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn screentime_apps(&self, since_ms: i64) -> Result<Vec<AppTime>, Error> {
+        self.call_typed("screentime.apps", serde_json::json!({ "since_ms": since_ms })).await
     }
 
     #[allow(clippy::too_many_arguments)] // one argument per API arg

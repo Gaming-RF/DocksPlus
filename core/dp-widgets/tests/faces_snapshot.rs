@@ -104,6 +104,18 @@ fn inputs() -> Inputs {
             ("/pics/2025.jpg".into(), now - 365 * 86_400_000),
             ("/pics/other.jpg".into(), now - 40 * 86_400_000),
         ],
+        // Today: Code 2 h, a 20 min break, Firefox 40 min up to now; yesterday Code 3 h.
+        usage: vec![
+            used(
+                "code",
+                "Code",
+                "dev",
+                now - 86_400_000 - 3 * H,
+                now - 86_400_000,
+            ),
+            used("code", "Code", "dev", now - 3 * H, now - H),
+            used("firefox", "Firefox", "web", now - 40 * M, now),
+        ],
         stopwatch: Some(
             json!({"state": "running", "started_at_ms": now - 20_000, "elapsed_ms": 63_000, "laps": [30_000, 70_000]}),
         ),
@@ -277,4 +289,23 @@ fn palettes_are_readable() {
 #[test]
 fn unknown_widgets_have_no_face() {
     assert!(face("nope", "S", "dark", &[], &inputs()).is_none());
+}
+
+const M: i64 = 60_000;
+const H: i64 = 3_600_000;
+
+fn used(
+    app: &str,
+    name: &str,
+    category: &str,
+    start_ms: i64,
+    end_ms: i64,
+) -> dp_widgets::screen::Use {
+    dp_widgets::screen::Use {
+        app_id: app.into(),
+        name: name.into(),
+        category: category.into(),
+        start_ms,
+        end_ms,
+    }
 }

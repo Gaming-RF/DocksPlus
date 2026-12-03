@@ -20,6 +20,7 @@ const USAGE: &str = "usage:
   dockplus timer start <duration> [label]   duration: 90s, 5m, 1h30m, 25 (= seconds)
   dockplus stopwatch start|pause|lap|reset|show
   dockplus todo list | add <text> | done <id> | undo <id> | delete <id> | clear
+  dockplus screentime [hours] | clear        time per app in the last [24] hours
   dockplus timer list|pause <id>|resume <id>|cancel <id>|dismiss <id>
   dockplus module list|on <id>|off <id>
   dockplus menubar items [id...]            show, or set, the menu bar items in order
@@ -105,6 +106,32 @@ fn run(args: &[String]) -> Result<(), String> {
                 format!("stopwatch.{verb}")
             };
             cli_print::print_stopwatch(&call(&m, json!({}))?);
+        }
+        ["screentime", "clear"] => {
+            call("screentime.clear", json!({}))?;
+        }
+        ["screentime", hours @ ..] if hours.len() <= 1 => {
+            let h: i64 = hours
+                .first()
+                .map_or(Ok(24), |h| h.parse())
+                .map_err(|_| USAGE.to_string())?;
+            for a in call(
+                "screentime.apps",
+                json!({"since_ms": now_ms() - h * 3_600_000}),
+            )?
+            .as_array()
+            .into_iter()
+            .flatten()
+            {
+                let m = a["ms"].as_i64().unwrap_or(0) / 60_000;
+                println!(
+                    "{:>3}h {:02}m  {}  ({})",
+                    m / 60,
+                    m % 60,
+                    a["name"].as_str().unwrap_or(""),
+                    a["category"].as_str().unwrap_or("")
+                );
+            }
         }
         ["todo", "list"] => cli_print::print_todos(&call("todo.list", json!({}))?),
         ["todo", "add", text @ ..] if !text.is_empty() => {

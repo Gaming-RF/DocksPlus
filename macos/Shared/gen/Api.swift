@@ -298,6 +298,7 @@ public struct DPWidgetInstance: Codable, Equatable, Sendable, Identifiable {
 public struct DPWidgetsState: Codable, Equatable, Sendable {
     public let appearance: String
     public let instances: [DPWidgetInstance]
+    public let screenTime: Bool
 }
 
 public struct DPWidgetDef: Codable, Equatable, Sendable, Identifiable {
@@ -356,6 +357,13 @@ public struct DPStopwatch: Codable, Equatable, Sendable {
 
 public struct DPCount: Codable, Equatable, Sendable {
     public let count: UInt32
+}
+
+public struct DPAppTime: Codable, Equatable, Sendable {
+    public let appId: String
+    public let name: String
+    public let category: String
+    public let ms: Int64
 }
 
 public struct DPTodoItem: Codable, Equatable, Sendable, Identifiable {
@@ -776,6 +784,12 @@ public struct DPApi {
         try run("widgets.set_appearance", ["appearance": appearance])
     }
 
+    /// Turn screen time recording on or off (off drops the open stretch; stored time stays until screentime.clear).
+    @discardableResult
+    public func widgetsSetScreenTime(on: Bool) throws -> DPWidgetsState {
+        try run("widgets.set_screen_time", ["on": on])
+    }
+
     /// Apply a persona preset (modules, dock tiles, island set, menu bar; never face unlock). id keep = finish first run, change nothing.
     @discardableResult
     public func presetApply(id: String) throws -> DPPresetState {
@@ -866,6 +880,18 @@ public struct DPApi {
     @discardableResult
     public func todoClearDone() throws -> DPCount {
         try run("todo.clear_done", [:])
+    }
+
+    /// The app now in focus (app_id "" when idle, locked or nothing focused). Ignored when widgets.screen_time is off.
+    @discardableResult
+    public func screentimeFocus(appId: String, name: String, categories: String) throws -> DPOk {
+        try run("screentime.focus", ["app_id": appId, "name": name, "categories": categories])
+    }
+
+    /// Forget all screen time.
+    @discardableResult
+    public func screentimeClear() throws -> DPOk {
+        try run("screentime.clear", [:])
     }
 
     @discardableResult
@@ -1017,6 +1043,12 @@ public struct DPApi {
     @discardableResult
     public func todoList() throws -> [DPTodoItem] {
         try run("todo.list", [:])
+    }
+
+    /// Time per app since since_ms, most used first.
+    @discardableResult
+    public func screentimeApps(sinceMs: Int64) throws -> [DPAppTime] {
+        try run("screentime.apps", ["since_ms": sinceMs])
     }
 
     @discardableResult
