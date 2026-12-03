@@ -1,4 +1,4 @@
-//! COSMIC Island tab views: Home, Now Playing, Timer, Notes. Pure drawing.
+//! COSMIC Island tab views: Home, Now Playing, Timer, Clipboard, Notes. Pure drawing.
 
 use cosmic::iced::widget::text_editor;
 use cosmic::iced::{Alignment, Length};
@@ -131,6 +131,47 @@ pub fn timers(s: &Island, now: i64) -> Element<'_, Message> {
             presets.push(button::standard(format!("{min} min")).on_press(Message::StartTimer(min)));
     }
     col.push(presets).into()
+}
+
+/// Newest copies; a click copies one again (secrets show masked and are never put back from here).
+pub fn clipboard(s: &Island) -> Element<'_, Message> {
+    let mut col = Column::new().spacing(2);
+    for c in &s.clips {
+        let first = c
+            .title
+            .lines()
+            .next()
+            .unwrap_or("")
+            .chars()
+            .take(60)
+            .collect::<String>();
+        let label = match (&c.secret, c.kind.as_str()) {
+            (Some(kind), _) => format!("{kind} ••••••"),
+            (None, "image") => format!("Image {}×{}", c.width, c.height),
+            _ => first,
+        };
+        let row = Row::new()
+            .spacing(8)
+            .align_y(Alignment::Center)
+            .push(text::body(label).width(Length::Fill))
+            .push(text::caption(
+                c.source_app.rsplit('.').next().unwrap_or("").to_string(),
+            ));
+        let b = button::custom(row)
+            .width(Length::Fill)
+            .class(cosmic::theme::Button::MenuItem);
+        col = col.push(if c.secret.is_none() {
+            b.on_press(Message::ClipUse(c.id.clone()))
+        } else {
+            b
+        });
+    }
+    if s.clips.is_empty() {
+        col = col.push(text::caption(
+            "Copies show up here; click one to copy it again.",
+        ));
+    }
+    col.into()
 }
 
 pub fn notes(s: &Island) -> Element<'_, Message> {

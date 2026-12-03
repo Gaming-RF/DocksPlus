@@ -1,0 +1,9 @@
+[Desktop Entry]
+# DockPlus clipboard history on COSMIC: captures copies via ext-data-control-v1 (installed to ~/.config/autostart).
+Type=Application
+Name=DockPlus Clipboard
+Comment=Keeps clipboard history for DockPlus
+Exec=dockplus-cosmic-shell clipboard
+Icon=edit-paste-symbolic
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

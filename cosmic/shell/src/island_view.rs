@@ -149,6 +149,7 @@ fn panel(s: &Island, now: i64) -> Element<'_, Message> {
         "now_playing" => island_tabs::now_playing(s, now),
         "timer" => island_tabs::timers(s, now),
         "notes" => island_tabs::notes(s),
+        "clipboard" => island_tabs::clipboard(s),
         _ => island_tabs::home(s, now),
     };
     let mut col = Column::new()

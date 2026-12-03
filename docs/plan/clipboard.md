@@ -41,4 +41,7 @@ and known password-manager windows.
 ## Gate (phase 2)
 Opens < 80 ms; no password-manager copy ever stored (1Password, Bitwarden, KeePassXC tested).
 
-**COSMIC:** data-control protocol + shortcut; see `cosmic.md`.
+**COSMIC:** `dockplus-cosmic-shell clipboard` (autostarted): ext-data-control-v1 capture of text, files and PNG
+(password managers by the focused app from zcosmic_toplevel_info; secret-marked types never read). An item
+chosen in the island's Clipboard tab (`clipboard.use`) goes back on the clipboard as our own data-control source.
+No paste-back keystroke on COSMIC (needs virtual-keyboard): the user pastes. See `cosmic.md`.

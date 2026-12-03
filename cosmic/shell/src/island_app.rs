@@ -26,7 +26,7 @@ pub const SAVE: Duration = Duration::from_millis(400);
 pub const COMPACT: (u32, u32) = (240, 34);
 pub const EXPANDED: (u32, u32) = (600, 300);
 /// Tabs built on COSMIC so far (catalog/island-tabs.toml ids), in catalog order.
-pub const BUILT: &[&str] = &["home", "now_playing", "timer", "notes"];
+pub const BUILT: &[&str] = &["home", "now_playing", "timer", "clipboard", "notes"];
 
 pub struct Island {
     core: Core,
@@ -46,6 +46,8 @@ pub struct Island {
     pub edit_gen: u64,
     pub creating: bool,
     pub error: Option<String>,
+    /// Newest copies (Clipboard tab).
+    pub clips: Vec<dp_client::ClipItem>,
 }
 
 #[derive(Debug, Clone)]
@@ -70,6 +72,8 @@ pub enum Message {
     Loaded(Box<Loaded>),
     Done,
     Failed(String),
+    /// Copy this history item again (the COSMIC clipboard helper puts it on the clipboard).
+    ClipUse(String),
 }
 
 impl Island {
@@ -122,6 +126,7 @@ impl cosmic::Application for Island {
             edit_gen: 0,
             creating: false,
             error: None,
+            clips: vec![],
         };
         let settings = SctkLayerSurfaceSettings {
             id: surface,
@@ -194,6 +199,7 @@ impl cosmic::Application for Island {
                 self.activities = l.activities;
                 self.media = l.media;
                 self.timers = l.timers;
+                self.clips = l.clips;
                 if !self.typing {
                     self.editor =
                         text_editor::Content::with_text(l.note.as_ref().map_or("", |n| &n.body));
@@ -266,6 +272,9 @@ impl cosmic::Application for Island {
                 }
             }
             Message::Failed(e) => self.error = Some(e),
+            Message::ClipUse(id) => {
+                return self.call(move |c| async move { c.clipboard_use(&id).await });
+            }
         }
         Task::none()
     }

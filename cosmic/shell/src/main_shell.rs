@@ -1,5 +1,9 @@
-//! dockplus-cosmic-shell entry: `dockplus-cosmic-shell island` runs DockPlus layer-shell surfaces on COSMIC (Island, Dock, Widgets).
+//! dockplus-cosmic-shell entry: `dockplus-cosmic-shell island|dock|widgets` runs DockPlus layer surfaces on COSMIC; `clipboard` captures copies.
 
+mod clip_capture;
+mod clip_main;
+mod clip_source;
+mod clip_wayland;
 #[path = "../../applet/src/core_link.rs"]
 mod core_link; // shared with the applets: one connect/retry/event loop
 mod dock_app;
@@ -36,8 +40,12 @@ fn main() -> cosmic::iced::Result {
                 .exit_on_close(false);
             cosmic::app::run::<widgets_app::Widgets>(settings, ())
         }
+        // No surface: clipboard history capture in the background.
+        "clipboard" => clip_main::run(),
         other => {
-            eprintln!("dockplus-cosmic-shell: unknown surface {other:?} (island, dock, widgets)");
+            eprintln!(
+                "dockplus-cosmic-shell: unknown mode {other:?} (island, dock, widgets, clipboard)"
+            );
             std::process::exit(2);
         }
     }

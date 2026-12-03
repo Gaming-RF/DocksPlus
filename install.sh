@@ -4,7 +4,7 @@
 #   ./install.sh                 detect the desktop, install core + Files + that desktop's parts
 #   ./install.sh --deps          first install build packages with sudo (apt, dnf or pacman)
 #   ./install.sh --desktop cosmic|gnome|none
-#   ./install.sh --cosmic-shell  COSMIC: also autostart the DockPlus dock, island and widgets
+#   ./install.sh --cosmic-shell  COSMIC: also autostart the DockPlus dock, island, widgets and clipboard history
 #   ./install.sh --no-files      skip the Files app
 #   ./install.sh --uninstall [--purge]   remove it again (--purge also deletes settings and data)
 #

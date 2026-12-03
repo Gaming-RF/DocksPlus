@@ -4,7 +4,10 @@ use std::time::Duration;
 
 use cosmic::app::Task;
 use cosmic::iced::widget::text_editor;
-use dp_client::{Activity, Event, Note, NowPlaying, Timer};
+use dp_client::{Activity, ClipItem, Event, Note, NowPlaying, Timer};
+
+/// Copies the Clipboard tab lists.
+pub const CLIPS: usize = 8;
 
 use crate::core_link::Link;
 use crate::island_app::{Island, Message, BUILT, SAVE};
@@ -17,6 +20,7 @@ pub struct Loaded {
     pub media: Option<NowPlaying>,
     pub timers: Vec<Timer>,
     pub note: Option<Note>,
+    pub clips: Vec<ClipItem>,
 }
 
 pub fn after(d: Duration, m: Message) -> Task<Message> {
@@ -53,6 +57,7 @@ impl Island {
                     media: c.media_now().await?,
                     timers: c.timer_list().await?,
                     note: c.note_list().await?.into_iter().next(),
+                    clips: c.clipboard_list("", "all", CLIPS as u32).await?,
                 })
             };
             match l.await {
@@ -91,6 +96,13 @@ impl Island {
                 self.timers.push(t);
             }
             Event::TimerRemoved(p) => self.timers.retain(|x| x.id != p.id),
+            Event::ClipboardAdded(i) | Event::ClipboardChanged(i) => {
+                self.clips.retain(|x| x.id != i.id);
+                self.clips.insert(0, i);
+                self.clips.truncate(CLIPS);
+            }
+            Event::ClipboardRemoved(p) => self.clips.retain(|x| x.id != p.id),
+            Event::ClipboardCleared(_) => self.clips.retain(|x| x.pinboard.is_some()),
             Event::NoteChanged(n)
                 if self.note.as_ref().is_none_or(|o| o.id == n.id) && !self.typing =>
             {

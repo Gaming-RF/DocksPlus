@@ -40,3 +40,8 @@ Phase 4: Dock = `dockplus-cosmic-shell dock` (Top layer, exclusive zone); first 
 Running dots via ext_foreign_toplevel_list + zcosmic_toplevel_info (`dock_toplevels.rs`); auto-hide to a 4 px strip; the user turns COSMIC's own dock off.
 Phase 6: Widgets = `dockplus-cosmic-shell widgets`, one Bottom-layer surface per instance on the active output;
 add / move via the CLI (no desktop menu hook); analog clocks drawn as digital time, rings as circular bars.
+
+Clipboard (done, 2026-12-03): `dockplus-cosmic-shell clipboard` (`clip_capture.rs`, `clip_source.rs`,
+`clip_wayland.rs`, `clip_main.rs`) captures via ext-data-control-v1 and puts chosen items back; the island's
+Clipboard tab lists the newest eight. Checked on a live COSMIC session (capture, focused-app source, put-back,
+own selection not re-recorded).

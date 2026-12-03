@@ -10,7 +10,7 @@ tab = [
   { id = "battery",     name = "Battery",     does = "Status; charging is a live activity",              sets = ["everyday", "minimal"], shells = ["gnome"] },
   { id = "up_next",     name = "Up Next",     does = "Next meeting, countdown, Join",                    sets = ["everyday", "student"], shells = ["gnome"] },
   { id = "shelf",       name = "Shelf",       does = "Drop files to hold them; same shelf as the Dock",  sets = ["designer", "developer"], shells = ["gnome"] },
-  { id = "clipboard",   name = "Clipboard",   does = "Searchable history with pins; never passwords",    sets = ["developer", "designer"], focus = true, shells = ["gnome"] },
+  { id = "clipboard",   name = "Clipboard",   does = "Searchable history with pins; never passwords",    sets = ["developer", "designer"], focus = true, shells = ["gnome", "cosmic"] },
   { id = "notes",       name = "Notes",       does = "Quick notes saved as you type",                    sets = ["student", "developer"], focus = true, shells = ["gnome", "cosmic"] },
   { id = "terminal",    name = "Terminal",    does = "The user's shell in the notch",                    sets = ["developer"], focus = true, shells = ["gnome"] },
   { id = "ai_usage",    name = "AI Usage",    does = "Usage of AI coding tools",                         sets = ["developer"], shells = ["gnome"] },

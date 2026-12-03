@@ -142,7 +142,8 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 4. Island on a real GNOME desktop: Lyrics, Color Picker, Keep Awake (does the screen stay on?), Up Next with a real
    calendar, mic / recording dots, Terminal typing, Mirror with a webcam (Ubuntu 24.04 lacks gstreamer1.0-gtk4).
 5. Phase 2 gate: real password-manager tests; clipboard open < 80 ms; 10k-item search < 30 ms in release.
-6. COSMIC clipboard: spike `ext-data-control-v1` + `dockplus clipboard open` shortcut.
+6. COSMIC clipboard: `./install.sh --cosmic-shell`, log out/in, copy in a few apps, pick one from the island's
+   Clipboard tab and paste (tried here with wl-copy; KeePassXC should never show up).
 7. macOS (needs a Mac): phase 1 build, then menu bar, clipboard and the notch island against the same API.
 
 ## Known gaps
@@ -157,7 +158,8 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 - COSMIC island sits below the panel (respects its zone), not in it; no little signs on COSMIC yet.
 - Now playing art: local files only (players that give https art show a music icon; no network calls).
 - GNOME double-tap Super flashes the overview before the clipboard shows.
-- Clipboard keeps plain text only.
+- Clipboard keeps text, links, images and files; rich-text formatting (HTML) is not kept. COSMIC captures via
+  ext-data-control-v1 (island Clipboard tab to copy again; you paste yourself).
 - Dock (GNOME): 43 of 47 dock widgets have tiles: face tiles for every widget the core draws (value on the tile,
   click = its action, hold = the widget card), tool tiles (Shelf, Clipboard, Keep Awake, Color Picker, Mirror,
   Lock & Sleep, Appearance, Spaces, Sound, Controls, Mic & Camera, Desktop Icons, Breathe) and quick tools
