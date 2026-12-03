@@ -9,7 +9,7 @@ import { CoreClient } from '../../core-client.js';
 import { TILES_ACTIONS } from '../../gen/catalog.js';
 import { watchLayouts } from './tiles-layouts.js';
 import { TilesSnap } from './tiles-snap.js';
-import { giveBack, takeOver } from './tiles-system.js';
+import { Saved, giveBack, takeOver } from './tiles-system.js';
 import { act, logError } from './tiles-window.js';
 
 export class TilesModule {
@@ -17,9 +17,10 @@ export class TilesModule {
     private readonly offs: (() => void)[] = [];
     private readonly bound: string[] = [];
     private snapOn = true;
+    private readonly saved: Saved | null;
 
     constructor(private readonly core: CoreClient, private readonly settings: Gio.Settings) {
-        takeOver(settings);
+        this.saved = takeOver(settings);
         for (const a of TILES_ACTIONS) {
             const r = Main.wm.addKeybinding(a.setting, settings, Meta.KeyBindingFlags.NONE, Shell.ActionMode.NORMAL,
                 () => { act(core, a.id).catch(logError); });
@@ -41,6 +42,6 @@ export class TilesModule {
         this.offs.splice(0).forEach(off => off());
         this.bound.splice(0).forEach(k => Main.wm.removeKeybinding(k));
         this.snap.destroy();
-        giveBack(this.settings);
+        giveBack(this.settings, this.saved);
     }
 }
