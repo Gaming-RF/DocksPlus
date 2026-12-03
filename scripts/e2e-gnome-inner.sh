@@ -15,7 +15,8 @@ WL=dp-e2e
 DOCKPLUS_DOCK_TRACE=1 gnome-shell --headless --virtual-monitor 1280x800 --wayland --wayland-display "$WL" </dev/null >"$E2E_T/shell.log" 2>&1 &
 SHELL_PID=$!
 WLC=
-trap 'kill $SHELL_PID $DAEMON $WLC 2>/dev/null; wait 2>/dev/null' EXIT
+# set -e also applies in the trap: a helper that already exited (wl-copy) must not turn a pass into exit 1.
+trap 'kill $SHELL_PID $DAEMON $WLC 2>/dev/null || true; wait 2>/dev/null || true' EXIT
 
 info() {
     gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \

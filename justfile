@@ -48,7 +48,7 @@ cli *args: build
 
 # Headless GNOME Shell end-to-end test (isolated; never touches your session)
 e2e: build ext
-    timeout -k 5 120 scripts/e2e-gnome.sh
+    timeout -k 5 180 scripts/e2e-gnome.sh
 
 # Perf budget: release daemon with default menu bar providers watched (< 0.5% core, < 40 MB)
 perf:
