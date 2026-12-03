@@ -116,6 +116,8 @@ fn inputs() -> Inputs {
             used("code", "Code", "dev", now - 3 * H, now - H),
             used("firefox", "Firefox", "web", now - 40 * M, now),
         ],
+        instance: "w1".into(),
+        jobs: dev_jobs(),
         stopwatch: Some(
             json!({"state": "running", "started_at_ms": now - 20_000, "elapsed_ms": 63_000, "laps": [30_000, 70_000]}),
         ),
@@ -144,6 +146,10 @@ fn options(widget: &str) -> Vec<(String, String)> {
         "countdown" => o("date", "2026-12-25"),
         "daylight" => o("place", "51.5,-0.13"),
         "photo_frame" => o("folder", "/pics"),
+        "git" => o("path", "/src/app"),
+        "endpoints" => o("urls", "https://example.com, http://localhost:3000/health"),
+        "gh_actions" => o("repo", "acme/app"),
+        "commands" => o("commands", "make test\nuptime"),
         _ => vec![],
     }
 }
@@ -308,4 +314,28 @@ fn used(
         start_ms,
         end_ms,
     }
+}
+
+/// Job results as the platform runner reports them.
+fn dev_jobs() -> BTreeMap<String, serde_json::Value> {
+    let now = 1_796_214_600_000_i64;
+    let days: Vec<serde_json::Value> = (0..7)
+        .map(|d| json!({"contributionCount": d % 4 * 2, "date": "x"}))
+        .collect();
+    let weeks: Vec<serde_json::Value> =
+        (0..53).map(|_| json!({"contributionDays": days})).collect();
+    [
+        ("git:/src/app", json!({"name": "app", "branch": "main", "ahead": 1, "behind": 0, "changed": 3, "untracked": 1, "conflicts": 0, "subject": "Fix login", "last_ms": now - 7_200_000})),
+        ("http:https://example.com", json!({"ok": true, "status": 200, "ms": 120})),
+        ("http:http://localhost:3000/health", json!({"ok": false, "status": 0, "ms": 3, "error": "connection refused"})),
+        ("gh:notifications?per_page=20", json!([{"subject": {"title": "Release v2"}}, {"subject": {"title": "Bug: crash on start"}}])),
+        ("gh:search/issues?q=is:open+is:pr+author:@me&per_page=10", json!({"total_count": 2, "items": []})),
+        ("gh:search/issues?q=is:open+is:pr+review-requested:@me&per_page=10", json!({"total_count": 1, "items": [{"repository_url": "https://api.github.com/repos/acme/app", "number": 42, "title": "Add cache"}]})),
+        ("gh:repos/acme/app/actions/runs?per_page=6", json!({"workflow_runs": [{"name": "CI", "head_branch": "main", "status": "completed", "conclusion": "failure"}, {"name": "CI", "head_branch": "dev", "status": "in_progress", "conclusion": null}]})),
+        ("gh_contrib:", json!({"data": {"viewer": {"contributionsCollection": {"contributionCalendar": {"totalContributions": 1234, "weeks": weeks}}}}})),
+        ("shell:make test", json!({"code": 0, "out": "ok", "ms": 900, "at_ms": now - 300_000})),
+    ]
+    .into_iter()
+    .map(|(k, v)| (k.to_string(), v))
+    .collect()
 }

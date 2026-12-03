@@ -96,6 +96,8 @@ fn inputs(st: &State, now: i64, offset_min: i64) -> Result<dp_widgets::Inputs, E
             .map(to_json),
         photo_dates: vec![],
         stopwatch: Some(to_json(&crate::api_todo::stopwatch(st)?)),
+        instance: String::new(),
+        jobs: Default::default(),
         usage: crate::api_screentime::to_rows(&crate::api_screentime::stretches(
             st,
             now - 8 * 86_400_000,
@@ -108,21 +110,36 @@ fn inputs(st: &State, now: i64, offset_min: i64) -> Result<dp_widgets::Inputs, E
     })
 }
 
-fn faces(st: &State, dark: bool, offset_min: i64, now: i64) -> Result<Value, Error> {
+fn faces(st: &mut State, dark: bool, offset_min: i64, now: i64) -> Result<Value, Error> {
     let base = inputs(st, now, offset_min)?;
-    let appearance = match st.settings.widgets.appearance.as_str() {
+    let chosen = st.settings.widgets.appearance.clone();
+    let appearance = match chosen.as_str() {
         "auto" if dark => "dark",
         "auto" => "light",
         a => a,
     };
     let mut out = vec![];
-    for w in &st.settings.widgets.instances {
+    for w in st.settings.widgets.instances.clone() {
         let opts: Vec<(String, String)> = w
             .options
             .iter()
             .map(|o| (o.key.clone(), o.value.clone()))
             .collect();
         let mut i = base.clone();
+        i.instance = w.id.clone();
+        for j in dp_widgets::jobs::for_widget(&w.widget, &opts) {
+            if let Some(v) = crate::api_jobs::want(st, j.kind, &j.arg, j.ttl_s, now) {
+                i.jobs.insert(j.key(), v);
+            }
+        }
+        if w.widget == "commands" {
+            for c in dp_widgets::jobs::commands(&opts) {
+                let k = dp_widgets::jobs::key("shell", &c);
+                if let Some(v) = st.jobs.get(&k).and_then(|e| e.result.clone()) {
+                    i.jobs.insert(k, v);
+                }
+            }
+        }
         if let Some(dir) = dp_widgets::opt(&opts, "folder") {
             // Photo frame: newest 200 pictures of its folder (read-only listing).
             i.photos = folders::recent(dir, "", 200)?
@@ -259,6 +276,7 @@ pub(crate) fn dispatch(
             st.settings.widgets.appearance = a.appearance;
             saved(st)?
         }
+        "widgets.run_command" => return crate::api_jobs::run_command(st, args, now),
         "widgets.set_screen_time" => {
             #[derive(Deserialize)]
             struct On {

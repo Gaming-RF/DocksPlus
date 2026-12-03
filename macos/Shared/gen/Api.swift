@@ -553,6 +553,10 @@ public struct DPTodoListPayload: Codable, Equatable, Sendable {
     public let items: [DPTodoItem]
 }
 
+public struct DPWidgetsDataPayload: Codable, Equatable, Sendable {
+    public let key: String
+}
+
 /// DockPlusCore (UniFFI) conforms; tests can pass a fake.
 public protocol DPTransport {
     func call(method: String, args: String) throws -> String
@@ -782,6 +786,12 @@ public struct DPApi {
     @discardableResult
     public func widgetsSetAppearance(appearance: String) throws -> DPWidgetsState {
         try run("widgets.set_appearance", ["appearance": appearance])
+    }
+
+    /// Run the index-th command of a Commands widget (only commands in its options).
+    @discardableResult
+    public func widgetsRunCommand(id: String, index: UInt32) throws -> DPOk {
+        try run("widgets.run_command", ["id": id, "index": index])
     }
 
     /// Turn screen time recording on or off (off drops the open stretch; stored time stays until screentime.clear).
@@ -1127,6 +1137,8 @@ public enum DPEvent: Equatable, Sendable {
     case providerBackups(DPBackupsSample)
     case stopwatchState(DPStopwatch)
     case todoList(DPTodoListPayload)
+    /// A widget job (git, http, gh, command) answered: redraw faces.
+    case widgetsData(DPWidgetsDataPayload)
 
     /// nil for unknown topics (newer core) so old shells keep working.
     public static func decode(topic: String, payload: String) -> DPEvent? {
@@ -1177,6 +1189,7 @@ public enum DPEvent: Equatable, Sendable {
         case "provider.backups": return (try? dpDecoder.decode(DPBackupsSample.self, from: d)).map { .providerBackups($0) }
         case "stopwatch.state": return (try? dpDecoder.decode(DPStopwatch.self, from: d)).map { .stopwatchState($0) }
         case "todo.list": return (try? dpDecoder.decode(DPTodoListPayload.self, from: d)).map { .todoList($0) }
+        case "widgets.data": return (try? dpDecoder.decode(DPWidgetsDataPayload.self, from: d)).map { .widgetsData($0) }
         default: return nil
         }
     }

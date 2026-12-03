@@ -14,6 +14,10 @@ Phase 7 gate passes (scroll measured). Phase 8 passes on synthetic spoofs; real 
   Signs: mic / camera / screen-recording dots while in use, connection lost and back, Do Not Disturb changes.
   Core: `shelf.*`, `awake.*`, `colour.*`, `calendar.*`, `lyrics.now`; providers `devices`, `downloads`. e2e builds
   every island tab once in the headless shell (`DOCKPLUS_E2E_TABS`) and checks the meeting activity.
+- Developer widgets: Git (status of repos in option `path`), Endpoints (option `urls`), GitHub (notifications,
+  open PRs), Reviews, GitHub Actions (option `repo`), Contributions, Commands (option `commands`, one per line, run
+  on click). Jobs run in the daemon off the core thread (`api_jobs.rs`, `dp-providers/src/jobs.rs`); GitHub goes
+  through the user's own `gh` login, so DockPlus never handles a token.
 - Screen time (GNOME): the shell reports the focused app (none when idle 5 min or locked); the core keeps
   stretches 30 days in SQLite, local only. Seven widgets: Screen Time, Week, Categories (catalog/app-categories.toml),
   Breaks, App Time, Most Used, Focus Time. Settings app: on/off, today's total, Clear All; CLI `dockplus screentime`.
@@ -139,7 +143,7 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 7. macOS (needs a Mac): phase 1 build, then menu bar, clipboard and the notch island against the same API.
 
 ## Known gaps
-- Widgets: 7 of 56 wait (git, GitHub, GitHub Actions / Contributions, reviews, endpoints, commands); no gallery app or options UI (`dockplus call widgets.update`); COSMIC widgets
+- Widgets: all 56 have faces with real data; no gallery app or options UI (`dockplus call widgets.update`); COSMIC widgets
   only on the active output and moved via the CLI; analog clocks are digital on COSMIC.
 - Tiles: no size picker, Todo mode, modifier drags or layout shortcuts yet; a crash leaves GNOME tiling off until
   Tiles is next enabled or disabled (originals are kept in our settings).

@@ -9,6 +9,7 @@ pub mod devservers;
 pub mod disk;
 pub mod docker;
 pub mod downloads;
+pub mod jobs;
 pub mod memory;
 pub mod net;
 pub mod processes;

@@ -157,7 +157,7 @@ fn wifi(i: &Inputs) -> Face {
 }
 
 /// "3 h ago", "2 days ago".
-pub fn ago(ms: i64, now: i64) -> String {
+pub(crate) fn ago(ms: i64, now: i64) -> String {
     let m = (now - ms).max(0) / 60_000;
     match m {
         0 => "just now".into(),

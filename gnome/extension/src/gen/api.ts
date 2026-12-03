@@ -675,6 +675,11 @@ export class Api {
         return this.call('widgets.set_appearance', args) as Promise<WidgetsState>;
     }
 
+    /** Run the index-th command of a Commands widget (only commands in its options). */
+    widgetsRunCommand(args: { id: string; index: number }): Promise<Ok> {
+        return this.call('widgets.run_command', args) as Promise<Ok>;
+    }
+
     /** Turn screen time recording on or off (off drops the open stretch; stored time stays until screentime.clear). */
     widgetsSetScreenTime(args: { on: boolean }): Promise<WidgetsState> {
         return this.call('widgets.set_screen_time', args) as Promise<WidgetsState>;
@@ -964,4 +969,5 @@ export interface Events {
     'provider.backups': BackupsSample;
     'stopwatch.state': Stopwatch;
     'todo.list': { items: TodoItem[] };
+    'widgets.data': { key: string };
 }

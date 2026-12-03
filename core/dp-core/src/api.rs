@@ -104,6 +104,7 @@ pub const METHODS: &[&str] = &[
     "widgets.remove",
     "widgets.set_appearance",
     "widgets.set_screen_time",
+    "widgets.run_command",
     "widgets.state",
     "widgets.gallery",
     "widgets.faces",

@@ -606,6 +606,11 @@ returns = "WidgetsState"
 args = { appearance = "string" }
 returns = "WidgetsState"
 
+[command."widgets.run_command"]
+doc = "Run the index-th command of a Commands widget (only commands in its options)."
+args = { id = "string", index = "u32" }
+returns = "Ok"
+
 [command."widgets.set_screen_time"]
 doc = "Turn screen time recording on or off (off drops the open stretch; stored time stays until screentime.clear)."
 args = { on = "bool" }
@@ -987,3 +992,7 @@ payload = "Stopwatch"
 
 [event."todo.list"]
 payload = { items = "[TodoItem]" }
+
+[event."widgets.data"]
+doc = "A widget job (git, http, gh, command) answered: redraw faces."
+payload = { key = "string" }

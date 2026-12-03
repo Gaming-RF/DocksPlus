@@ -2,6 +2,7 @@
 
 mod awake;
 mod client_surfaces;
+mod jobs;
 mod lyrics;
 
 use std::path::PathBuf;
@@ -76,6 +77,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         let _ = tx.send((e.topic.clone(), e.payload.to_string()));
     });
+    let (jobs_tx, jobs_rx) = tokio::sync::mpsc::unbounded_channel();
+    core.set_job_run(Arc::new(move |j| {
+        let _ = jobs_tx.send(j);
+    }));
     let (lyrics_tx, lyrics_rx) = tokio::sync::mpsc::unbounded_channel();
     core.set_lyrics_fetch(Arc::new(move |q| {
         let _ = lyrics_tx.send(q);
@@ -140,6 +145,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Keep awake (inhibitors live on the session bus) and lyrics lookups.
     let awake = tokio::spawn(awake::run(conn.clone(), awake_rx));
     let lyrics = tokio::spawn(lyrics::run(core.clone(), lyrics_rx));
+    let jobs = tokio::spawn(jobs::run(core.clone(), jobs_rx));
 
     let mut term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
     tokio::select! {
@@ -154,6 +160,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     media.abort();
     awake.abort();
     lyrics.abort();
+    jobs.abort();
     drop(conn);
     Ok(())
 }

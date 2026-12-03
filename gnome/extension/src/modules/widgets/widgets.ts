@@ -37,6 +37,7 @@ export class WidgetsModule {
             // Shared objects a face shows: redraw soon after any surface changes them.
             core.on('stopwatch.state', () => this.soon()),
             core.on('todo.list', () => this.soon()),
+            core.on('widgets.data', () => this.soon()),
             core.on('timer.changed', () => this.soon()),
             core.on('timer.removed', () => this.soon()),
             core.onPresence(up => { if (up) { this.screenTime.resend(); this.start(); } }),

@@ -3,12 +3,14 @@
 mod faces_agenda;
 mod faces_day;
 mod faces_dev;
+mod faces_devtools;
 mod faces_focus;
 mod faces_hardware;
 mod faces_screen;
 mod faces_system;
 mod faces_tasks;
 mod faces_time;
+pub mod jobs;
 pub mod screen;
 pub mod time;
 
@@ -186,6 +188,10 @@ pub struct Inputs {
     pub todos: Vec<Value>,
     /// Focus stretches of the last 7 local days (the open one ends now).
     pub usage: Vec<screen::Use>,
+    /// The instance being drawn (actions name it).
+    pub instance: String,
+    /// Cached job results by `jobs::key` (absent until the first answer).
+    pub jobs: std::collections::BTreeMap<String, Value>,
 }
 
 impl Inputs {
@@ -214,38 +220,28 @@ pub fn rows(size: &str) -> usize {
     }
 }
 
-/// Widgets whose data source is not built yet: why, so the face can say so.
-fn missing(widget: &str) -> Option<&'static str> {
-    Some(match widget {
-        "git" | "github" | "endpoints" | "gh_actions" | "gh_contrib" | "commands" | "reviews" => {
-            "Needs its developer provider (not built yet)"
-        }
-        _ => return None,
-    })
-}
-
 /// The face of one widget instance. Unknown widgets give None.
 pub fn face(widget: &str, size: &str, appearance: &str, o: &Options, i: &Inputs) -> Option<Face> {
     let def = desk("linux")
         .into_iter()
         .chain(desk("mac"))
         .find(|d| d.id == widget)?;
-    let mut f = match missing(widget) {
-        Some(why) => Face {
+    // A catalog widget with no face yet says so instead of vanishing.
+    let mut f = faces_time::face(widget, size, o, i)
+        .or_else(|| faces_day::face(widget, size, o, i))
+        .or_else(|| faces_focus::face(widget, size, o, i))
+        .or_else(|| faces_system::face(widget, size, o, i))
+        .or_else(|| faces_agenda::face(widget, size, o, i))
+        .or_else(|| faces_hardware::face(widget, size, o, i))
+        .or_else(|| faces_dev::face(widget, size, o, i))
+        .or_else(|| faces_tasks::face(widget, size, o, i))
+        .or_else(|| faces_screen::face(widget, size, o, i))
+        .or_else(|| faces_devtools::face(widget, size, o, i))
+        .unwrap_or_else(|| Face {
             kind: "unavailable".into(),
-            detail: why.into(),
+            detail: "Not available yet".into(),
             ..Face::default()
-        },
-        None => faces_time::face(widget, size, o, i)
-            .or_else(|| faces_day::face(widget, size, o, i))
-            .or_else(|| faces_focus::face(widget, size, o, i))
-            .or_else(|| faces_system::face(widget, size, o, i))
-            .or_else(|| faces_agenda::face(widget, size, o, i))
-            .or_else(|| faces_hardware::face(widget, size, o, i))
-            .or_else(|| faces_dev::face(widget, size, o, i))
-            .or_else(|| faces_tasks::face(widget, size, o, i))
-            .or_else(|| faces_screen::face(widget, size, o, i))?,
-    };
+        });
     if f.title.is_empty() {
         f.title = opt(o, "label").unwrap_or(&def.name).to_string();
     }

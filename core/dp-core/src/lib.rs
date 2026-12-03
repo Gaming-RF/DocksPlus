@@ -6,6 +6,7 @@ mod api_calendar;
 mod api_clipboard;
 mod api_dock;
 mod api_island;
+mod api_jobs;
 mod api_lyrics;
 mod api_preset;
 mod api_screentime;
@@ -33,6 +34,7 @@ mod store;
 
 pub use crate::activities::Activity;
 pub use crate::api::METHODS;
+pub use crate::api_jobs::{JobRun, JobSpec};
 pub use crate::api_lyrics::{LyricsFetch, LyricsQuery};
 pub use crate::bus::{Event, SubscriptionId};
 pub use crate::clock::now_ms;

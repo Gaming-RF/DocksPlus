@@ -44,6 +44,9 @@ pub(crate) struct State {
     pub device_seen: std::collections::BTreeMap<String, i64>,
     /// The app in focus since when (screen time); written to the usage table when focus moves.
     pub focus: Option<crate::objects::usage::Usage>,
+    /// Widget job results (git, http, gh, shell) and the platform runner.
+    pub jobs: std::collections::BTreeMap<String, crate::api_jobs::JobEntry>,
+    pub job_run: Option<crate::api_jobs::JobRun>,
 }
 
 /// Platform media backend's control hook: (player, action, position_ms) -> Ok or a message.
@@ -72,6 +75,8 @@ impl State {
             lyrics_fetch: None,
             device_seen: Default::default(),
             focus: None,
+            jobs: Default::default(),
+            job_run: None,
         }
     }
 
@@ -171,6 +176,8 @@ impl Core {
             lyrics_fetch: None,
             device_seen: Default::default(),
             focus: None,
+            jobs: Default::default(),
+            job_run: None,
         };
         crate::api_clipboard::prune(&mut state, now_ms())?; // retention may have passed while we were off
         let shared = Arc::new(Shared {
@@ -253,6 +260,19 @@ impl Core {
         }
         let v = serde_json::to_value(&l).unwrap_or_default();
         self.shared.emit_all(vec![("lyrics.changed", v)]);
+    }
+
+    /// Installs the platform job runner (developer widgets: git, http, gh, commands).
+    pub fn set_job_run(&self, f: crate::api_jobs::JobRun) {
+        self.shared.state.lock().unwrap().job_run = Some(f);
+    }
+
+    /// A job's result; emits widgets.data so shells redraw.
+    pub fn set_job(&self, key: &str, result: serde_json::Value) {
+        let now = crate::clock::now_ms();
+        crate::api_jobs::done(&mut self.shared.state.lock().unwrap(), key, result, now);
+        self.shared
+            .emit_all(vec![("widgets.data", serde_json::json!({ "key": key }))]);
     }
 
     pub fn subscribe(&self, f: impl Fn(&Event) + Send + Sync + 'static) -> SubscriptionId {

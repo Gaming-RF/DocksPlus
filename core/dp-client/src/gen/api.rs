@@ -637,6 +637,11 @@ pub struct TodoListPayload {
     pub items: Vec<TodoItem>,
 }
 
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct WidgetsDataPayload {
+    pub key: String,
+}
+
 impl Client {
     #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn timer_start(&self, label: &str, duration_ms: u64, surface: &str) -> Result<Timer, Error> {
@@ -847,6 +852,12 @@ impl Client {
     #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn widgets_set_appearance(&self, appearance: &str) -> Result<WidgetsState, Error> {
         self.call_typed("widgets.set_appearance", serde_json::json!({ "appearance": appearance })).await
+    }
+
+    /// Run the index-th command of a Commands widget (only commands in its options).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn widgets_run_command(&self, id: &str, index: u32) -> Result<Ok, Error> {
+        self.call_typed("widgets.run_command", serde_json::json!({ "id": id, "index": index })).await
     }
 
     /// Turn screen time recording on or off (off drops the open stretch; stored time stays until screentime.clear).
@@ -1193,6 +1204,8 @@ pub enum Event {
     ProviderBackups(BackupsSample),
     StopwatchState(Stopwatch),
     TodoList(TodoListPayload),
+    /// A widget job (git, http, gh, command) answered: redraw faces.
+    WidgetsData(WidgetsDataPayload),
 }
 
 impl Event {
@@ -1244,6 +1257,7 @@ impl Event {
             "provider.backups" => serde_json::from_str(payload).ok().map(Event::ProviderBackups),
             "stopwatch.state" => serde_json::from_str(payload).ok().map(Event::StopwatchState),
             "todo.list" => serde_json::from_str(payload).ok().map(Event::TodoList),
+            "widgets.data" => serde_json::from_str(payload).ok().map(Event::WidgetsData),
             _ => None,
         }
     }

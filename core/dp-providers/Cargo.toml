@@ -15,6 +15,7 @@ toml.workspace = true
 libc = "0.2"
 zbus.workspace = true
 dp-files.workspace = true
+ureq = "2"
 
 [dev-dependencies]
 tempfile.workspace = true
