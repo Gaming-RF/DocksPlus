@@ -55,9 +55,12 @@ pub fn api(a: &Api) -> String {
         "\n/// DockPlusCore (UniFFI) conforms; tests can pass a fake.\n\
          public protocol DPTransport {\n    func call(method: String, args: String) throws -> String\n}\n\n\
          private let dpDecoder: JSONDecoder = {\n    let d = JSONDecoder()\n    d.keyDecodingStrategy = .convertFromSnakeCase\n    return d\n}()\n\n\
+         private let dpEncoder: JSONEncoder = {\n    let e = JSONEncoder()\n    e.keyEncodingStrategy = .convertToSnakeCase\n    return e\n}()\n\n\
+         /// One call argument: any Codable value (API structs included; nil encodes as null).\n\
+         public struct DPArg: Encodable {\n    private let put: (Encoder) throws -> Void\n    public init<T: Encodable>(_ value: T) { put = value.encode }\n    public func encode(to encoder: Encoder) throws { try put(encoder) }\n}\n\n\
          public struct DPApi {\n    public let transport: DPTransport\n    public init(_ transport: DPTransport) { self.transport = transport }\n\n\
-         \x20   private func run<T: Decodable>(_ method: String, _ args: [String: Any]) throws -> T {\n\
-         \x20       let body = String(data: try JSONSerialization.data(withJSONObject: args), encoding: .utf8)!\n\
+         \x20   private func run<T: Decodable>(_ method: String, _ args: [String: DPArg]) throws -> T {\n\
+         \x20       let body = String(decoding: try dpEncoder.encode(args), as: UTF8.self)\n\
          \x20       return try dpDecoder.decode(T.self, from: Data(try transport.call(method: method, args: body).utf8))\n    }\n",
     );
     for m in &a.methods {
@@ -74,7 +77,7 @@ pub fn api(a: &Api) -> String {
         let dict: Vec<String> = m
             .args
             .iter()
-            .map(|f| format!("\"{}\": {}", f.name, camel(&f.name)))
+            .map(|f| format!("\"{}\": DPArg({})", f.name, camel(&f.name)))
             .collect();
         let dict = if dict.is_empty() {
             "[:]".to_string()

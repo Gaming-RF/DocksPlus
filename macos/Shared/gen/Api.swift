@@ -603,265 +603,278 @@ private let dpDecoder: JSONDecoder = {
     return d
 }()
 
+private let dpEncoder: JSONEncoder = {
+    let e = JSONEncoder()
+    e.keyEncodingStrategy = .convertToSnakeCase
+    return e
+}()
+
+/// One call argument: any Codable value (API structs included; nil encodes as null).
+public struct DPArg: Encodable {
+    private let put: (Encoder) throws -> Void
+    public init<T: Encodable>(_ value: T) { put = value.encode }
+    public func encode(to encoder: Encoder) throws { try put(encoder) }
+}
+
 public struct DPApi {
     public let transport: DPTransport
     public init(_ transport: DPTransport) { self.transport = transport }
 
-    private func run<T: Decodable>(_ method: String, _ args: [String: Any]) throws -> T {
-        let body = String(data: try JSONSerialization.data(withJSONObject: args), encoding: .utf8)!
+    private func run<T: Decodable>(_ method: String, _ args: [String: DPArg]) throws -> T {
+        let body = String(decoding: try dpEncoder.encode(args), as: UTF8.self)
         return try dpDecoder.decode(T.self, from: Data(try transport.call(method: method, args: body).utf8))
     }
 
     @discardableResult
     public func timerStart(label: String, durationMs: UInt64, surface: String) throws -> DPTimer {
-        try run("timer.start", ["label": label, "duration_ms": durationMs, "surface": surface])
+        try run("timer.start", ["label": DPArg(label), "duration_ms": DPArg(durationMs), "surface": DPArg(surface)])
     }
 
     @discardableResult
     public func timerPause(id: String) throws -> DPTimer {
-        try run("timer.pause", ["id": id])
+        try run("timer.pause", ["id": DPArg(id)])
     }
 
     @discardableResult
     public func timerResume(id: String) throws -> DPTimer {
-        try run("timer.resume", ["id": id])
+        try run("timer.resume", ["id": DPArg(id)])
     }
 
     @discardableResult
     public func timerCancel(id: String) throws -> DPOk {
-        try run("timer.cancel", ["id": id])
+        try run("timer.cancel", ["id": DPArg(id)])
     }
 
     /// Remove a finished timer.
     @discardableResult
     public func timerDismiss(id: String) throws -> DPOk {
-        try run("timer.dismiss", ["id": id])
+        try run("timer.dismiss", ["id": DPArg(id)])
     }
 
     /// A shell surface reports whether it is on screen; used for ring ownership and provider subscriptions.
     @discardableResult
     public func surfaceVisible(surface: String, visible: Bool) throws -> DPOk {
-        try run("surface.visible", ["surface": surface, "visible": visible])
+        try run("surface.visible", ["surface": DPArg(surface), "visible": DPArg(visible)])
     }
 
     /// Start (on) or stop watching a provider (catalog/providers.toml) for a surface; samples arrive as provider.<id> events. A surface going invisible drops its watches.
     @discardableResult
     public func providerWatch(provider: String, surface: String, on: Bool) throws -> DPOk {
-        try run("provider.watch", ["provider": provider, "surface": surface, "on": on])
+        try run("provider.watch", ["provider": DPArg(provider), "surface": DPArg(surface), "on": DPArg(on)])
     }
 
     /// Turn a module on or off. Off = its providers stop and shells remove its UI (they follow module.changed).
     @discardableResult
     public func moduleSet(id: String, on: Bool) throws -> DPModuleState {
-        try run("module.set", ["id": id, "on": on])
+        try run("module.set", ["id": DPArg(id), "on": DPArg(on)])
     }
 
     /// Which menu bar items are shown, in order (ids from catalog/menubar.toml). Saved in settings.
     @discardableResult
     public func menubarSetItems(items: [String]) throws -> [String] {
-        try run("menubar.set_items", ["items": items])
+        try run("menubar.set_items", ["items": DPArg(items)])
     }
 
     /// A shell saw a new copy. Returns null when it is not stored (paused, password manager, secret-marked, empty).
     @discardableResult
     public func clipboardAdd(text: String?, files: [String], imagePngB64: String?, html: String?, types: [String], sourceApp: String) throws -> DPClipItem? {
-        try run("clipboard.add", ["text": text, "files": files, "image_png_b64": imagePngB64, "html": html, "types": types, "source_app": sourceApp])
+        try run("clipboard.add", ["text": DPArg(text), "files": DPArg(files), "image_png_b64": DPArg(imagePngB64), "html": DPArg(html), "types": DPArg(types), "source_app": DPArg(sourceApp)])
     }
 
     /// The item was pasted or copied again: moves it to the top.
     @discardableResult
     public func clipboardUse(id: String) throws -> DPClipItem {
-        try run("clipboard.use", ["id": id])
+        try run("clipboard.use", ["id": DPArg(id)])
     }
 
     /// Pin to a pinboard (null unpins). Pinned items survive retention and clear.
     @discardableResult
     public func clipboardPin(id: String, pinboard: String?) throws -> DPClipItem {
-        try run("clipboard.pin", ["id": id, "pinboard": pinboard])
+        try run("clipboard.pin", ["id": DPArg(id), "pinboard": DPArg(pinboard)])
     }
 
     @discardableResult
     public func clipboardForget(id: String) throws -> DPOk {
-        try run("clipboard.forget", ["id": id])
+        try run("clipboard.forget", ["id": DPArg(id)])
     }
 
     /// Forget unpinned items copied in the last hour, today, or all. Returns how many went.
     @discardableResult
     public func clipboardClear(range: String) throws -> UInt32 {
-        try run("clipboard.clear", ["range": range])
+        try run("clipboard.clear", ["range": DPArg(range)])
     }
 
     /// Stop capturing until the given time (null resumes).
     @discardableResult
     public func clipboardPause(untilMs: Int64?) throws -> DPClipState {
-        try run("clipboard.pause", ["until_ms": untilMs])
+        try run("clipboard.pause", ["until_ms": DPArg(untilMs)])
     }
 
     @discardableResult
     public func pinboardCreate(name: String, colour: String, symbol: String) throws -> DPPinboard {
-        try run("pinboard.create", ["name": name, "colour": colour, "symbol": symbol])
+        try run("pinboard.create", ["name": DPArg(name), "colour": DPArg(colour), "symbol": DPArg(symbol)])
     }
 
     /// Delete a pinboard; its items stay, unpinned.
     @discardableResult
     public func pinboardDelete(id: String) throws -> DPOk {
-        try run("pinboard.delete", ["id": id])
+        try run("pinboard.delete", ["id": DPArg(id)])
     }
 
     /// Control the current player. action: play | pause | toggle | next | prev | seek (position_ms).
     @discardableResult
     public func mediaControl(action: String, positionMs: UInt64?) throws -> DPOk {
-        try run("media.control", ["action": action, "position_ms": positionMs])
+        try run("media.control", ["action": DPArg(action), "position_ms": DPArg(positionMs)])
     }
 
     /// Which island tabs show (ids from catalog/island-tabs.toml); clears the set name.
     @discardableResult
     public func islandSetTabs(tabs: [String]) throws -> DPIslandState {
-        try run("island.set_tabs", ["tabs": tabs])
+        try run("island.set_tabs", ["tabs": DPArg(tabs)])
     }
 
     /// Turn a set's tabs on and the rest off (everyday | developer | designer | student | minimal).
     @discardableResult
     public func islandApplySet(set: String) throws -> DPIslandState {
-        try run("island.apply_set", ["set": set])
+        try run("island.apply_set", ["set": DPArg(set)])
     }
 
     /// Fetch now-playing art that players give as https URLs (cached); off means no request for art at all.
     @discardableResult
     public func islandSetRemoteArt(on: Bool) throws -> DPIslandState {
-        try run("island.set_remote_art", ["on": on])
+        try run("island.set_remote_art", ["on": DPArg(on)])
     }
 
     /// Switch a little sign (catalog/island-tabs.toml sign) on or off; mic_camera cannot be turned off.
     @discardableResult
     public func islandSetSign(id: String, on: Bool) throws -> DPIslandState {
-        try run("island.set_sign", ["id": id, "on": on])
+        try run("island.set_sign", ["id": DPArg(id), "on": DPArg(on)])
     }
 
     @discardableResult
     public func noteCreate(body: String) throws -> DPNote {
-        try run("note.create", ["body": body])
+        try run("note.create", ["body": DPArg(body)])
     }
 
     /// Save a note's text (shells call it as the user types, debounced).
     @discardableResult
     public func noteUpdate(id: String, body: String) throws -> DPNote {
-        try run("note.update", ["id": id, "body": body])
+        try run("note.update", ["id": DPArg(id), "body": DPArg(body)])
     }
 
     @discardableResult
     public func noteDelete(id: String) throws -> DPOk {
-        try run("note.delete", ["id": id])
+        try run("note.delete", ["id": DPArg(id)])
     }
 
     /// Replace the dock's items (order kept, duplicates dropped). Marks apps as seeded.
     @discardableResult
     public func dockSetItems(items: [DPDockItem]) throws -> DPDockState {
-        try run("dock.set_items", ["items": items])
+        try run("dock.set_items", ["items": DPArg(items)])
     }
 
     /// Change dock settings (values are clamped to their ranges).
     @discardableResult
     public func dockSet(settings: DPDockSettings) throws -> DPDockState {
-        try run("dock.set", ["settings": settings])
+        try run("dock.set", ["settings": DPArg(settings)])
     }
 
     /// Replace the dock's widget tiles with a starter dock's (catalog/presets); apps and folders stay.
     @discardableResult
     public func dockApplyStarter(starter: String) throws -> DPDockState {
-        try run("dock.apply_starter", ["starter": starter])
+        try run("dock.apply_starter", ["starter": DPArg(starter)])
     }
 
     /// A shell launched or focused an app: it moves to the front of recents.
     @discardableResult
     public func dockAppOpened(app: String) throws -> DPOk {
-        try run("dock.app_opened", ["app": app])
+        try run("dock.app_opened", ["app": DPArg(app)])
     }
 
     /// Tiles settings; null leaves one as it is (grid 4-12 × 3-8, todo side left | right, todo percent 10-50).
     @discardableResult
     public func tilesSet(snap: Bool?, gridCols: UInt32?, gridRows: UInt32?, todoSide: String?, todoPercent: UInt32?) throws -> DPTilesState {
-        try run("tiles.set", ["snap": snap, "grid_cols": gridCols, "grid_rows": gridRows, "todo_side": todoSide, "todo_percent": todoPercent])
+        try run("tiles.set", ["snap": DPArg(snap), "grid_cols": DPArg(gridCols), "grid_rows": DPArg(gridRows), "todo_side": DPArg(todoSide), "todo_percent": DPArg(todoPercent)])
     }
 
     /// Save (or replace, by name) a layout: where each open window is.
     @discardableResult
     public func tilesSaveLayout(layout: DPTileLayout) throws -> DPTilesState {
-        try run("tiles.save_layout", ["layout": layout])
+        try run("tiles.save_layout", ["layout": DPArg(layout)])
     }
 
     /// Ask the shell to save where every window is now as a layout (it answers with tiles.save_layout).
     @discardableResult
     public func tilesCaptureLayout(name: String) throws -> DPOk {
-        try run("tiles.capture_layout", ["name": name])
+        try run("tiles.capture_layout", ["name": DPArg(name)])
     }
 
     /// Ask the shell to put windows back as a saved layout (it reads tiles.layout_places). Closed apps are skipped.
     @discardableResult
     public func tilesRestoreLayout(name: String) throws -> DPOk {
-        try run("tiles.restore_layout", ["name": name])
+        try run("tiles.restore_layout", ["name": DPArg(name)])
     }
 
     @discardableResult
     public func tilesDeleteLayout(name: String) throws -> DPTilesState {
-        try run("tiles.delete_layout", ["name": name])
+        try run("tiles.delete_layout", ["name": DPArg(name)])
     }
 
     /// Put a desktop widget on a monitor (the same widget may be added many times).
     @discardableResult
     public func widgetsAdd(widget: String, size: String, monitor: UInt32, x: Int64, y: Int64) throws -> DPWidgetInstance {
-        try run("widgets.add", ["widget": widget, "size": size, "monitor": monitor, "x": x, "y": y])
+        try run("widgets.add", ["widget": DPArg(widget), "size": DPArg(size), "monitor": DPArg(monitor), "x": DPArg(x), "y": DPArg(y)])
     }
 
     /// Move, resize or change an instance's options (matched by id).
     @discardableResult
     public func widgetsUpdate(instance: DPWidgetInstance) throws -> DPWidgetsState {
-        try run("widgets.update", ["instance": instance])
+        try run("widgets.update", ["instance": DPArg(instance)])
     }
 
     @discardableResult
     public func widgetsRemove(id: String) throws -> DPWidgetsState {
-        try run("widgets.remove", ["id": id])
+        try run("widgets.remove", ["id": DPArg(id)])
     }
 
     @discardableResult
     public func widgetsSetAppearance(appearance: String) throws -> DPWidgetsState {
-        try run("widgets.set_appearance", ["appearance": appearance])
+        try run("widgets.set_appearance", ["appearance": DPArg(appearance)])
     }
 
     /// Run the index-th command of a Commands widget (only commands in its options).
     @discardableResult
     public func widgetsRunCommand(id: String, index: UInt32) throws -> DPOk {
-        try run("widgets.run_command", ["id": id, "index": index])
+        try run("widgets.run_command", ["id": DPArg(id), "index": DPArg(index)])
     }
 
     /// Turn screen time recording on or off (off drops the open stretch; stored time stays until screentime.clear).
     @discardableResult
     public func widgetsSetScreenTime(on: Bool) throws -> DPWidgetsState {
-        try run("widgets.set_screen_time", ["on": on])
+        try run("widgets.set_screen_time", ["on": DPArg(on)])
     }
 
     /// Apply a persona preset (modules, dock tiles, island set, menu bar; never face unlock). id keep = finish first run, change nothing.
     @discardableResult
     public func presetApply(id: String) throws -> DPPresetState {
-        try run("preset.apply", ["id": id])
+        try run("preset.apply", ["id": DPArg(id)])
     }
 
     /// Face unlock strictness. On/off is module.set unlock (off by default); the password is never handled here.
     @discardableResult
     public func unlockSet(strictness: String) throws -> DPUnlockState {
-        try run("unlock.set", ["strictness": strictness])
+        try run("unlock.set", ["strictness": DPArg(strictness)])
     }
 
     /// Hold files or folders on the shelf (island Shelf tab, Dock). Missing paths are skipped; newest first.
     @discardableResult
     public func shelfAdd(paths: [String]) throws -> [DPShelfItem] {
-        try run("shelf.add", ["paths": paths])
+        try run("shelf.add", ["paths": DPArg(paths)])
     }
 
     @discardableResult
     public func shelfRemove(path: String) throws -> [DPShelfItem] {
-        try run("shelf.remove", ["path": path])
+        try run("shelf.remove", ["path": DPArg(path)])
     }
 
     @discardableResult
@@ -872,19 +885,19 @@ public struct DPApi {
     /// Keep the machine awake (no idle dim, blank or suspend) until switched off. The daemon holds the inhibitor.
     @discardableResult
     public func awakeSet(on: Bool) throws -> DPAwakeState {
-        try run("awake.set", ["on": on])
+        try run("awake.set", ["on": DPArg(on)])
     }
 
     /// Remember a picked colour (#rrggbb); shared recents, newest first, at most 12.
     @discardableResult
     public func colourAdd(hex: String) throws -> [String] {
-        try run("colour.add", ["hex": hex])
+        try run("colour.add", ["hex": DPArg(hex)])
     }
 
     /// A shell reports upcoming calendar events (the next day or so). Feeds Up Next and the meeting activity.
     @discardableResult
     public func calendarSetEvents(events: [DPCalEvent]) throws -> DPOk {
-        try run("calendar.set_events", ["events": events])
+        try run("calendar.set_events", ["events": DPArg(events)])
     }
 
     @discardableResult
@@ -910,22 +923,22 @@ public struct DPApi {
 
     @discardableResult
     public func todoAdd(text: String) throws -> DPTodoItem {
-        try run("todo.add", ["text": text])
+        try run("todo.add", ["text": DPArg(text)])
     }
 
     @discardableResult
     public func todoSetDone(id: String, done: Bool) throws -> DPTodoItem {
-        try run("todo.set_done", ["id": id, "done": done])
+        try run("todo.set_done", ["id": DPArg(id), "done": DPArg(done)])
     }
 
     @discardableResult
     public func todoEdit(id: String, text: String) throws -> DPTodoItem {
-        try run("todo.edit", ["id": id, "text": text])
+        try run("todo.edit", ["id": DPArg(id), "text": DPArg(text)])
     }
 
     @discardableResult
     public func todoDelete(id: String) throws -> DPOk {
-        try run("todo.delete", ["id": id])
+        try run("todo.delete", ["id": DPArg(id)])
     }
 
     @discardableResult
@@ -936,7 +949,7 @@ public struct DPApi {
     /// The app now in focus (app_id "" when idle, locked or nothing focused). Ignored when widgets.screen_time is off.
     @discardableResult
     public func screentimeFocus(appId: String, name: String, categories: String) throws -> DPOk {
-        try run("screentime.focus", ["app_id": appId, "name": name, "categories": categories])
+        try run("screentime.focus", ["app_id": DPArg(appId), "name": DPArg(name), "categories": DPArg(categories)])
     }
 
     /// Forget all screen time.
@@ -948,13 +961,13 @@ public struct DPApi {
     /// Add to the count (default 1; negative counts down).
     @discardableResult
     public func counterAdd(by: Int64?) throws -> DPCounterValue {
-        try run("counter.add", ["by": by])
+        try run("counter.add", ["by": DPArg(by)])
     }
 
     /// Set the count (0 resets).
     @discardableResult
     public func counterSet(count: Int64?) throws -> DPCounterValue {
-        try run("counter.set", ["count": count])
+        try run("counter.set", ["count": DPArg(count)])
     }
 
     @discardableResult
@@ -980,7 +993,7 @@ public struct DPApi {
     /// Newest first, or best match first when query is set. filter: all | pinned | text | link | image | file | colour | code.
     @discardableResult
     public func clipboardList(query: String, filter: String, limit: UInt32) throws -> [DPClipItem] {
-        try run("clipboard.list", ["query": query, "filter": filter, "limit": limit])
+        try run("clipboard.list", ["query": DPArg(query), "filter": DPArg(filter), "limit": DPArg(limit)])
     }
 
     @discardableResult
@@ -991,13 +1004,13 @@ public struct DPApi {
     /// Transforms (catalog/clipboard.toml) that apply to the item, in menu order.
     @discardableResult
     public func clipboardTransforms(id: String) throws -> [DPTransform] {
-        try run("clipboard.transforms", ["id": id])
+        try run("clipboard.transforms", ["id": DPArg(id)])
     }
 
     /// The item's text after a transform; the caller pastes it or saves it with clipboard.add.
     @discardableResult
     public func clipboardTransform(id: String, transform: String) throws -> String {
-        try run("clipboard.transform", ["id": id, "transform": transform])
+        try run("clipboard.transform", ["id": DPArg(id), "transform": DPArg(transform)])
     }
 
     @discardableResult
@@ -1036,37 +1049,37 @@ public struct DPApi {
     /// Newest entries of a folder (read-only, not recursive), optionally filtered by a name search. path "downloads" = the XDG download folder.
     @discardableResult
     public func folderRecent(path: String, query: String, limit: UInt32) throws -> [DPFileEntry] {
-        try run("folder.recent", ["path": path, "query": query, "limit": limit])
+        try run("folder.recent", ["path": DPArg(path), "query": DPArg(query), "limit": DPArg(limit)])
     }
 
     /// Where a window goes for an action (catalog/tiles-actions.toml), or for a snap area (left, top_right…) when area is set. previous = the last action on this window (repeats cycle). Null when it does not apply.
     @discardableResult
     public func tilesPlace(action: String, area: String?, window: DPTileRect, monitors: [DPTileRect], monitor: UInt32, preSnap: DPTileRect?, previous: String?) throws -> DPTilePlace? {
-        try run("tiles.place", ["action": action, "area": area, "window": window, "monitors": monitors, "monitor": monitor, "pre_snap": preSnap, "previous": previous])
+        try run("tiles.place", ["action": DPArg(action), "area": DPArg(area), "window": DPArg(window), "monitors": DPArg(monitors), "monitor": DPArg(monitor), "pre_snap": DPArg(preSnap), "previous": DPArg(previous)])
     }
 
     /// Size picker: the rect covering grid cells from..to (any corners) of a work area, cut by the grid setting.
     @discardableResult
     public func tilesGrid(work: DPTileRect, fromCol: UInt32, fromRow: UInt32, toCol: UInt32, toRow: UInt32) throws -> DPTileRect {
-        try run("tiles.grid", ["work": work, "from_col": fromCol, "from_row": fromRow, "to_col": toCol, "to_row": toRow])
+        try run("tiles.grid", ["work": DPArg(work), "from_col": DPArg(fromCol), "from_row": DPArg(fromRow), "to_col": DPArg(toCol), "to_row": DPArg(toRow)])
     }
 
     /// Todo mode: the side strip and the rest of a work area.
     @discardableResult
     public func tilesTodoSplit(work: DPTileRect) throws -> DPTodoSplit {
-        try run("tiles.todo_split", ["work": work])
+        try run("tiles.todo_split", ["work": DPArg(work)])
     }
 
     /// Snap areas of one display, for edge and corner drags (corners first).
     @discardableResult
     public func tilesZones(work: DPTileRect, screen: DPTileRect) throws -> [DPTileZone] {
-        try run("tiles.zones", ["work": work, "screen": screen])
+        try run("tiles.zones", ["work": DPArg(work), "screen": DPArg(screen)])
     }
 
     /// Where each window of a saved layout goes on the displays there are now (missing displays: scaled onto the first).
     @discardableResult
     public func tilesLayoutPlaces(name: String, monitors: [DPTileMonitor]) throws -> [DPTileWindow] {
-        try run("tiles.layout_places", ["name": name, "monitors": monitors])
+        try run("tiles.layout_places", ["name": DPArg(name), "monitors": DPArg(monitors)])
     }
 
     @discardableResult
@@ -1077,7 +1090,7 @@ public struct DPApi {
     /// The face of a widget that is not on the desktop (dock tiles), with default options; null when it has none.
     @discardableResult
     public func widgetsFace(widget: String, size: String, dark: Bool, utcOffsetMin: Int64) throws -> DPWidgetFace? {
-        try run("widgets.face", ["widget": widget, "size": size, "dark": dark, "utc_offset_min": utcOffsetMin])
+        try run("widgets.face", ["widget": DPArg(widget), "size": DPArg(size), "dark": DPArg(dark), "utc_offset_min": DPArg(utcOffsetMin)])
     }
 
     @discardableResult
@@ -1094,7 +1107,7 @@ public struct DPApi {
     /// What every placed widget shows now. dark = the system is in dark mode (for appearance auto); utc_offset_min = local time zone.
     @discardableResult
     public func widgetsFaces(dark: Bool, utcOffsetMin: Int64) throws -> [DPWidgetFace] {
-        try run("widgets.faces", ["dark": dark, "utc_offset_min": utcOffsetMin])
+        try run("widgets.faces", ["dark": DPArg(dark), "utc_offset_min": DPArg(utcOffsetMin)])
     }
 
     /// First run done? Current preset and the list to choose from.
@@ -1112,7 +1125,7 @@ public struct DPApi {
     /// Liveness verdict for a run of landmark frames (macOS matcher; spoofs fail closed). steps = head-turn prompts shown.
     @discardableResult
     public func unlockLiveness(frames: [DPUnlockFrame], strictness: String, steps: [DPUnlockStep]) throws -> DPUnlockVerdict {
-        try run("unlock.liveness", ["frames": frames, "strictness": strictness, "steps": steps])
+        try run("unlock.liveness", ["frames": DPArg(frames), "strictness": DPArg(strictness), "steps": DPArg(steps)])
     }
 
     @discardableResult
@@ -1129,7 +1142,7 @@ public struct DPApi {
     /// Time per app since since_ms, most used first.
     @discardableResult
     public func screentimeApps(sinceMs: Int64) throws -> [DPAppTime] {
-        try run("screentime.apps", ["since_ms": sinceMs])
+        try run("screentime.apps", ["since_ms": DPArg(sinceMs)])
     }
 
     @discardableResult
@@ -1151,7 +1164,7 @@ public struct DPApi {
     /// A dock quick tool on some text: calculator, converter, timestamp, generator, text_tools, qr_code, emoji, dictionary (offline word list).
     @discardableResult
     public func toolsRun(tool: String, input: String, utcOffsetMin: Int64) throws -> DPToolOutput {
-        try run("tools.run", ["tool": tool, "input": input, "utc_offset_min": utcOffsetMin])
+        try run("tools.run", ["tool": DPArg(tool), "input": DPArg(input), "utc_offset_min": DPArg(utcOffsetMin)])
     }
 
     @discardableResult
@@ -1162,7 +1175,7 @@ public struct DPApi {
     /// Events that have not ended yet, soonest first.
     @discardableResult
     public func calendarUpcoming(limit: UInt32) throws -> [DPCalEvent] {
-        try run("calendar.upcoming", ["limit": limit])
+        try run("calendar.upcoming", ["limit": DPArg(limit)])
     }
 
     /// Lyrics of the current track. The first ask for a track fetches them from LRCLIB (the only network call); lyrics.changed follows.

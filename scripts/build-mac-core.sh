@@ -1,6 +1,8 @@
 #!/bin/sh
 # macOS only: builds dp-ffi for arm64 + x86_64, lipo, and wraps it in macos/build/DockPlusCore.xcframework.
 set -eu
+# Same floor as macos/project.yml, or the linker warns and the app may not load on older macOS.
+export MACOSX_DEPLOYMENT_TARGET=14.0
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 for t in aarch64-apple-darwin x86_64-apple-darwin; do
