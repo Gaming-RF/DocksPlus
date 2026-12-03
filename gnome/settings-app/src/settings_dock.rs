@@ -1,4 +1,4 @@
-//! Dock page: position, icon size, magnification, auto-hide, running dots, recents, launch animation, starter docks.
+//! Dock page: position, icon size, magnification, auto-hide, running dots, recents, launch animation, starter docks, tiles.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -73,6 +73,7 @@ pub fn page(ctx: &Ctx) -> Page {
     widget.add(&look);
     widget.add(&behave);
     widget.add(&starters);
+    let tiles = crate::settings_dock_tiles::Tiles::new(ctx, &widget);
 
     // Every control sends the whole settings object with its one change; the core clamps and replies with the result.
     let send: Send = {
@@ -134,6 +135,7 @@ pub fn page(ctx: &Ctx) -> Page {
     let show = {
         let guard = guard.clone();
         move |st: DockState| {
+            tiles.show(&st.items);
             let d = st.settings;
             guard.hold(|| {
                 position.select_value(&d.position);

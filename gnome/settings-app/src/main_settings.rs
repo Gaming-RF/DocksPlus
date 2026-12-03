@@ -4,6 +4,7 @@ mod settings_catalog;
 mod settings_clipboard;
 mod settings_core;
 mod settings_dock;
+mod settings_dock_tiles;
 mod settings_general;
 mod settings_island;
 mod settings_menubar;

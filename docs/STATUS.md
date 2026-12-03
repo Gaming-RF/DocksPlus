@@ -157,6 +157,7 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 - Now playing art: local files only (players that give https art show a music icon; no network calls).
 - GNOME double-tap Super flashes the overview before the clipboard shows.
 - Clipboard keeps plain text only.
-- Settings app: no dock tile editor.
+- Settings app → Dock → Tiles: the dock's items in order (move up / down, remove) and adding an app, a dock
+  widget, a folder or a separator.
 - COSMIC Tiles is out of v1 (no protocol to move other clients' windows); see docs/plan/cosmic.md.
 - Dev box (Pop!_OS COSMIC) has no `just`, Node or gnome-shell: run recipe commands directly; e2e runs in CI.
