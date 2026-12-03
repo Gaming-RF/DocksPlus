@@ -47,6 +47,9 @@ final class CoreStore: ObservableObject {
             if case .timerFinished(let t) = event, t.ringOwner == "menubar" { Ring.play(t) }
         case .timerRemoved(let p):
             timers.removeAll { $0.id == p.id }
+        default:
+            // Other topics belong to modules not built on macOS yet.
+            break
         }
     }
 }
