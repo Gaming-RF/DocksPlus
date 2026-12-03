@@ -53,6 +53,17 @@ action = [
   { id = "previous_display",   group = "place",   key = "" },
 ]
 
+# Tools: not window places, so not among the 42. Same modifier; the GNOME module handles them itself.
+tool = [
+  { id = "size_picker", key = "Space" },   # glass grid: arrows move, Shift+arrows resize, Enter places
+  { id = "todo",        key = "B" },       # this window becomes the side strip (again: off)
+  { id = "todo_refit",  key = "N" },       # put the strip window back and fit the others
+  { id = "layout_1",    key = "Super+1" }, # restore the 1st saved layout (Tiles settings list the order)
+  { id = "layout_2",    key = "Super+2" },
+  { id = "layout_3",    key = "Super+3" },
+  { id = "layout_4",    key = "Super+4" },
+]
+
 # Repeating an action cycles through these.
 cycle = { left_half = ["left_half", "first_two_thirds", "first_third"], right_half = ["right_half", "last_two_thirds", "last_third"] }
 

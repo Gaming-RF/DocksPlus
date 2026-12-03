@@ -202,7 +202,15 @@ windows = "[TileWindow]"
 
 [type.TilesState]
 snap = "bool"            # edge / corner drags snap windows
-layouts = "[TileLayout]"
+layouts = "[TileLayout]"   # in order: Ctrl+Alt+Super+1-4 restore the first four
+grid_cols = "u32"        # size picker grid
+grid_rows = "u32"
+todo_side = "string"     # left | right
+todo_percent = "u32"     # strip width, % of the work area
+
+[type.TodoSplit]
+strip = "TileRect"
+rest = "TileRect"
 
 [type.PresetInfo]
 id = "string"            # catalog/presets/<id>.json
@@ -572,8 +580,8 @@ args = { app = "string" }
 returns = "Ok"
 
 [command."tiles.set"]
-doc = "Tiles settings (snap areas on/off)."
-args = { snap = "bool" }
+doc = "Tiles settings; null leaves one as it is (grid 4-12 × 3-8, todo side left | right, todo percent 10-50)."
+args = { snap = "?bool", grid_cols = "?u32", grid_rows = "?u32", todo_side = "?string", todo_percent = "?u32" }
 returns = "TilesState"
 
 [command."tiles.save_layout"]
@@ -734,6 +742,16 @@ returns = "[FileEntry]"
 doc = "Where a window goes for an action (catalog/tiles-actions.toml), or for a snap area (left, top_right…) when area is set. previous = the last action on this window (repeats cycle). Null when it does not apply."
 args = { action = "string", area = "?string", window = "TileRect", monitors = "[TileRect]", monitor = "u32", pre_snap = "?TileRect", previous = "?string" }
 returns = "?TilePlace"
+
+[query."tiles.grid"]
+doc = "Size picker: the rect covering grid cells from..to (any corners) of a work area, cut by the grid setting."
+args = { work = "TileRect", from_col = "u32", from_row = "u32", to_col = "u32", to_row = "u32" }
+returns = "TileRect"
+
+[query."tiles.todo_split"]
+doc = "Todo mode: the side strip and the rest of a work area."
+args = { work = "TileRect" }
+returns = "TodoSplit"
 
 [query."tiles.zones"]
 doc = "Snap areas of one display, for edge and corner drags (corners first)."

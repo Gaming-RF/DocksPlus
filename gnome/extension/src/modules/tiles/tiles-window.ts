@@ -20,8 +20,16 @@ export function rectOf(r: { x: number; y: number; width: number; height: number 
     return { x: r.x, y: r.y, w: r.width, h: r.height };
 }
 
-export function workAreas(): TileRect[] {
-    return Main.layoutManager.monitors.map((_, i) => rectOf(Main.layoutManager.getWorkAreaForMonitor(i)));
+/** Todo mode narrows the work area for every window but its own. */
+let narrow: ((areas: TileRect[], win: Meta.Window) => TileRect[]) | null = null;
+export function setNarrow(fn: typeof narrow): void {
+    narrow = fn;
+}
+
+/** Work areas per monitor; for a window being placed, without Todo mode's strip. */
+export function workAreas(win: Meta.Window | null = null): TileRect[] {
+    const areas = Main.layoutManager.monitors.map((_, i) => rectOf(Main.layoutManager.getWorkAreaForMonitor(i)));
+    return win && narrow ? narrow(areas, win) : areas;
 }
 
 export function screens(): TileRect[] {
@@ -66,10 +74,20 @@ export async function act(core: CoreClient, action: string): Promise<void> {
     const mem = memory.get(win);
     const previous = mem && near(window, mem.placed) ? mem.last : null;
     const p = await core.api.tilesPlace({
-        action, area: null, window, monitors: workAreas(), monitor: win.get_monitor(),
+        action, area: null, window, monitors: workAreas(win), monitor: win.get_monitor(),
         pre_snap: mem?.pre ?? null, previous,
     });
     if (p && alive(win)) place(win, p, window);
+}
+
+/** A window Tiles placed that still sits there: its pre-snap size (drag-away restores it). */
+export function snappedPre(win: Meta.Window): TileRect | null {
+    const mem = memory.get(win);
+    return mem && near(rectOf(win.get_frame_rect()), mem.placed) ? mem.pre : null;
+}
+
+export function forget(win: Meta.Window): void {
+    memory.delete(win);
 }
 
 /** The pre-snap size of a window Tiles moved (for drag snaps). */

@@ -229,6 +229,15 @@ public struct DPTileLayout: Codable, Equatable, Sendable {
 public struct DPTilesState: Codable, Equatable, Sendable {
     public let snap: Bool
     public let layouts: [DPTileLayout]
+    public let gridCols: UInt32
+    public let gridRows: UInt32
+    public let todoSide: String
+    public let todoPercent: UInt32
+}
+
+public struct DPTodoSplit: Codable, Equatable, Sendable {
+    public let strip: DPTileRect
+    public let rest: DPTileRect
 }
 
 public struct DPPresetInfo: Codable, Equatable, Sendable, Identifiable {
@@ -745,10 +754,10 @@ public struct DPApi {
         try run("dock.app_opened", ["app": app])
     }
 
-    /// Tiles settings (snap areas on/off).
+    /// Tiles settings; null leaves one as it is (grid 4-12 × 3-8, todo side left | right, todo percent 10-50).
     @discardableResult
-    public func tilesSet(snap: Bool) throws -> DPTilesState {
-        try run("tiles.set", ["snap": snap])
+    public func tilesSet(snap: Bool?, gridCols: UInt32?, gridRows: UInt32?, todoSide: String?, todoPercent: UInt32?) throws -> DPTilesState {
+        try run("tiles.set", ["snap": snap, "grid_cols": gridCols, "grid_rows": gridRows, "todo_side": todoSide, "todo_percent": todoPercent])
     }
 
     /// Save (or replace, by name) a layout: where each open window is.
@@ -998,6 +1007,18 @@ public struct DPApi {
     @discardableResult
     public func tilesPlace(action: String, area: String?, window: DPTileRect, monitors: [DPTileRect], monitor: UInt32, preSnap: DPTileRect?, previous: String?) throws -> DPTilePlace? {
         try run("tiles.place", ["action": action, "area": area, "window": window, "monitors": monitors, "monitor": monitor, "pre_snap": preSnap, "previous": previous])
+    }
+
+    /// Size picker: the rect covering grid cells from..to (any corners) of a work area, cut by the grid setting.
+    @discardableResult
+    public func tilesGrid(work: DPTileRect, fromCol: UInt32, fromRow: UInt32, toCol: UInt32, toRow: UInt32) throws -> DPTileRect {
+        try run("tiles.grid", ["work": work, "from_col": fromCol, "from_row": fromRow, "to_col": toCol, "to_row": toRow])
+    }
+
+    /// Todo mode: the side strip and the rest of a work area.
+    @discardableResult
+    public func tilesTodoSplit(work: DPTileRect) throws -> DPTodoSplit {
+        try run("tiles.todo_split", ["work": work])
     }
 
     /// Snap areas of one display, for edge and corner drags (corners first).

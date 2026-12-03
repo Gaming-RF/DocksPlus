@@ -632,5 +632,40 @@ export const TILES_ACTIONS: readonly { id: string; group: string; setting: strin
         "id": "previous_display",
         "group": "place",
         "setting": "tile-previous-display"
+    },
+    {
+        "id": "size_picker",
+        "group": "tools",
+        "setting": "tile-size-picker"
+    },
+    {
+        "id": "todo",
+        "group": "tools",
+        "setting": "tile-todo"
+    },
+    {
+        "id": "todo_refit",
+        "group": "tools",
+        "setting": "tile-todo-refit"
+    },
+    {
+        "id": "layout_1",
+        "group": "tools",
+        "setting": "tile-layout-1"
+    },
+    {
+        "id": "layout_2",
+        "group": "tools",
+        "setting": "tile-layout-2"
+    },
+    {
+        "id": "layout_3",
+        "group": "tools",
+        "setting": "tile-layout-3"
+    },
+    {
+        "id": "layout_4",
+        "group": "tools",
+        "setting": "tile-layout-4"
     }
 ];

@@ -152,11 +152,15 @@ grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after phas
 # Phase 5 Tiles (off by default): on = mutter edge tiling off + Ctrl+Alt+arrows freed; off = both put back as they were.
 # No gsettings writes first: the headless shell's dconf cache does not see other processes' writes, so start from defaults.
 EDGE0=$(gsettings get org.gnome.mutter edge-tiling)
+RRB0=$(gsettings get org.gnome.desktop.wm.preferences resize-with-right-button)
 WSL0=$(gsettings get org.gnome.desktop.wm.keybindings switch-to-workspace-left)
 echo "$WSL0" | grep -q "<Control><Alt>Left" || echo "tiles: note: default workspace-left has no Ctrl+Alt+Left ($WSL0)"
 "$BIN/dockplus" call module.set '{"id":"tiles","on":true}' >/dev/null
 sleep 2
 [ "$(gsettings get org.gnome.mutter edge-tiling)" = "false" ] || fail "tiles did not turn off edge tiling"
+[ "$(gsettings get org.gnome.desktop.wm.preferences resize-with-right-button)" = "true" ] || fail "tiles did not turn on right-drag resize"
+"$BIN/dockplus" call tiles.grid '{"work":{"x":0,"y":32,"w":1200,"h":800},"from_col":0,"from_row":0,"to_col":2,"to_row":3}' | grep -q '"w":600' || fail "tiles.grid"
+"$BIN/dockplus" call tiles.todo_split '{"work":{"x":0,"y":32,"w":1200,"h":800}}' | grep -q '"strip"' || fail "tiles.todo_split"
 # Only Ctrl+Alt+Left is ours; other bindings for the same action (Ubuntu adds Super+Alt+Left) stay.
 WSL=$(gsettings get org.gnome.desktop.wm.keybindings switch-to-workspace-left)
 echo "$WSL" | grep -qiE "<(control|primary)><alt>left|<alt><(control|primary)>left" && fail "tiles did not free Ctrl+Alt+Left ($WSL)"
@@ -165,7 +169,8 @@ echo "$WSL" | grep -qiE "<(control|primary)><alt>left|<alt><(control|primary)>le
 sleep 2
 [ "$(gsettings get org.gnome.mutter edge-tiling)" = "$EDGE0" ] || fail "edge tiling not restored to $EDGE0"
 [ "$(gsettings get org.gnome.desktop.wm.keybindings switch-to-workspace-left)" = "$WSL0" ] || fail "workspace shortcut is $(gsettings get org.gnome.desktop.wm.keybindings switch-to-workspace-left), not back to $WSL0"
-echo "tiles: GNOME tiling off while on, restored after"
+[ "$(gsettings get org.gnome.desktop.wm.preferences resize-with-right-button)" = "$RRB0" ] || fail "right-drag resize not restored to $RRB0"
+echo "tiles: GNOME tiling off while on, restored after; grid and todo strip answer"
 grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after phase 5 checks"
 
 # Phase 6 Widgets (off by default): a placed Top Apps widget makes the shell fetch faces and watch processes (nothing else does).

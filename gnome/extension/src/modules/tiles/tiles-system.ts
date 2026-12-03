@@ -1,4 +1,4 @@
-// Tiles system settings: turns off mutter edge tiling and frees GNOME shortcuts Tiles uses; puts them back on disable or next start after a crash.
+// Tiles system settings: mutter edge tiling off, right-button resize on (Super+right-drag), clashing shortcuts freed; all put back on disable or after a crash.
 
 import Gio from 'gi://Gio';
 
@@ -9,7 +9,9 @@ const SAVED = 'saved-system';
 /** Schemas whose shortcuts may clash with Tiles (Ctrl+Alt+arrows switch workspaces by default). */
 const KEY_SCHEMAS = ['org.gnome.desktop.wm.keybindings', 'org.gnome.mutter.keybindings'];
 
-export interface Saved { edge_tiling: boolean; keys: Record<string, Record<string, string[]>> }
+export interface Saved { edge_tiling: boolean; right_resize?: boolean; keys: Record<string, Record<string, string[]>> }
+
+const WM = 'org.gnome.desktop.wm.preferences';
 
 /** "<Primary><Alt>Left" and "<Alt><Control>left" are the same shortcut. */
 export function norm(accel: string): string {
@@ -32,7 +34,7 @@ export function takeOver(tiles: Gio.Settings): Saved | null {
         let saved: Saved | null = null;
         try { saved = JSON.parse(tiles.get_string(SAVED)) as Saved; } catch { saved = null; }
         if (!saved) {
-            saved = { edge_tiling: mutter.get_boolean('edge-tiling'), keys: {} };
+            saved = { edge_tiling: mutter.get_boolean('edge-tiling'), right_resize: new Gio.Settings({ schema_id: WM }).get_boolean('resize-with-right-button'), keys: {} };
             for (const id of KEY_SCHEMAS) {
                 const s = new Gio.Settings({ schema_id: id });
                 for (const key of s.settings_schema.list_keys()) {
@@ -44,6 +46,8 @@ export function takeOver(tiles: Gio.Settings): Saved | null {
             tiles.set_string(SAVED, JSON.stringify(saved));
         }
         mutter.set_boolean('edge-tiling', false);
+        // GNOME moves with Super+drag already; Super+right-drag resizes from the nearest corner.
+        new Gio.Settings({ schema_id: WM }).set_boolean('resize-with-right-button', true);
         for (const [id, keys] of Object.entries(saved.keys)) {
             const s = new Gio.Settings({ schema_id: id });
             for (const [key, v] of Object.entries(keys)) s.set_strv(key, v.filter(a => !mine.has(norm(a))));
@@ -61,6 +65,7 @@ export function giveBack(tiles: Gio.Settings, known: Saved | null = null): void 
         const saved = known ?? JSON.parse(tiles.get_string(SAVED) || 'null') as Saved | null;
         if (!saved) return;
         new Gio.Settings({ schema_id: 'org.gnome.mutter' }).set_boolean('edge-tiling', saved.edge_tiling);
+        if (saved.right_resize !== undefined) new Gio.Settings({ schema_id: WM }).set_boolean('resize-with-right-button', saved.right_resize);
         for (const [id, keys] of Object.entries(saved.keys)) {
             const s = new Gio.Settings({ schema_id: id });
             for (const [key, v] of Object.entries(keys)) s.set_strv(key, v);

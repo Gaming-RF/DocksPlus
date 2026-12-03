@@ -8,7 +8,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import { CoreClient } from '../../core-client.js';
 import { TilePlace, TileRect, TileZone } from '../../gen/api.js';
-import { alive, logError, place, preSnap, rectOf, screens, tileable, workAreas } from './tiles-window.js';
+import { alive, forget, logError, place, preSnap, rectOf, screens, snappedPre, tileable, workAreas } from './tiles-window.js';
 
 const POLL_MS = 40;
 const PREVIEW_MS = 140;
@@ -28,6 +28,9 @@ export class TilesSnap {
     private key = '';
     private target: TilePlace | null = null;
     private seq = 0;
+    /** Pre-snap size of a snapped window being dragged off (restored when it lands elsewhere). */
+    private away: TileRect | null = null;
+    private startRect: TileRect | null = null;
 
     constructor(private readonly core: CoreClient, private readonly on: () => boolean) {
         this.label = new St.Label({ style_class: 'dp-tiles-preview-label', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER });
@@ -44,9 +47,11 @@ export class TilesSnap {
         if (!this.on() || !tileable(win) || (op !== Meta.GrabOp.MOVING && op !== Meta.GrabOp.MOVING_UNCONSTRAINED)) return;
         this.win = win;
         this.from = preSnap(win) ?? rectOf(win.get_frame_rect());
+        this.away = snappedPre(win);
+        this.startRect = rectOf(win.get_frame_rect());
         this.key = '';
         this.target = null;
-        const work = workAreas();
+        const work = workAreas(win);
         const scr = screens();
         Promise.all(work.map((w, i) => this.core.api.tilesZones({ work: w, screen: scr[i] })))
             .then(z => { this.zones = z; })
@@ -74,7 +79,7 @@ export class TilesSnap {
         const seq = ++this.seq;
         if (!key || !this.win) { this.hide(); return; }
         const window = rectOf(this.win.get_frame_rect());
-        this.core.api.tilesPlace({ action: '', area, window, monitors: workAreas(), monitor: mon, pre_snap: this.from, previous: null })
+        this.core.api.tilesPlace({ action: '', area, window, monitors: workAreas(this.win), monitor: mon, pre_snap: this.from, previous: null })
             .then(p => {
                 if (seq !== this.seq) return; // pointer moved on
                 this.target = p;
@@ -106,14 +111,25 @@ export class TilesSnap {
         if (this.pollId) GLib.source_remove(this.pollId);
         this.pollId = 0;
         this.seq++;
-        const { win, target, from } = this;
+        const { win, target, from, away, startRect } = this;
         this.win = null;
         this.target = null;
+        this.away = null;
         this.key = '';
         this.hide();
-        // Mutter finishes the drag first; then the window snaps.
+        // Mutter finishes the drag first; then the window snaps, or a snapped one dragged off gets its old size back.
         if (win && target && from) GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
             if (alive(win)) place(win, target, from);
+            return GLib.SOURCE_REMOVE;
+        });
+        else if (win && away && startRect) GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            if (!alive(win)) return GLib.SOURCE_REMOVE;
+            const r = rectOf(win.get_frame_rect());
+            if (Math.abs(r.x - startRect.x) + Math.abs(r.y - startRect.y) < 24) return GLib.SOURCE_REMOVE; // barely moved
+            const [px] = global.get_pointer();
+            const x = Math.round(px - (px - r.x) * away.w / Math.max(1, r.w));
+            forget(win);
+            win.move_resize_frame(true, x, r.y, away.w, away.h);
             return GLib.SOURCE_REMOVE;
         });
     }

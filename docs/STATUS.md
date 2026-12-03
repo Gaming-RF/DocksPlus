@@ -148,7 +148,7 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 ## Known gaps
 - Widgets: all 56 have faces with real data; COSMIC widgets
   only on the active output and moved via the CLI; analog clocks are digital on COSMIC.
-- Tiles: no size picker, Todo mode, modifier drags or layout shortcuts yet; a crash leaves GNOME tiling off until
+- Tiles: size picker, Todo mode, drags and layout shortcuts are untried on a real desktop; a crash leaves GNOME tiling off until
   Tiles is next enabled or disabled (originals are kept in our settings).
 - Dock: no Genie, no overflow, no drag and drop; COSMIC dock has
   no running dots or auto-hide yet; Ubuntu Dock (if on) shows next to ours on GNOME.
@@ -157,6 +157,9 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 - Now playing art: local files only (players that give https art show a music icon; no network calls).
 - GNOME double-tap Super flashes the overview before the clipboard shows.
 - Clipboard keeps plain text only.
+- Tiles (GNOME): size picker (Ctrl+Alt+Space; arrows, Shift+arrows, drag, Enter), Todo mode (Ctrl+Alt+B, refit
+  Ctrl+Alt+N), Super+right-drag resize while on, drag-away restores the old size, Ctrl+Alt+Super+1-4 restore
+  layouts, and a layout comes back when its displays are plugged in. Grid and strip settings in the Settings app.
 - Settings app → Dock → Tiles: the dock's items in order (move up / down, remove) and adding an app, a dock
   widget, a folder or a separator.
 - COSMIC Tiles is out of v1 (no protocol to move other clients' windows); see docs/plan/cosmic.md.

@@ -170,6 +170,34 @@
       <default><![CDATA[[]]]></default>
       <summary>previous display</summary>
     </key>
+    <key name="tile-size-picker" type="as">
+      <default><![CDATA[['<Control><Alt>space']]]></default>
+      <summary>size picker</summary>
+    </key>
+    <key name="tile-todo" type="as">
+      <default><![CDATA[['<Control><Alt>b']]]></default>
+      <summary>todo</summary>
+    </key>
+    <key name="tile-todo-refit" type="as">
+      <default><![CDATA[['<Control><Alt>n']]]></default>
+      <summary>todo refit</summary>
+    </key>
+    <key name="tile-layout-1" type="as">
+      <default><![CDATA[['<Control><Alt><Super>1']]]></default>
+      <summary>layout 1</summary>
+    </key>
+    <key name="tile-layout-2" type="as">
+      <default><![CDATA[['<Control><Alt><Super>2']]]></default>
+      <summary>layout 2</summary>
+    </key>
+    <key name="tile-layout-3" type="as">
+      <default><![CDATA[['<Control><Alt><Super>3']]]></default>
+      <summary>layout 3</summary>
+    </key>
+    <key name="tile-layout-4" type="as">
+      <default><![CDATA[['<Control><Alt><Super>4']]]></default>
+      <summary>layout 4</summary>
+    </key>
     <key name="saved-system" type="s">
       <default>''</default>
       <summary>GNOME settings Tiles changed, to put back (JSON; kept across crashes)</summary>

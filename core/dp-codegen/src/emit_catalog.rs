@@ -98,6 +98,7 @@ pub fn accel(key: &str) -> Option<String> {
     let name = match last {
         "=" => "equal".to_string(),
         "-" => "minus".to_string(),
+        "Space" => "space".to_string(),
         k if k.chars().count() == 1 => k.to_lowercase(),
         k => k.to_string(),
     };
@@ -105,19 +106,26 @@ pub fn accel(key: &str) -> Option<String> {
     Some(format!("<Control><Alt>{mods}{name}"))
 }
 
+/// The 42 actions, then the tools (group "tools").
 fn tile_actions(root: &Path) -> Vec<(String, String, String)> {
     let t = load(root, "catalog/tiles-actions.toml");
+    let s = |a: &toml::Value, k: &str| {
+        a.get(k)
+            .and_then(|v| v.as_str())
+            .unwrap_or("tools")
+            .to_string()
+    };
+    let tools = t
+        .get("tool")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
     t["action"]
         .as_array()
         .unwrap()
         .iter()
-        .map(|a| {
-            (
-                a["id"].as_str().unwrap().to_string(),
-                a["group"].as_str().unwrap().to_string(),
-                a["key"].as_str().unwrap().to_string(),
-            )
-        })
+        .chain(tools.iter())
+        .map(|a| (s(a, "id"), s(a, "group"), s(a, "key")))
         .collect()
 }
 

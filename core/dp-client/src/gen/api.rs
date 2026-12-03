@@ -259,6 +259,16 @@ pub struct TileLayout {
 pub struct TilesState {
     pub snap: bool,
     pub layouts: Vec<TileLayout>,
+    pub grid_cols: u32,
+    pub grid_rows: u32,
+    pub todo_side: String,
+    pub todo_percent: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct TodoSplit {
+    pub strip: TileRect,
+    pub rest: TileRect,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -812,10 +822,10 @@ impl Client {
         self.call_typed("dock.app_opened", serde_json::json!({ "app": app })).await
     }
 
-    /// Tiles settings (snap areas on/off).
+    /// Tiles settings; null leaves one as it is (grid 4-12 × 3-8, todo side left | right, todo percent 10-50).
     #[allow(clippy::too_many_arguments)] // one argument per API arg
-    pub async fn tiles_set(&self, snap: bool) -> Result<TilesState, Error> {
-        self.call_typed("tiles.set", serde_json::json!({ "snap": snap })).await
+    pub async fn tiles_set(&self, snap: Option<bool>, grid_cols: Option<u32>, grid_rows: Option<u32>, todo_side: Option<String>, todo_percent: Option<u32>) -> Result<TilesState, Error> {
+        self.call_typed("tiles.set", serde_json::json!({ "snap": snap, "grid_cols": grid_cols, "grid_rows": grid_rows, "todo_side": todo_side, "todo_percent": todo_percent })).await
     }
 
     /// Save (or replace, by name) a layout: where each open window is.
@@ -1065,6 +1075,18 @@ impl Client {
     #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn tiles_place(&self, action: &str, area: Option<String>, window: TileRect, monitors: Vec<TileRect>, monitor: u32, pre_snap: Option<TileRect>, previous: Option<String>) -> Result<Option<TilePlace>, Error> {
         self.call_typed("tiles.place", serde_json::json!({ "action": action, "area": area, "window": window, "monitors": monitors, "monitor": monitor, "pre_snap": pre_snap, "previous": previous })).await
+    }
+
+    /// Size picker: the rect covering grid cells from..to (any corners) of a work area, cut by the grid setting.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn tiles_grid(&self, work: TileRect, from_col: u32, from_row: u32, to_col: u32, to_row: u32) -> Result<TileRect, Error> {
+        self.call_typed("tiles.grid", serde_json::json!({ "work": work, "from_col": from_col, "from_row": from_row, "to_col": to_col, "to_row": to_row })).await
+    }
+
+    /// Todo mode: the side strip and the rest of a work area.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn tiles_todo_split(&self, work: TileRect) -> Result<TodoSplit, Error> {
+        self.call_typed("tiles.todo_split", serde_json::json!({ "work": work })).await
     }
 
     /// Snap areas of one display, for edge and corner drags (corners first).

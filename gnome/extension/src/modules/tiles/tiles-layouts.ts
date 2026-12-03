@@ -14,6 +14,11 @@ function monitors(): TileMonitor[] {
     return Main.layoutManager.monitors.map((m, i) => ({ key: `${m.width}x${m.height}@${m.x},${m.y}`, work: work[i] }));
 }
 
+/** Keys of the displays there are now. */
+export function displayKeys(): Set<string> {
+    return new Set(monitors().map(m => m.key));
+}
+
 function windows(): Meta.Window[] {
     return global.get_window_actors().map(a => a.meta_window).filter(tileable);
 }

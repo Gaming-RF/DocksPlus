@@ -1,6 +1,6 @@
 //! API: tiles.* (where a window goes via core/dp-tiles, snap-area switch, saved layouts in the kv table).
 
-use dp_tiles::{snap, Ctx, Rect};
+use dp_tiles::{snap, tools, Ctx, Rect};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -71,7 +71,15 @@ fn layouts(st: &State) -> Vec<TileLayout> {
 }
 
 fn state(st: &State) -> Value {
-    json!({ "snap": st.settings.tiles.snap, "layouts": layouts(st) })
+    let t = &st.settings.tiles;
+    json!({
+        "snap": t.snap,
+        "layouts": layouts(st),
+        "grid_cols": t.grid_cols,
+        "grid_rows": t.grid_rows,
+        "todo_side": t.todo_side,
+        "todo_percent": t.todo_percent,
+    })
 }
 
 fn changed(st: &State) -> Outcome {
@@ -141,7 +149,23 @@ struct Places {
 
 #[derive(Deserialize)]
 struct SetArgs {
-    snap: bool,
+    snap: Option<bool>,
+    grid_cols: Option<u32>,
+    grid_rows: Option<u32>,
+    todo_side: Option<String>,
+    todo_percent: Option<u32>,
+}
+#[derive(Deserialize)]
+struct Grid {
+    work: Rect,
+    from_col: u32,
+    from_row: u32,
+    to_col: u32,
+    to_row: u32,
+}
+#[derive(Deserialize)]
+struct Work {
+    work: Rect,
 }
 #[derive(Deserialize)]
 struct Save {
@@ -156,6 +180,27 @@ pub(crate) fn dispatch(st: &mut State, method: &str, args: Value) -> Result<Outc
     Ok(match method {
         "tiles.state" => Outcome::reply(state(st)),
         "tiles.place" => Outcome::reply(place(&parse(args)?)?),
+        "tiles.grid" => {
+            let a: Grid = parse(args)?;
+            let t = &st.settings.tiles;
+            let r = tools::grid(
+                &a.work,
+                t.grid_cols,
+                t.grid_rows,
+                (a.from_col, a.from_row),
+                (a.to_col, a.to_row),
+            );
+            Outcome::reply(json!(r))
+        }
+        "tiles.todo_split" => {
+            let a: Work = parse(args)?;
+            let (strip, rest) = tools::todo_split(
+                &a.work,
+                &st.settings.tiles.todo_side,
+                st.settings.tiles.todo_percent,
+            );
+            Outcome::reply(json!({ "strip": strip, "rest": rest }))
+        }
         "tiles.zones" => {
             let a: Zones = parse(args)?;
             let z: Vec<Value> = snap::zones(&a.work, &a.screen)
@@ -190,7 +235,25 @@ pub(crate) fn dispatch(st: &mut State, method: &str, args: Value) -> Result<Outc
         }
         "tiles.set" => {
             let a: SetArgs = parse(args)?;
-            st.settings.tiles.snap = a.snap;
+            let t = &mut st.settings.tiles;
+            if let Some(v) = a.snap {
+                t.snap = v;
+            }
+            if let Some(v) = a.grid_cols {
+                t.grid_cols = v.clamp(tools::COLS.0, tools::COLS.1);
+            }
+            if let Some(v) = a.grid_rows {
+                t.grid_rows = v.clamp(tools::ROWS.0, tools::ROWS.1);
+            }
+            if let Some(v) = a.todo_side {
+                if v != "left" && v != "right" {
+                    return Err(Error::BadArgs(format!("todo side {v}")));
+                }
+                t.todo_side = v;
+            }
+            if let Some(v) = a.todo_percent {
+                t.todo_percent = v.clamp(10, 50);
+            }
             st.save_settings()?;
             changed(st)
         }

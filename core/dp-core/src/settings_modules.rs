@@ -46,11 +46,23 @@ impl Default for WidgetsSettings {
 pub struct TilesSettings {
     /// Edge / corner drags snap windows (the built-in edge tiling is off while Tiles is on).
     pub snap: bool,
+    /// Size picker grid (4-12 × 3-8).
+    pub grid_cols: u32,
+    pub grid_rows: u32,
+    /// Todo mode strip: left | right, percent of the width (10-50).
+    pub todo_side: String,
+    pub todo_percent: u32,
 }
 
 impl Default for TilesSettings {
     fn default() -> Self {
-        TilesSettings { snap: true }
+        TilesSettings {
+            snap: true,
+            grid_cols: 6,
+            grid_rows: 4,
+            todo_side: "right".into(),
+            todo_percent: 25,
+        }
     }
 }
 

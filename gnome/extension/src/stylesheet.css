@@ -245,3 +245,15 @@
 .dp-welcome-blurb { font-size: 9pt; color: rgba(255, 255, 255, 0.7); }
 
 .dp-widget-entry { min-width: 220px; }
+
+/* Tiles size picker: a glass grid; the picked cells light up. */
+.dp-tiles-picker { background-color: rgba(10, 10, 14, 0.35); }
+.dp-tiles-picker-cell {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 10px;
+}
+.dp-tiles-picker-cell:checked {
+    background-color: rgba(10, 132, 255, 0.42);
+    border-color: rgba(120, 190, 255, 0.9);
+}

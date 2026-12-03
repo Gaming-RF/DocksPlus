@@ -1,6 +1,7 @@
 //! dp-tiles: where a window goes for each Tiles action (catalog/tiles-actions.toml). Pure geometry in pixels.
 
 pub mod snap;
+pub mod tools;
 
 use std::sync::OnceLock;
 

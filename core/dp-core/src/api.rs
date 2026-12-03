@@ -105,6 +105,8 @@ pub const METHODS: &[&str] = &[
     "widgets.set_appearance",
     "widgets.set_screen_time",
     "widgets.run_command",
+    "tiles.grid",
+    "tiles.todo_split",
     "widgets.state",
     "widgets.gallery",
     "widgets.faces",

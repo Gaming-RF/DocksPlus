@@ -41,7 +41,12 @@ Every action correct on 3 display arrangements; built-in tiling restored on quit
   restored by app (+ title), closed apps skipped. While on: mutter edge-tiling off and GNOME shortcuts that clash
   (Ctrl+Alt+arrows = workspaces) removed; originals saved in our settings first and put back on disable (or at the
   next enable after a crash). Typechecked + bundled; not yet run in a real shell (e2e checks the takeover/restore).
-- Not yet: size picker (mod+Space), Todo mode, modifier-drag move/resize, drag-away restores old size, layout
-  shortcuts + auto-restore on display plug-in, settings UI, Glide/Jump animation, macOS.
+- Phase 9 (GNOME): size picker (Ctrl+Alt+Space, `tiles-picker.ts`, cells -> rect in `dp-tiles/src/tools.rs`),
+  Todo mode (Ctrl+Alt+B / N, `tiles-todo.ts`; other snaps use the rest), Super+drag move (GNOME's own) and
+  Super+right-drag resize (turned on while Tiles is on), drag-away restores the pre-snap size, Ctrl+Alt+Super+1-4
+  restore the first four layouts, a layout restores itself when its displays are plugged in; Settings app page.
+  Tools are `tool = [...]` in catalog/tiles-actions.toml (not among the 42). Typechecked; the picker, Todo mode
+  and drags need a real desktop (no windows in the headless e2e).
+- Not yet: Glide/Jump animation, macOS.
 - Display key on GNOME is size@position (no connector name in the shell's JS API), not connector + EDID.
 - Ubuntu binds Ctrl+Alt+T to the terminal (media keys, not freed): "last two thirds" may not fire there.

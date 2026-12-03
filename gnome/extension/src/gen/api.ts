@@ -227,6 +227,15 @@ export interface TileLayout {
 export interface TilesState {
     snap: boolean;
     layouts: TileLayout[];
+    grid_cols: number;
+    grid_rows: number;
+    todo_side: string;
+    todo_percent: number;
+}
+
+export interface TodoSplit {
+    strip: TileRect;
+    rest: TileRect;
 }
 
 export interface PresetInfo {
@@ -641,8 +650,8 @@ export class Api {
         return this.call('dock.app_opened', args) as Promise<Ok>;
     }
 
-    /** Tiles settings (snap areas on/off). */
-    tilesSet(args: { snap: boolean }): Promise<TilesState> {
+    /** Tiles settings; null leaves one as it is (grid 4-12 × 3-8, todo side left | right, todo percent 10-50). */
+    tilesSet(args: { snap: boolean | null; grid_cols: number | null; grid_rows: number | null; todo_side: string | null; todo_percent: number | null }): Promise<TilesState> {
         return this.call('tiles.set', args) as Promise<TilesState>;
     }
 
@@ -848,6 +857,16 @@ export class Api {
     /** Where a window goes for an action (catalog/tiles-actions.toml), or for a snap area (left, top_right…) when area is set. previous = the last action on this window (repeats cycle). Null when it does not apply. */
     tilesPlace(args: { action: string; area: string | null; window: TileRect; monitors: TileRect[]; monitor: number; pre_snap: TileRect | null; previous: string | null }): Promise<TilePlace | null> {
         return this.call('tiles.place', args) as Promise<TilePlace | null>;
+    }
+
+    /** Size picker: the rect covering grid cells from..to (any corners) of a work area, cut by the grid setting. */
+    tilesGrid(args: { work: TileRect; from_col: number; from_row: number; to_col: number; to_row: number }): Promise<TileRect> {
+        return this.call('tiles.grid', args) as Promise<TileRect>;
+    }
+
+    /** Todo mode: the side strip and the rest of a work area. */
+    tilesTodoSplit(args: { work: TileRect }): Promise<TodoSplit> {
+        return this.call('tiles.todo_split', args) as Promise<TodoSplit>;
     }
 
     /** Snap areas of one display, for edge and corner drags (corners first). */
