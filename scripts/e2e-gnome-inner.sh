@@ -12,7 +12,7 @@ DAEMON=$!
 export XDG_RUNTIME_DIR="$E2E_T/run"
 mkdir -m 700 -p "$XDG_RUNTIME_DIR"
 WL=dp-e2e
-gnome-shell --headless --virtual-monitor 1280x800 --wayland --wayland-display "$WL" </dev/null >"$E2E_T/shell.log" 2>&1 &
+DOCKPLUS_DOCK_TRACE=1 gnome-shell --headless --virtual-monitor 1280x800 --wayland --wayland-display "$WL" </dev/null >"$E2E_T/shell.log" 2>&1 &
 SHELL_PID=$!
 WLC=
 trap 'kill $SHELL_PID $DAEMON $WLC 2>/dev/null; wait 2>/dev/null' EXIT
@@ -60,7 +60,8 @@ grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log"
 sleep 2.5
 OWNER=$("$BIN/dockplus" call timer.list | grep -o '"label":"Ping"[^}]*"ring_owner":"[a-z]*"' | grep -o 'ring_owner":"[a-z]*' || true)
 echo "Ping finished, $OWNER"
-echo "$OWNER" | grep -q menubar || fail "menubar surface not registered (ring owner: $OWNER)"
+# Started from the CLI, so the first visible surface (alphabetical: dock, island, menubar...) rings; never "cli".
+echo "$OWNER" | grep -qE 'ring_owner":"(dock|island|menubar)' || fail "no GNOME surface registered (ring owner: $OWNER)"
 
 # Phase 2 MenuBar: the default items (overview, cpu, memory) watch providers; nothing else asks for cpu here.
 timeout 8 "$BIN/dockplus" watch 2>/dev/null | grep -m1 -q '^provider.cpu ' || fail "menubar items did not watch the cpu provider"
@@ -94,19 +95,47 @@ grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after phas
 echo "dock: apps seeded from GNOME favourites"
 "$BIN/dockplus" call dock.apply_starter '{"starter":"sysmon"}' >/dev/null   # rebuilds tiles: activity, network, storage
 sleep 1
+# Too many big icons for the screen (1280x800): the dock shrinks them instead of running off the edge.
+"$BIN/dockplus" call dock.state | python3 -c 'import json,sys; s=json.load(sys.stdin)
+tiles=["clock","timer","now_playing","battery","note","activity","storage","network"]
+items=[i for i in s["items"] if i["id"] not in tiles]+[{"kind":"widget","id":t} for t in tiles]
+print(json.dumps({"items":items}))' > "$E2E_T/items.json"
+"$BIN/dockplus" call dock.set_items "$(cat "$E2E_T/items.json")" >/dev/null
+for POS in left bottom; do
+    SET=$("$BIN/dockplus" call dock.state | python3 -c "import json,sys; s=json.load(sys.stdin)['settings']; s.update(size=96, position='$POS'); print(json.dumps({'settings': s}))")
+    "$BIN/dockplus" call dock.set "$SET" >/dev/null
+    sleep 2
+    PLACED=$(grep -o "DockPlus dock: placed $POS [0-9x]* icon [0-9]* room [0-9]*" "$E2E_T/shell.log" | tail -1)
+    [ -n "$PLACED" ] || fail "dock: no placement traced for the $POS dock"
+    set -- $PLACED
+    W=${5%x*}; H=${5#*x}; ICON=$7; ROOM=$9
+    if [ "$POS" = bottom ]; then LEN=$W; else LEN=$H; fi
+    [ "$LEN" -le "$ROOM" ] || fail "dock: $POS is $LEN px long but has $ROOM px ($PLACED)"
+    # Left (752 px of room) must shrink; bottom (1264 px) fits them all, so the icons must grow back to 96.
+    if [ "$POS" = left ]; then [ "$ICON" -lt 96 ] || fail "dock: left did not shrink its icons ($PLACED)"
+    else [ "$ICON" -eq 96 ] || fail "dock: bottom did not grow its icons back ($PLACED)"; fi
+    echo "dock: $POS fits the screen ($LEN of $ROOM px, icons 96 -> $ICON)"
+done
+SET=$(printf '%s' "$SET" | python3 -c "import json,sys; s=json.load(sys.stdin); s['settings'].update(size=48); print(json.dumps(s))")
+"$BIN/dockplus" call dock.set "$SET" >/dev/null
 grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after phase 4 checks"
 
-# Phase 5 Tiles (off by default): on = mutter edge tiling off + Ctrl+Alt+arrows freed; off = both put back.
-gsettings set org.gnome.desktop.wm.keybindings switch-to-workspace-left "['<Super>Page_Up', '<Control><Alt>Left']"
+# Phase 5 Tiles (off by default): on = mutter edge tiling off + Ctrl+Alt+arrows freed; off = both put back as they were.
+# No gsettings writes first: the headless shell's dconf cache does not see other processes' writes, so start from defaults.
+EDGE0=$(gsettings get org.gnome.mutter edge-tiling)
+WSL0=$(gsettings get org.gnome.desktop.wm.keybindings switch-to-workspace-left)
+echo "$WSL0" | grep -q "<Control><Alt>Left" || echo "tiles: note: default workspace-left has no Ctrl+Alt+Left ($WSL0)"
 "$BIN/dockplus" call module.set '{"id":"tiles","on":true}' >/dev/null
 sleep 2
 [ "$(gsettings get org.gnome.mutter edge-tiling)" = "false" ] || fail "tiles did not turn off edge tiling"
-gsettings get org.gnome.desktop.wm.keybindings switch-to-workspace-left | grep -qi "alt" && fail "tiles did not free Ctrl+Alt+Left"
+# Only Ctrl+Alt+Left is ours; other bindings for the same action (Ubuntu adds Super+Alt+Left) stay.
+WSL=$(gsettings get org.gnome.desktop.wm.keybindings switch-to-workspace-left)
+echo "$WSL" | grep -qiE "<(control|primary)><alt>left|<alt><(control|primary)>left" && fail "tiles did not free Ctrl+Alt+Left ($WSL)"
 "$BIN/dockplus" call tiles.zones '{"work":{"x":0,"y":32,"w":1024,"h":736},"screen":{"x":0,"y":0,"w":1024,"h":768}}' | grep -q top_left || fail "tiles.zones"
 "$BIN/dockplus" call module.set '{"id":"tiles","on":false}' >/dev/null
 sleep 2
-[ "$(gsettings get org.gnome.mutter edge-tiling)" = "true" ] || fail "edge tiling not restored"
-gsettings get org.gnome.desktop.wm.keybindings switch-to-workspace-left | grep -q "<Control><Alt>Left" || fail "workspace shortcut not restored"
+[ "$(gsettings get org.gnome.mutter edge-tiling)" = "$EDGE0" ] || fail "edge tiling not restored to $EDGE0"
+[ "$(gsettings get org.gnome.desktop.wm.keybindings switch-to-workspace-left)" = "$WSL0" ] || fail "workspace shortcut is $(gsettings get org.gnome.desktop.wm.keybindings switch-to-workspace-left), not back to $WSL0"
 echo "tiles: GNOME tiling off while on, restored after"
 grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after phase 5 checks"
 

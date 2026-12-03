@@ -6,6 +6,10 @@ island, Files). The human side (log in, enable the extension, one click in the w
 Phase 7 gate passes (scroll measured). Phase 8 passes on synthetic spoofs; real props are open (see Next).
 
 ## Done (phase 9)
+- Tested in Lima VMs (Ubuntu 24.04, GNOME 46): full headless `e2e-gnome.sh` passes; `./install.sh --deps` on a bare
+  Ubuntu + GNOME installs everything in ~2.5 min; `--uninstall --purge` leaves nothing. Also installed on Zorin OS 18.
+- Dock shrinks its icons to fit the screen (min 24 px) and grows back; it used to keep its first size and run off the
+  edge. e2e checks it (left must shrink, bottom grows back). Tiles keeps the originals in memory for give-back.
 - `./install.sh`: one-command install from a checkout on any Linux PC (detects GNOME / COSMIC; `--deps` installs
   build packages via apt / dnf / pacman; `--cosmic-shell`, `--no-files`, `--uninstall [--purge]`). Run here on COSMIC.
 - Presets + first run: `preset.state` / `preset.apply` (modules, dock tiles, island set, menu bar; never face
