@@ -4,9 +4,7 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use cosmic::app::{Core, Task};
-use cosmic::iced::platform_specific::runtime::wayland::layer_surface::{
-    IcedMargin, SctkLayerSurfaceSettings,
-};
+use cosmic::iced::platform_specific::runtime::wayland::layer_surface::SctkLayerSurfaceSettings;
 use cosmic::iced::platform_specific::shell::commands::layer_surface::{
     get_layer_surface, Anchor, KeyboardInteractivity, Layer,
 };
@@ -26,6 +24,8 @@ const HOLD: Duration = Duration::from_millis(350);
 const HIDE_AFTER: Duration = Duration::from_millis(700);
 /// What is left of an auto-hidden dock: a strip on the edge that brings it back.
 pub const STRIP: u32 = 4;
+/// Space between the shown dock and the screen edge (padding inside the surface).
+pub const EDGE_GAP: u32 = 4;
 pub const PAD: u32 = 8;
 pub const GAP: u32 = 6;
 pub const CARD: (u32, u32) = (420, 340);
@@ -57,6 +57,7 @@ pub struct Dock {
     /// Auto-hide: shrunk to the edge strip.
     pub hidden: bool,
     hover_gen: u64,
+    pub settle: crate::pointer_crossing::Settle,
 }
 
 #[derive(Debug, Clone)]
@@ -118,6 +119,7 @@ impl cosmic::Application for Dock {
             running: Running::default(),
             hidden: false,
             hover_gen: 0,
+            settle: Default::default(),
         };
         let settings = SctkLayerSurfaceSettings {
             id: surface,
@@ -125,10 +127,6 @@ impl cosmic::Application for Dock {
             keyboard_interactivity: KeyboardInteractivity::None,
             anchor: Anchor::BOTTOM,
             namespace: "dockplus-dock".into(),
-            margin: IcedMargin {
-                bottom: 4,
-                ..Default::default()
-            },
             size: Some((Some(200), Some(64))),
             exclusive_zone: 64,
             ..Default::default()
@@ -157,6 +155,13 @@ impl cosmic::Application for Dock {
         let mut subs = vec![
             core_link::subscription(plan).map(Message::Core),
             dock_toplevels::subscription().map(Message::Running),
+            crate::pointer_crossing::subscription().map(|inside| {
+                if inside {
+                    Message::Enter
+                } else {
+                    Message::Leave
+                }
+            }),
         ];
         if self.timers.iter().any(|t| t.state == "running")
             || self.media.as_ref().is_some_and(|m| m.playing)
@@ -266,6 +271,7 @@ impl cosmic::Application for Dock {
                     return self.resize();
                 }
             }
+            Message::Leave if self.settle.stale_leave() => {}
             Message::Leave if self.autohide() && self.card.is_none() => {
                 self.hover_gen += 1;
                 let g = self.hover_gen;

@@ -1,4 +1,4 @@
-//! COSMIC Island: a top-centre layer-shell pill; hover (200 ms) or click grows it into the tab panel. Keyboard only on demand.
+//! COSMIC Island: a top-centre layer-shell pill; hover (200 ms) or click grows it into the tab panel. Keyboard: island_keyboard.rs.
 
 use std::time::Duration;
 
@@ -7,7 +7,7 @@ use cosmic::iced::platform_specific::runtime::wayland::layer_surface::{
     IcedMargin, SctkLayerSurfaceSettings,
 };
 use cosmic::iced::platform_specific::shell::commands::layer_surface::{
-    get_layer_surface, set_keyboard_interactivity, set_size, Anchor, KeyboardInteractivity, Layer,
+    get_layer_surface, Anchor, KeyboardInteractivity, Layer,
 };
 use cosmic::iced::widget::text_editor;
 use cosmic::iced::window::Id;
@@ -21,7 +21,7 @@ use crate::island_view;
 
 pub const SURFACE: &str = "cosmic-island";
 const DWELL: Duration = Duration::from_millis(200);
-const LEAVE: Duration = Duration::from_millis(300);
+pub const LEAVE: Duration = Duration::from_millis(300);
 pub const SAVE: Duration = Duration::from_millis(400);
 pub const COMPACT: (u32, u32) = (240, 34);
 pub const EXPANDED: (u32, u32) = (600, 300);
@@ -34,8 +34,11 @@ pub struct Island {
     pub link: Option<Link>,
     pub expanded: bool,
     pub typing: bool,
-    hovered: bool,
-    hover_gen: u64,
+    /// The surface's keyboard mode now (on-demand only while Notes shows).
+    pub kb_on_demand: bool,
+    pub hovered: bool,
+    pub hover_gen: u64,
+    pub settle: crate::pointer_crossing::Settle,
     pub tabs: Vec<String>,
     pub tab: String,
     pub activities: Vec<Activity>,
@@ -67,8 +70,8 @@ pub enum Message {
     Media(&'static str),
     StartTimer(u64),
     TimerAction(String, &'static str),
-    /// The note text was clicked: take the keyboard (on demand) until the island closes.
-    Type,
+    /// Keyboard focus came (true) or went / Esc (false): see island_keyboard.rs.
+    KeyFocus(bool),
     Edit(text_editor::Action),
     /// Debounced save of the note text (generation).
     Save(u64),
@@ -80,22 +83,6 @@ pub enum Message {
     ClipUse(String),
     Sign(&'static str, String),
     SignOff(u64),
-}
-
-impl Island {
-    fn resize(&mut self, expanded: bool) -> Task<Message> {
-        self.expanded = expanded;
-        let (w, h) = if expanded { EXPANDED } else { COMPACT };
-        let mut t = set_size(self.surface, Some(w), Some(h));
-        if !expanded && self.typing {
-            self.typing = false;
-            t = t.chain(set_keyboard_interactivity(
-                self.surface,
-                KeyboardInteractivity::None,
-            ));
-        }
-        t
-    }
 }
 
 impl cosmic::Application for Island {
@@ -120,8 +107,10 @@ impl cosmic::Application for Island {
             link: None,
             expanded: false,
             typing: false,
+            kb_on_demand: false,
             hovered: false,
             hover_gen: 0,
+            settle: Default::default(),
             tabs: vec!["home".into()],
             tab: "home".into(),
             activities: vec![],
@@ -175,6 +164,16 @@ impl cosmic::Application for Island {
         };
         let mut subs = vec![core_link::subscription(plan).map(Message::Core)];
         subs.extend(crate::island_signs::subscriptions(&self.signs_on));
+        if self.kb_on_demand {
+            subs.push(crate::island_keyboard::subscription());
+        }
+        subs.push(crate::pointer_crossing::subscription().map(|inside| {
+            if inside {
+                Message::Enter
+            } else {
+                Message::Exit
+            }
+        }));
         let counting = self
             .activities
             .iter()
@@ -217,6 +216,7 @@ impl cosmic::Application for Island {
                     self.note = l.note;
                 }
             }
+            Message::Enter if self.hovered => {}
             Message::Enter => {
                 self.hovered = true;
                 self.hover_gen += 1;
@@ -224,6 +224,7 @@ impl cosmic::Application for Island {
                     return after(DWELL, Message::Dwell(self.hover_gen));
                 }
             }
+            Message::Exit if self.settle.stale_leave() => {}
             Message::Exit => {
                 self.hovered = false;
                 self.hover_gen += 1;
@@ -239,7 +240,10 @@ impl cosmic::Application for Island {
             }
             Message::Dwell(_) | Message::Leave(_) | Message::Tick | Message::Done => {}
             Message::Toggle => return self.resize(!self.expanded),
-            Message::Tab(t) => self.tab = t,
+            Message::Tab(t) => {
+                self.tab = t;
+                return self.keyboard_mode();
+            }
             Message::Media(action) => {
                 return self.call(move |c| async move { c.media_control(action, None).await })
             }
@@ -259,11 +263,7 @@ impl cosmic::Application for Island {
                     }
                 })
             }
-            Message::Type if !self.typing => {
-                self.typing = true;
-                return set_keyboard_interactivity(self.surface, KeyboardInteractivity::OnDemand);
-            }
-            Message::Type => {}
+            Message::KeyFocus(f) => return self.on_key_focus(f),
             Message::Edit(action) => {
                 let edits = action.is_edit();
                 self.editor.perform(action);

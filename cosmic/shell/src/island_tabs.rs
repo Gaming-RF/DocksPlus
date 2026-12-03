@@ -2,7 +2,7 @@
 
 use cosmic::iced::widget::text_editor;
 use cosmic::iced::{Alignment, Length};
-use cosmic::widget::{button, container, icon, mouse_area, text, Column, Row};
+use cosmic::widget::{button, container, icon, text, Column, Row};
 use cosmic::Element;
 use dp_client::{timer_format, Timer};
 
@@ -175,10 +175,10 @@ pub fn clipboard(s: &Island) -> Element<'_, Message> {
 }
 
 pub fn notes(s: &Island) -> Element<'_, Message> {
-    // Keyboard only after a click in the text (Message::Type asks the compositor for on-demand focus).
+    // Keyboard: the surface is on-demand while this tab shows, so the compositor focuses it on a click (island_keyboard.rs).
     let editor = text_editor(&s.editor)
         .on_action(Message::Edit)
         .placeholder("Click to write…")
         .height(Length::Fill);
-    mouse_area(editor).on_press(Message::Type).into()
+    editor.into()
 }

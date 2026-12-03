@@ -7,7 +7,7 @@ use cosmic::iced::platform_specific::shell::commands::layer_surface::{
 use dp_client::{DockItem, DockState, Event};
 
 use crate::core_link::Link;
-use crate::dock_app::{Dock, Message, CARD, GAP, PAD, STRIP, SURFACE, TILE_WATCH};
+use crate::dock_app::{Dock, Message, CARD, EDGE_GAP, GAP, PAD, STRIP, SURFACE, TILE_WATCH};
 use crate::dock_apps;
 use crate::dock_view;
 
@@ -82,6 +82,9 @@ impl Dock {
                 (long, STRIP, thick)
             };
         }
+        // The gap off the edge is inside the surface (padding), so the shown dock touches the edge too: the pointer
+        // pushed against the edge stays on it, instead of hiding it and finding the strip again.
+        let thick = thick + EDGE_GAP;
         let (w, h) = if self.vertical() {
             (thick, long)
         } else {
@@ -95,6 +98,7 @@ impl Dock {
     }
 
     pub fn resize(&self) -> Task<Message> {
+        self.settle.resized();
         let (w, h, thick) = self.layout();
         let Some(s) = &self.state else {
             return Task::none();

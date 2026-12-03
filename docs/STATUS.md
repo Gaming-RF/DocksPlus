@@ -119,7 +119,8 @@ Phase 7 gate passes (scroll measured). Phase 8 passes on synthetic spoofs; real 
 - COSMIC: `dockplus-cosmic-shell island` (Overlay layer surface, autostart entry); tabs Home, Now Playing, Timer,
   Notes. Builds, clippy clean; not yet seen on a COSMIC desktop.
 - Keyboard rule: only Notes, only after a click in its text (GNOME pushModal released by Esc / click outside / close;
-  COSMIC on-demand interactivity, back to none on close).
+  COSMIC: the surface is on-demand only while Notes shows, so the compositor focuses it on a click; Esc or focus
+  elsewhere ends typing). Clicking empty desktop on COSMIC gives focus to nothing, so typing stays until Esc.
 - e2e (CI) checks the island watches battery and a timer becomes a live activity; cosmic smoke boots the island.
 - Perf: daemon with defaults + media listener = ~0% of one core, 9.7 MB.
 
@@ -134,14 +135,17 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
     has its own icon. Left: `scripts/release-mac.sh` on a Mac (untested).
 0a. Unlock: on a laptop with an IR camera + Howdy, follow packaging/linux/pam/README.md; try a photo and a phone.
 0. Files: `just install-files`, try rename / trash / Ctrl+Z on a real desktop (scrolling is measured in CI).
-1a. COSMIC: turn off COSMIC's dock (Settings > Desktop > Dock), `just install-cosmic`, log in again; check the dock.
+1a. COSMIC: turn off COSMIC's dock (Settings > Desktop > Dock), `just install-cosmic`, log in again; check the dock on
+    real hardware. (Checked in a Fedora 45 VM on cosmic-comp 1.12, 2026-12-03: the dock draws, a timer shows on its tile,
+    auto-hide hides and comes back from the screen edge, the Downloads stack is a tile like the others.)
 1d. Phase 6 on GNOME: right-click the desktop > Add Widget; drag, resize, Widget Look. (Idle CPU is measured in the e2e:
     6 widgets add ~0% to gnome-shell; it was ~4.5% before faces stopped changing on every fetch. Top Apps alone ~2.5%.)
 1c. Phase 5 gate on GNOME: try every shortcut on 1, 2 and rotated displays; disable / kill the shell, check
     edge tiling and Ctrl+Alt+arrow workspace keys are back.
 1b. Phase 4 gate on GNOME: dash back after a shell restart. (Measured in the e2e: the dock adds < 0.5% idle CPU, and
     GNOME's dash is back after disabling DockPlus.)
-2. COSMIC: `just install-cosmic`, log out/in (island autostarts), check pill, hover, tabs, Notes keyboard.
+2. COSMIC: `just install-cosmic`, log out/in (island autostarts) on real hardware. (Checked in the same VM: pill, live
+   timer, hover opens / leaving closes, tabs, one click in Notes then typing saves the note, Esc gives the keyboard back.)
 3. Phase 3 gate: check focus on GNOME (typing in a window while hovering / opening the island never loses keys).
 4. Island on a real GNOME desktop: Lyrics, Color Picker, Keep Awake (does the screen stay on?), Up Next with a real
    calendar, mic / recording dots, Terminal typing, Mirror with a webcam (Ubuntu 24.04 lacks gstreamer1.0-gtk4).

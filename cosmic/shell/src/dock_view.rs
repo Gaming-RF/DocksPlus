@@ -1,12 +1,12 @@
 //! COSMIC Dock views: the glass bar (apps, separators, folders, tile faces) and the card above it. Pure drawing.
 
 use cosmic::desktop::IconSourceExt;
-use cosmic::iced::{Alignment, Border, Color, Length};
+use cosmic::iced::{Alignment, Border, Color, Length, Padding};
 use cosmic::widget::{button, container, icon, mouse_area, space, text, Column, Row};
 use cosmic::Element;
 use dp_client::{timer_format, DockItem};
 
-use crate::dock_app::{Dock, Message, CARD, GAP, PAD};
+use crate::dock_app::{Dock, Message, CARD, EDGE_GAP, GAP, PAD};
 use crate::dock_cards;
 use crate::island_view::icon_name;
 
@@ -160,34 +160,46 @@ fn item<'a>(d: &'a Dock, it: &DockItem, size: u16) -> Element<'a, Message> {
                 }))
                 .into()
         }
-        "folder" => hold(
-            icon::from_name("folder-download-symbolic")
-                .size(size)
-                .into(),
-        ),
-        _ => {
-            let face = Column::new()
-                .align_x(Alignment::Center)
-                .spacing(1)
-                .push(icon::from_name(icon_name(tile_icon(&it.id))).size(size / 2))
-                .push(text::caption(face_text(d, &it.id)));
-            let tile = container(face)
-                .width(Length::Fixed(size as f32))
-                .height(Length::Fixed(size as f32))
-                .center(Length::Fill)
-                .class(cosmic::theme::Container::custom(|_| container::Style {
-                    background: Some(Color::from_rgba(1.0, 1.0, 1.0, 0.08).into()),
-                    border: Border {
-                        radius: 12.0.into(),
-                        ..Default::default()
-                    },
-                    text_color: Some(Color::WHITE),
-                    icon_color: Some(Color::WHITE),
-                    ..Default::default()
-                }));
-            hold(tile.into())
+        // A folder stack is a tile like the others (its icon only: a name would widen it).
+        "folder" => {
+            let name = std::path::Path::new(&it.id).file_name();
+            let glyph = if name.is_some_and(|n| n.eq_ignore_ascii_case("downloads")) {
+                "folder-download-symbolic"
+            } else {
+                "folder-symbolic"
+            };
+            hold(tile(glyph, String::new(), size))
         }
+        _ => hold(tile(
+            &icon_name(tile_icon(&it.id)),
+            face_text(d, &it.id),
+            size,
+        )),
     }
+}
+
+/// A square tile: a small icon over a caption.
+fn tile<'a>(glyph: &str, caption: String, size: u16) -> Element<'a, Message> {
+    let face = Column::new()
+        .align_x(Alignment::Center)
+        .spacing(1)
+        .push(icon::from_name(glyph.to_string()).size(size / 2))
+        .push(text::caption(caption));
+    container(face)
+        .width(Length::Fixed(size as f32))
+        .height(Length::Fixed(size as f32))
+        .center(Length::Fill)
+        .class(cosmic::theme::Container::custom(|_| container::Style {
+            background: Some(Color::from_rgba(1.0, 1.0, 1.0, 0.08).into()),
+            border: Border {
+                radius: 12.0.into(),
+                ..Default::default()
+            },
+            text_color: Some(Color::WHITE),
+            icon_color: Some(Color::WHITE),
+            ..Default::default()
+        }))
+        .into()
 }
 
 pub fn view(d: &Dock) -> Element<'_, Message> {
@@ -197,7 +209,17 @@ pub fn view(d: &Dock) -> Element<'_, Message> {
             .on_enter(Message::Enter)
             .into();
     }
-    mouse_area(bar_and_card(d))
+    let g = EDGE_GAP as f32;
+    let pad = match d
+        .state
+        .as_ref()
+        .map_or("bottom", |s| s.settings.position.as_str())
+    {
+        "left" => Padding::ZERO.left(g),
+        "right" => Padding::ZERO.right(g),
+        _ => Padding::ZERO.bottom(g),
+    };
+    mouse_area(container(bar_and_card(d)).padding(pad))
         .on_enter(Message::Enter)
         .on_exit(Message::Leave)
         .into()
