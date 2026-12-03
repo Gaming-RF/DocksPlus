@@ -6,9 +6,12 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import { CoreClient } from '../../core-client.js';
 import { IslandState } from '../../gen/api.js';
+import { CalendarFeed } from './calendar-feed.js';
 import { Compact } from './compact.js';
 import { IslandPanel } from './island-panel.js';
 import { Signs } from './signs.js';
+import { SystemSigns } from './signs-system.js';
+import { stopPicker } from './tabs/colour-picker-tab.js';
 
 export const SURFACE = 'island';
 const DWELL_MS = 200;
@@ -19,6 +22,8 @@ export class IslandModule {
     private readonly compact: Compact;
     private readonly panel: IslandPanel;
     private readonly signs: Signs;
+    private readonly systemSigns: SystemSigns;
+    private readonly calendar: CalendarFeed;
     private readonly offs: (() => void)[] = [];
     private dwellId = 0;
     private leaveId = 0;
@@ -32,6 +37,8 @@ export class IslandModule {
 
         this.panel = new IslandPanel(core, () => this.collapseSoon());
         this.signs = new Signs(this.compact);
+        this.systemSigns = new SystemSigns(this.compact);
+        this.calendar = new CalendarFeed(core);
 
         this.pill.connect('notify::hover', () => this.onHover());
         this.pill.connect('clicked', () => (this.panel.isOpen ? this.panel.close() : this.open()));
@@ -47,15 +54,22 @@ export class IslandModule {
         this.compact.setUp(up);
         if (!up) return;
         this.core.api.surfaceVisible({ surface: SURFACE, visible: true }).catch(logError);
-        // Battery only feeds the charging activity; cheap (10 s) and dropped when we go.
-        this.core.api.providerWatch({ provider: 'battery', surface: SURFACE, on: true }).catch(logError);
+        // Battery, downloads and devices feed the charging / download / headphones activities; cheap and dropped when we go.
+        for (const provider of ['battery', 'downloads', 'devices'])
+            this.core.api.providerWatch({ provider, surface: SURFACE, on: true }).catch(logError);
+        this.calendar.resend();
         this.core.api.islandState().then(s => this.apply(s)).catch(logError);
         this.compact.reload();
+        if (GLib.getenv('DOCKPLUS_E2E_TABS')) {
+            const [x, y] = this.pill.get_transformed_position();
+            this.panel.selfTest(x, y + 30);
+        }
     }
 
     private apply(s: IslandState): void {
         this.panel.setTabs(s.tabs);
         this.signs.setOn(s.signs);
+        this.systemSigns.setOn(s.signs);
     }
 
     private onHover(): void {
@@ -101,6 +115,9 @@ export class IslandModule {
         this.offs.splice(0).forEach(off => off());
         if (this.core.up) this.core.api.surfaceVisible({ surface: SURFACE, visible: false }).catch(() => {});
         this.signs.destroy();
+        this.systemSigns.destroy();
+        this.calendar.destroy();
+        stopPicker();
         this.panel.destroy();
         this.compact.destroy();
         this.pill.destroy();

@@ -12,6 +12,21 @@ import { Capture, focusedApp } from './capture.js';
 /** Focus goes back to the previous window after our modal closes; give it a moment. */
 const FOCUS_DELAY_MS = 80;
 
+/** Puts an item (or `text` instead) on the clipboard: text, PNG image or a file list. */
+export function setClipboard(item: ClipItem, text?: string): void {
+    const clip = St.Clipboard.get_default();
+    const type = St.ClipboardType.CLIPBOARD;
+    if (text !== undefined || (item.kind !== 'image' && item.kind !== 'file')) {
+        clip.set_text(type, text ?? item.text);
+    } else if (item.kind === 'image' && item.blob) {
+        const [ok, bytes] = Gio.File.new_for_path(item.blob).load_contents(null);
+        if (ok) clip.set_content(type, 'image/png', new GLib.Bytes(bytes));
+    } else {
+        const uris = item.files.map(p => Gio.File.new_for_path(p).get_uri()).join('\r\n');
+        clip.set_content(type, 'text/uri-list', new GLib.Bytes(new TextEncoder().encode(uris)));
+    }
+}
+
 export class PasteBack {
     private keyboard: Clutter.VirtualInputDevice | null = null;
     private timeoutId = 0;
@@ -26,18 +41,8 @@ export class PasteBack {
 
     /** Copy only (no paste): for "Copy" and for transforms saved as new items. */
     copy(item: ClipItem, text?: string): void {
-        const clip = St.Clipboard.get_default();
-        const type = St.ClipboardType.CLIPBOARD;
         this.capture.skipNext();
-        if (text !== undefined || (item.kind !== 'image' && item.kind !== 'file')) {
-            clip.set_text(type, text ?? item.text);
-        } else if (item.kind === 'image' && item.blob) {
-            const [ok, bytes] = Gio.File.new_for_path(item.blob).load_contents(null);
-            if (ok) clip.set_content(type, 'image/png', new GLib.Bytes(bytes));
-        } else {
-            const uris = item.files.map(p => Gio.File.new_for_path(p).get_uri()).join('\r\n');
-            clip.set_content(type, 'text/uri-list', new GLib.Bytes(new TextEncoder().encode(uris)));
-        }
+        setClipboard(item, text);
     }
 
     paste(item: ClipItem, text?: string): void {

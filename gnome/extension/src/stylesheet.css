@@ -144,6 +144,27 @@
 .dp-island-note-title { font-size: 10pt; }
 .dp-island-note-editor { background-color: rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 10px; color: #fff; border: none; }
 .dp-island-stats { spacing: 14px; }
+.dp-island-body .dp-dock-file-scroll { height: 168px; }
+.dp-island-awake { spacing: 8px; }
+.dp-island-awake-button { border-radius: 999px; padding: 18px; background-color: rgba(255, 255, 255, 0.1); }
+.dp-island-awake-button:hover { background-color: rgba(255, 255, 255, 0.18); }
+.dp-island-awake-button:checked { background-color: #ffd60a; }
+.dp-island-awake-button:checked .dp-island-awake-icon { color: #000; }
+.dp-island-awake-icon { icon-size: 34px; color: #fff; }
+.dp-island-upnext, .dp-island-shelf, .dp-island-clipboard, .dp-island-colours, .dp-island-lyrics { spacing: 8px; }
+.dp-island-search { background-color: rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 6px 10px; color: #fff; border: none; }
+.dp-island-swatches { spacing: 8px; }
+.dp-island-swatch { border-radius: 12px; padding: 22px 6px 6px; min-width: 62px; font-size: 8pt; font-feature-settings: "tnum"; }
+.dp-colour-swatch { border-radius: 10px; padding: 8px 10px; background-color: #000; color: #fff; font-size: 10pt; font-weight: bold; border: 2px solid rgba(255, 255, 255, 0.85); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }
+.dp-island-lyrics-synced { spacing: 10px; }
+.dp-island-lyric-now { font-size: 15pt; font-weight: bold; text-align: center; }
+.dp-island-lyric-dim { font-size: 11pt; color: rgba(255, 255, 255, 0.4); text-align: center; }
+.dp-island-lyric-plain { font-size: 10.5pt; color: rgba(255, 255, 255, 0.85); }
+.dp-island-dots { spacing: 4px; }
+.dp-island-dot { width: 7px; height: 7px; border-radius: 4px; }
+.dp-island-dot-mic { background-color: #ff9f0a; }
+.dp-island-dot-camera { background-color: #30d158; }
+.dp-island-dot-recording { background-color: #ff453a; }
 .dp-island-stat { spacing: 2px; }
 .dp-island-stat-name { color: rgba(255, 255, 255, 0.6); font-size: 9pt; }
 .dp-island-stat-value { font-size: 15pt; font-feature-settings: "tnum"; }

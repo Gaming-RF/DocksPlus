@@ -8,12 +8,20 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { CoreClient } from '../../core-client.js';
 import { ICONS, ISLAND_TABS } from '../../gen/catalog.js';
 import { BatteryTab } from './tabs/battery-tab.js';
+import { ClipboardTab } from './tabs/clipboard-tab.js';
+import { ColourPickerTab } from './tabs/colour-picker-tab.js';
+import { DevicesTab } from './tabs/devices-tab.js';
+import { DownloadsTab } from './tabs/downloads-tab.js';
 import { HomeTab } from './tabs/home-tab.js';
+import { KeepAwakeTab } from './tabs/keep-awake-tab.js';
+import { LyricsTab } from './tabs/lyrics-tab.js';
 import { NotesTab } from './tabs/notes-tab.js';
 import { NowPlayingTab } from './tabs/now-playing-tab.js';
+import { ShelfTab } from './tabs/shelf-tab.js';
 import { StatsTab } from './tabs/stats-tab.js';
 import { Tab, TabHost } from './tabs/tab.js';
 import { TimerTab } from './tabs/timer-tab.js';
+import { UpNextTab } from './tabs/up-next-tab.js';
 
 const WIDTH = 580;
 const OPEN_MS = 180;
@@ -22,9 +30,17 @@ const OPEN_MS = 180;
 const BUILT: Record<string, { icon: string; build: (core: CoreClient, host: TabHost) => Tab }> = {
     home: { icon: 'home', build: c => new HomeTab(c) },
     now_playing: { icon: 'music', build: c => new NowPlayingTab(c) },
+    lyrics: { icon: 'lyrics', build: c => new LyricsTab(c) },
     timer: { icon: 'timer', build: c => new TimerTab(c) },
     battery: { icon: 'battery', build: c => new BatteryTab(c) },
+    up_next: { icon: 'up_next', build: (c, h) => new UpNextTab(c, h) },
+    shelf: { icon: 'shelf', build: (c, h) => new ShelfTab(c, h) },
+    clipboard: { icon: 'clipboard', build: (c, h) => new ClipboardTab(c, h) },
     notes: { icon: 'note', build: (c, h) => new NotesTab(c, h) },
+    color_picker: { icon: 'colour', build: (c, h) => new ColourPickerTab(c, h) },
+    keep_awake: { icon: 'keep_awake', build: c => new KeepAwakeTab(c) },
+    downloads: { icon: 'download', build: (c, h) => new DownloadsTab(c, h) },
+    devices: { icon: 'devices', build: c => new DevicesTab(c) },
     stats: { icon: 'cpu', build: c => new StatsTab(c) },
 };
 
@@ -120,6 +136,25 @@ export class IslandPanel implements TabHost {
     private showTab(): void {
         this.tab = BUILT[this.current].build(this.core, this);
         this.body.set_child(this.tab.actor);
+    }
+
+    /** e2e only (DOCKPLUS_E2E_TABS): build and drop every built tab once, logging how many came up. */
+    selfTest(centreX: number, top: number): void {
+        this.open(centreX, top);
+        let ok = 0;
+        for (const id of Object.keys(BUILT)) {
+            try {
+                this.current = id;
+                this.tab?.destroy();
+                this.tab = null;
+                this.render();
+                ok++;
+            } catch (e) {
+                console.error(`DockPlus island: self-test tab ${id} failed: ${e}`);
+            }
+        }
+        this.close();
+        console.log(`DockPlus island: self-test built ${ok} of ${Object.keys(BUILT).length} tabs`);
     }
 
     /** Called by a tab when the user clicks one of its text fields (only tabs with focus = true do). */

@@ -39,6 +39,8 @@ class Slot {
 function text(a: Activity, now: number): string {
     if (a.kind === 'timer') return a.ends_at_ms !== null ? clock(Math.max(0, a.ends_at_ms - now)) : a.detail;
     if (a.kind === 'charging') return a.percent !== null ? `${Math.round(a.percent)}%` : '';
+    if (a.kind === 'up_next' && a.ends_at_ms !== null) return `in ${Math.max(1, Math.ceil((a.ends_at_ms - now) / 60_000))} min`;
+    if (a.kind === 'headphones' && a.percent !== null) return `${a.title} ${Math.round(a.percent)}%`;
     return a.title;
 }
 
@@ -51,6 +53,8 @@ export class Compact {
     private readonly signLabel = new St.Label({ style_class: 'dp-island-text', y_align: Clutter.ActorAlign.CENTER });
     private readonly signBar = new St.Widget({ style_class: 'dp-island-level' });
     private readonly signFill = new St.Widget({ style_class: 'dp-island-level-fill' });
+    private readonly dots = new St.BoxLayout({ style_class: 'dp-island-dots', y_align: Clutter.ActorAlign.CENTER });
+    private readonly dot: Record<string, St.Widget> = {};
     private activities: Activity[] = [];
     private tickId = 0;
     private signId = 0;
@@ -66,6 +70,12 @@ export class Compact {
         this.sign.add_child(this.signLabel);
         this.sign.add_child(this.signBar);
         this.actor.add_child(this.sign);
+        // Privacy dots stay at the end while something uses the mic, camera or records the screen.
+        for (const k of ['mic', 'camera', 'recording']) {
+            this.dot[k] = new St.Widget({ style_class: `dp-island-dot dp-island-dot-${k}`, visible: false, accessible_name: `${k} in use` });
+            this.dots.add_child(this.dot[k]);
+        }
+        this.actor.add_child(this.dots);
         this.off = core.on('island.activities', ({ activities }) => this.show(activities));
     }
 
@@ -84,7 +94,7 @@ export class Compact {
         this.right.set(list[1] ?? null, now);
         this.actor.style_class = list.length ? 'dp-island-compact dp-island-live' : 'dp-island-compact';
         // Tick once a second only while a running timer is on screen.
-        const counting = list.slice(0, 2).some(a => a.kind === 'timer' && a.ends_at_ms !== null);
+        const counting = list.slice(0, 2).some(a => (a.kind === 'timer' || a.kind === 'up_next') && a.ends_at_ms !== null);
         if (counting && !this.tickId) {
             this.tickId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => {
                 const t = Date.now();
@@ -96,6 +106,10 @@ export class Compact {
             GLib.source_remove(this.tickId);
             this.tickId = 0;
         }
+    }
+
+    setDots(on: { mic: boolean; camera: boolean; recording: boolean }): void {
+        for (const [k, v] of Object.entries(on)) if (this.dot[k]) this.dot[k].visible = v;
     }
 
     /** Briefly replace the activities with a sign; level in 0..1 draws a bar. */

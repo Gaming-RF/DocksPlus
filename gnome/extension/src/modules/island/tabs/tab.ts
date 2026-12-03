@@ -12,6 +12,8 @@ export interface TabHost {
     /** A text field was clicked: let it have the keyboard (no-op for tabs without focus in the catalog). */
     takeKeyboard(field: Clutter.Actor): void;
     releaseKeyboard(): void;
+    /** Close the panel or card (after an action that leaves it, like opening a file). */
+    close(): void;
 }
 
 /** Collects unsubscribe functions and GLib sources; call `clear()` in destroy(). */
@@ -39,6 +41,20 @@ export function iconButton(icon: string, name: string, onClick: () => void): St.
         style_class: 'dp-island-button', can_focus: false, accessible_name: name,
         child: new St.Icon({ icon_name: icon, style_class: 'dp-island-button-icon' }),
     });
+    b.connect('clicked', () => onClick());
+    return b;
+}
+
+/** Vertical list in a scroll view that fills the tab body. */
+export function scrollList(style = 'dp-island-list'): { scroll: St.ScrollView; list: St.BoxLayout } {
+    const list = new St.BoxLayout({ vertical: true, style_class: style, x_expand: true });
+    const scroll = new St.ScrollView({ hscrollbar_policy: St.PolicyType.NEVER, x_expand: true, y_expand: true, child: list });
+    return { scroll, list };
+}
+
+/** Small round button with text (St.Button with the chip look). */
+export function chip(text: string, onClick: () => void): St.Button {
+    const b = new St.Button({ label: text, style_class: 'dp-island-chip', can_focus: false });
     b.connect('clicked', () => onClick());
     return b;
 }

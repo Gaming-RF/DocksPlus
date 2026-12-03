@@ -16,3 +16,4 @@ zbus.workspace = true
 tokio.workspace = true
 serde_json.workspace = true
 futures-util = "0.3"
+ureq = { version = "2", features = ["json"] }

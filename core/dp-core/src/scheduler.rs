@@ -48,6 +48,9 @@ pub(crate) fn tick(
         }
         Err(e) => eprintln!("dp-scheduler: clipboard expiry: {e}"),
     }
+    if let Some(t) = crate::activities::next_change(st, now) {
+        next = Some(next.map_or(t, |n| n.min(t)));
+    }
     (events, next)
 }
 
@@ -69,6 +72,10 @@ pub(crate) fn run(shared: Arc<Shared>) {
             }
             None => shared.wake.wait(guard).unwrap(),
         };
+        // A meeting coming up or a headset shown long enough changes the activities without an event.
+        drop(guard);
+        crate::activities::refresh(&shared);
+        guard = shared.state.lock().unwrap();
     }
 }
 

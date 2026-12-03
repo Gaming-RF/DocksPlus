@@ -338,6 +338,60 @@ export interface WidgetFace {
     palette: WidgetPalette | null;
 }
 
+export interface ShelfItem {
+    path: string;
+    name: string;
+    kind: string;
+    added_at_ms: number;
+}
+
+export interface AwakeState {
+    on: boolean;
+    since_ms: number | null;
+}
+
+export interface CalEvent {
+    id: string;
+    title: string;
+    start_ms: number;
+    end_ms: number;
+    all_day: boolean;
+    url: string | null;
+}
+
+export interface LyricLine {
+    at_ms: number;
+    text: string;
+}
+
+export interface Lyrics {
+    track: string;
+    state: string;
+    synced: boolean;
+    lines: LyricLine[];
+}
+
+export interface DeviceBattery {
+    name: string;
+    kind: string;
+    percent: number;
+    charging: boolean;
+}
+
+export interface DevicesSample {
+    devices: DeviceBattery[];
+}
+
+export interface Download {
+    name: string;
+    path: string;
+    bytes: number;
+}
+
+export interface DownloadsSample {
+    active: Download[];
+}
+
 export interface Ok {
     ok: boolean;
 }
@@ -532,6 +586,34 @@ export class Api {
         return this.call('unlock.set', args) as Promise<UnlockState>;
     }
 
+    /** Hold files or folders on the shelf (island Shelf tab, Dock). Missing paths are skipped; newest first. */
+    shelfAdd(args: { paths: string[] }): Promise<ShelfItem[]> {
+        return this.call('shelf.add', args) as Promise<ShelfItem[]>;
+    }
+
+    shelfRemove(args: { path: string }): Promise<ShelfItem[]> {
+        return this.call('shelf.remove', args) as Promise<ShelfItem[]>;
+    }
+
+    shelfClear(): Promise<ShelfItem[]> {
+        return this.call('shelf.clear', {}) as Promise<ShelfItem[]>;
+    }
+
+    /** Keep the machine awake (no idle dim, blank or suspend) until switched off. The daemon holds the inhibitor. */
+    awakeSet(args: { on: boolean }): Promise<AwakeState> {
+        return this.call('awake.set', args) as Promise<AwakeState>;
+    }
+
+    /** Remember a picked colour (#rrggbb); shared recents, newest first, at most 12. */
+    colourAdd(args: { hex: string }): Promise<string[]> {
+        return this.call('colour.add', args) as Promise<string[]>;
+    }
+
+    /** A shell reports upcoming calendar events (the next day or so). Feeds Up Next and the meeting activity. */
+    calendarSetEvents(args: { events: CalEvent[] }): Promise<Ok> {
+        return this.call('calendar.set_events', args) as Promise<Ok>;
+    }
+
     timerList(): Promise<Timer[]> {
         return this.call('timer.list', {}) as Promise<Timer[]>;
     }
@@ -646,6 +728,28 @@ export class Api {
     unlockLiveness(args: { frames: UnlockFrame[]; strictness: string; steps: UnlockStep[] }): Promise<UnlockVerdict> {
         return this.call('unlock.liveness', args) as Promise<UnlockVerdict>;
     }
+
+    shelfList(): Promise<ShelfItem[]> {
+        return this.call('shelf.list', {}) as Promise<ShelfItem[]>;
+    }
+
+    awakeState(): Promise<AwakeState> {
+        return this.call('awake.state', {}) as Promise<AwakeState>;
+    }
+
+    colourRecent(): Promise<string[]> {
+        return this.call('colour.recent', {}) as Promise<string[]>;
+    }
+
+    /** Events that have not ended yet, soonest first. */
+    calendarUpcoming(args: { limit: number }): Promise<CalEvent[]> {
+        return this.call('calendar.upcoming', args) as Promise<CalEvent[]>;
+    }
+
+    /** Lyrics of the current track. The first ask for a track fetches them from LRCLIB (the only network call); lyrics.changed follows. */
+    lyricsNow(): Promise<Lyrics> {
+        return this.call('lyrics.now', {}) as Promise<Lyrics>;
+    }
 }
 
 /** Event topic -> payload type. */
@@ -680,4 +784,11 @@ export interface Events {
     'widgets.state': WidgetsState;
     'unlock.state': UnlockState;
     'preset.state': PresetState;
+    'shelf.changed': { items: ShelfItem[] };
+    'awake.state': AwakeState;
+    'colour.recent': { colours: string[] };
+    'calendar.changed': { events: CalEvent[] };
+    'lyrics.changed': Lyrics;
+    'provider.devices': DevicesSample;
+    'provider.downloads': DownloadsSample;
 }

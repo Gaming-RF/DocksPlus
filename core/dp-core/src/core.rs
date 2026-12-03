@@ -7,6 +7,9 @@ use std::thread::JoinHandle;
 
 use crate::activities;
 use crate::api;
+use crate::api_calendar::CalEvent;
+use crate::api_lyrics::{Lyrics, LyricsFetch};
+use crate::api_tools::AwakeState;
 use crate::bus::{Bus, Event, SubscriptionId};
 use crate::clock::now_ms;
 use crate::error::Error;
@@ -31,6 +34,14 @@ pub(crate) struct State {
     pub media_control: Option<MediaControl>,
     /// island.activities as last sent (change detection).
     pub activities: serde_json::Value,
+    pub awake: AwakeState,
+    /// Upcoming events from a shell's calendar (calendar.set_events), soonest first.
+    pub calendar: Vec<CalEvent>,
+    /// Lyrics of the last asked-for track, and the platform fetcher.
+    pub lyrics: Option<Lyrics>,
+    pub lyrics_fetch: Option<LyricsFetch>,
+    /// Accessory name -> when it was first seen connected (the headphones activity shows briefly).
+    pub device_seen: std::collections::BTreeMap<String, i64>,
 }
 
 /// Platform media backend's control hook: (player, action, position_ms) -> Ok or a message.
@@ -53,6 +64,11 @@ impl State {
             media: None,
             media_control: None,
             activities: serde_json::Value::Null,
+            awake: AwakeState::default(),
+            calendar: vec![],
+            lyrics: None,
+            lyrics_fetch: None,
+            device_seen: Default::default(),
         }
     }
 
@@ -146,6 +162,11 @@ impl Core {
             media: None,
             media_control: None,
             activities: serde_json::json!([]),
+            awake: AwakeState::default(),
+            calendar: vec![],
+            lyrics: None,
+            lyrics_fetch: None,
+            device_seen: Default::default(),
         };
         crate::api_clipboard::prune(&mut state, now_ms())?; // retention may have passed while we were off
         let shared = Arc::new(Shared {
@@ -209,6 +230,25 @@ impl Core {
     /// Installs the platform media backend's control hook (media.control calls it).
     pub fn set_media_control(&self, f: MediaControl) {
         self.shared.state.lock().unwrap().media_control = Some(f);
+    }
+
+    /// Installs the platform lyrics fetcher (lyrics.now calls it once per track).
+    pub fn set_lyrics_fetch(&self, f: LyricsFetch) {
+        self.shared.state.lock().unwrap().lyrics_fetch = Some(f);
+    }
+
+    /// The fetcher's answer for `track`; emits lyrics.changed (dropped if the track changed meanwhile).
+    pub fn set_lyrics(&self, track: &str, synced: Option<&str>, plain: Option<&str>) {
+        let l = crate::api_lyrics::from_answer(track, synced, plain);
+        {
+            let mut st = self.shared.state.lock().unwrap();
+            if st.lyrics.as_ref().map(|l| l.track.as_str()) != Some(track) {
+                return;
+            }
+            st.lyrics = Some(l.clone());
+        }
+        let v = serde_json::to_value(&l).unwrap_or_default();
+        self.shared.emit_all(vec![("lyrics.changed", v)]);
     }
 
     pub fn subscribe(&self, f: impl Fn(&Event) + Send + Sync + 'static) -> SubscriptionId {

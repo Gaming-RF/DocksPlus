@@ -47,6 +47,9 @@ Never takes keyboard focus unless a text field is clicked; works on notch, non-n
   opens the panel; tabs Home, Now Playing, Timer, Battery, Notes, Stats; signs: volume/brightness (OSD replaced
   while on), Caps Lock. Keyboard: only Notes, only after a click in its text (pushModal; click outside/Esc releases).
 - COSMIC: `dockplus-cosmic-shell island`; tabs Home, Now Playing, Timer, Notes; keyboard on demand only after a click in Notes.
-- Not yet: Lyrics, Up Next, Shelf, Clipboard, Terminal, AI Usage, Color Picker, Keep Awake, Mirror, Downloads,
-  Devices tabs; download / headphones / meeting activities; mic/camera, connectivity, screen-recording, focus signs;
-  macOS; island on full-screen GNOME (the top bar hides); per-monitor islands.
+- Phase 9 (GNOME): Lyrics, Up Next, Shelf, Clipboard, Color Picker, Keep Awake, Downloads, Devices tabs;
+  meeting / download / headphones activities; mic, camera (GNOME 47+ indicator), screen-recording dots;
+  connectivity and Do Not Disturb signs. Up Next reads the date menu's loaded range (the shown month), never
+  changes it. Lyrics: LRCLIB only when the tab asks, the next line is a one-shot timeout (no polling).
+  Shelf: shells can't take drops from apps (Wayland DnD stops at the compositor), so files come from the clipboard.
+- Not yet: Terminal, AI Usage, Mirror tabs; COSMIC versions of the new tabs and signs; macOS.

@@ -340,6 +340,60 @@ public struct DPWidgetFace: Codable, Equatable, Sendable, Identifiable {
     public let palette: DPWidgetPalette?
 }
 
+public struct DPShelfItem: Codable, Equatable, Sendable {
+    public let path: String
+    public let name: String
+    public let kind: String
+    public let addedAtMs: Int64
+}
+
+public struct DPAwakeState: Codable, Equatable, Sendable {
+    public let on: Bool
+    public let sinceMs: Int64?
+}
+
+public struct DPCalEvent: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+    public let title: String
+    public let startMs: Int64
+    public let endMs: Int64
+    public let allDay: Bool
+    public let url: String?
+}
+
+public struct DPLyricLine: Codable, Equatable, Sendable {
+    public let atMs: UInt64
+    public let text: String
+}
+
+public struct DPLyrics: Codable, Equatable, Sendable {
+    public let track: String
+    public let state: String
+    public let synced: Bool
+    public let lines: [DPLyricLine]
+}
+
+public struct DPDeviceBattery: Codable, Equatable, Sendable {
+    public let name: String
+    public let kind: String
+    public let percent: Double
+    public let charging: Bool
+}
+
+public struct DPDevicesSample: Codable, Equatable, Sendable {
+    public let devices: [DPDeviceBattery]
+}
+
+public struct DPDownload: Codable, Equatable, Sendable {
+    public let name: String
+    public let path: String
+    public let bytes: UInt64
+}
+
+public struct DPDownloadsSample: Codable, Equatable, Sendable {
+    public let active: [DPDownload]
+}
+
 public struct DPOk: Codable, Equatable, Sendable {
     public let ok: Bool
 }
@@ -382,6 +436,18 @@ public struct DPTilesCapturePayload: Codable, Equatable, Sendable {
 
 public struct DPTilesRestorePayload: Codable, Equatable, Sendable {
     public let name: String
+}
+
+public struct DPShelfChangedPayload: Codable, Equatable, Sendable {
+    public let items: [DPShelfItem]
+}
+
+public struct DPColourRecentPayload: Codable, Equatable, Sendable {
+    public let colours: [String]
+}
+
+public struct DPCalendarChangedPayload: Codable, Equatable, Sendable {
+    public let events: [DPCalEvent]
 }
 
 /// DockPlusCore (UniFFI) conforms; tests can pass a fake.
@@ -627,6 +693,40 @@ public struct DPApi {
         try run("unlock.set", ["strictness": strictness])
     }
 
+    /// Hold files or folders on the shelf (island Shelf tab, Dock). Missing paths are skipped; newest first.
+    @discardableResult
+    public func shelfAdd(paths: [String]) throws -> [DPShelfItem] {
+        try run("shelf.add", ["paths": paths])
+    }
+
+    @discardableResult
+    public func shelfRemove(path: String) throws -> [DPShelfItem] {
+        try run("shelf.remove", ["path": path])
+    }
+
+    @discardableResult
+    public func shelfClear() throws -> [DPShelfItem] {
+        try run("shelf.clear", [:])
+    }
+
+    /// Keep the machine awake (no idle dim, blank or suspend) until switched off. The daemon holds the inhibitor.
+    @discardableResult
+    public func awakeSet(on: Bool) throws -> DPAwakeState {
+        try run("awake.set", ["on": on])
+    }
+
+    /// Remember a picked colour (#rrggbb); shared recents, newest first, at most 12.
+    @discardableResult
+    public func colourAdd(hex: String) throws -> [String] {
+        try run("colour.add", ["hex": hex])
+    }
+
+    /// A shell reports upcoming calendar events (the next day or so). Feeds Up Next and the meeting activity.
+    @discardableResult
+    public func calendarSetEvents(events: [DPCalEvent]) throws -> DPOk {
+        try run("calendar.set_events", ["events": events])
+    }
+
     @discardableResult
     public func timerList() throws -> [DPTimer] {
         try run("timer.list", [:])
@@ -766,6 +866,33 @@ public struct DPApi {
     public func unlockLiveness(frames: [DPUnlockFrame], strictness: String, steps: [DPUnlockStep]) throws -> DPUnlockVerdict {
         try run("unlock.liveness", ["frames": frames, "strictness": strictness, "steps": steps])
     }
+
+    @discardableResult
+    public func shelfList() throws -> [DPShelfItem] {
+        try run("shelf.list", [:])
+    }
+
+    @discardableResult
+    public func awakeState() throws -> DPAwakeState {
+        try run("awake.state", [:])
+    }
+
+    @discardableResult
+    public func colourRecent() throws -> [String] {
+        try run("colour.recent", [:])
+    }
+
+    /// Events that have not ended yet, soonest first.
+    @discardableResult
+    public func calendarUpcoming(limit: UInt32) throws -> [DPCalEvent] {
+        try run("calendar.upcoming", ["limit": limit])
+    }
+
+    /// Lyrics of the current track. The first ask for a track fetches them from LRCLIB (the only network call); lyrics.changed follows.
+    @discardableResult
+    public func lyricsNow() throws -> DPLyrics {
+        try run("lyrics.now", [:])
+    }
 }
 
 public enum DPEvent: Equatable, Sendable {
@@ -801,6 +928,13 @@ public enum DPEvent: Equatable, Sendable {
     case widgetsState(DPWidgetsState)
     case unlockState(DPUnlockState)
     case presetState(DPPresetState)
+    case shelfChanged(DPShelfChangedPayload)
+    case awakeState(DPAwakeState)
+    case colourRecent(DPColourRecentPayload)
+    case calendarChanged(DPCalendarChangedPayload)
+    case lyricsChanged(DPLyrics)
+    case providerDevices(DPDevicesSample)
+    case providerDownloads(DPDownloadsSample)
 
     /// nil for unknown topics (newer core) so old shells keep working.
     public static func decode(topic: String, payload: String) -> DPEvent? {
@@ -836,6 +970,13 @@ public enum DPEvent: Equatable, Sendable {
         case "widgets.state": return (try? dpDecoder.decode(DPWidgetsState.self, from: d)).map { .widgetsState($0) }
         case "unlock.state": return (try? dpDecoder.decode(DPUnlockState.self, from: d)).map { .unlockState($0) }
         case "preset.state": return (try? dpDecoder.decode(DPPresetState.self, from: d)).map { .presetState($0) }
+        case "shelf.changed": return (try? dpDecoder.decode(DPShelfChangedPayload.self, from: d)).map { .shelfChanged($0) }
+        case "awake.state": return (try? dpDecoder.decode(DPAwakeState.self, from: d)).map { .awakeState($0) }
+        case "colour.recent": return (try? dpDecoder.decode(DPColourRecentPayload.self, from: d)).map { .colourRecent($0) }
+        case "calendar.changed": return (try? dpDecoder.decode(DPCalendarChangedPayload.self, from: d)).map { .calendarChanged($0) }
+        case "lyrics.changed": return (try? dpDecoder.decode(DPLyrics.self, from: d)).map { .lyricsChanged($0) }
+        case "provider.devices": return (try? dpDecoder.decode(DPDevicesSample.self, from: d)).map { .providerDevices($0) }
+        case "provider.downloads": return (try? dpDecoder.decode(DPDownloadsSample.self, from: d)).map { .providerDownloads($0) }
         default: return nil
         }
     }

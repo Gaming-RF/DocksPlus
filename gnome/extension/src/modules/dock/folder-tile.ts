@@ -13,15 +13,16 @@ import { CardContent, DockCard } from './dock-card.js';
 const REFRESH_MS = 300;
 const CARD_LIMIT = 60;
 
-function folderPath(id: string): string {
+export function folderPath(id: string): string {
     return id === 'downloads' ? GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD) ?? GLib.build_filenamev([GLib.get_home_dir(), 'Downloads']) : id;
 }
 
 /** Thumbnail for images, else the theme icon for the file's type. */
-function fileIcon(e: FileEntry, size: number): St.Icon {
+export function fileIcon(e: { path: string; name: string; kind: string; bytes: number }, size: number): St.Icon {
     const file = Gio.File.new_for_path(e.path);
     let gicon: Gio.Icon;
-    if (e.kind === 'image' && e.bytes < 20_000_000) gicon = Gio.FileIcon.new(file);
+    if (e.kind === 'folder') gicon = Gio.ThemedIcon.new('folder');
+    else if (e.kind === 'image' && e.bytes < 20_000_000) gicon = Gio.FileIcon.new(file);
     else gicon = Gio.content_type_get_icon(Gio.content_type_guess(e.name, null)[0]);
     return new St.Icon({ gicon, icon_size: size, style_class: 'dp-dock-file-icon' });
 }
@@ -119,13 +120,14 @@ export class FolderTile {
     }
 }
 
-class FolderCard implements CardContent {
+/** Files by day with search and Open folder; the island's Downloads tab shows it without search. */
+export class FolderCard implements CardContent {
     readonly actor = new St.BoxLayout({ vertical: true, style_class: 'dp-dock-folder-card' });
     private readonly search = new St.Entry({ hint_text: 'Search…', style_class: 'dp-dock-search', can_focus: true });
     private readonly list = new St.BoxLayout({ vertical: true, style_class: 'dp-dock-file-list' });
 
     constructor(private readonly core: CoreClient, private readonly id: string, private readonly path: string, private readonly done: () => void,
-        host: { takeKeyboard(a: Clutter.Actor): void }) {
+        host: { takeKeyboard(a: Clutter.Actor): void }, withSearch = true) {
         const scroll = new St.ScrollView({ style_class: 'dp-dock-file-scroll', hscrollbar_policy: St.PolicyType.NEVER, child: this.list });
         const open = new St.Button({ label: 'Open folder', style_class: 'dp-dock-chip', can_focus: false });
         open.connect('clicked', () => this.launch(this.path));
@@ -136,7 +138,9 @@ class FolderCard implements CardContent {
         this.actor.add_child(top);
         this.actor.add_child(scroll);
         this.search.clutter_text.connect('text-changed', () => this.load());
-        host.takeKeyboard(this.search.clutter_text);
+        this.search.visible = withSearch;
+        if (withSearch) host.takeKeyboard(this.search.clutter_text);
+        else top.insert_child_at_index(new St.Widget({ x_expand: true }), 0);
         this.load();
     }
 

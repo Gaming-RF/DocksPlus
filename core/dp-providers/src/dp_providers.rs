@@ -2,7 +2,9 @@
 
 pub mod battery;
 pub mod cpu;
+pub mod devices;
 pub mod disk;
+pub mod downloads;
 pub mod memory;
 pub mod net;
 pub mod processes;
@@ -21,7 +23,16 @@ pub trait Provider: Send {
 }
 
 /// Providers built so far. The catalog lists more; they arrive with the modules that use them.
-pub const IMPLEMENTED: &[&str] = &["cpu", "memory", "processes", "disk", "net", "battery"];
+pub const IMPLEMENTED: &[&str] = &[
+    "cpu",
+    "memory",
+    "processes",
+    "disk",
+    "net",
+    "battery",
+    "devices",
+    "downloads",
+];
 
 pub fn build(id: &str) -> Option<Box<dyn Provider>> {
     Some(match id {
@@ -31,6 +42,8 @@ pub fn build(id: &str) -> Option<Box<dyn Provider>> {
         "disk" => Box::new(disk::Disk::default()),
         "net" => Box::new(net::Net::default()),
         "battery" => Box::new(battery::Battery),
+        "devices" => Box::new(devices::Devices::default()),
+        "downloads" => Box::new(downloads::Downloads::default()),
         _ => return None,
     })
 }

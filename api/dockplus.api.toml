@@ -120,8 +120,8 @@ can_prev = "bool"
 can_seek = "bool"
 
 [type.Activity]
-kind = "string"          # timer | now_playing | charging (catalog/island-tabs.toml activity_priority)
-id = "string"            # timer id, player, or "battery"
+kind = "string"          # timer | now_playing | up_next | download | headphones | charging (catalog/island-tabs.toml activity_priority)
+id = "string"            # timer id, player, event id, file path, device name or "battery"
 title = "string"
 detail = "string"
 icon = "string"          # logical icon (catalog/icons.toml)
@@ -298,6 +298,51 @@ image = "?string"        # local file
 live = "bool"            # redraw every 2 s; else every minute
 needs = "[string]"       # providers to watch while shown
 palette = "?WidgetPalette"
+
+[type.ShelfItem]
+path = "string"
+name = "string"
+kind = "string"          # folder | image | video | audio | document | archive | code | other
+added_at_ms = "i64"
+
+[type.AwakeState]
+on = "bool"
+since_ms = "?i64"        # when it was switched on (not kept across daemon restarts)
+
+[type.CalEvent]
+id = "string"
+title = "string"
+start_ms = "i64"
+end_ms = "i64"
+all_day = "bool"
+url = "?string"          # a meeting link found in the event (Join)
+
+[type.LyricLine]
+at_ms = "u64"            # 0 for every line when the lyrics are not synced
+text = "string"
+
+[type.Lyrics]
+track = "string"         # "artist — title" the lyrics belong to
+state = "string"         # found | none | fetching | off (no track)
+synced = "bool"
+lines = "[LyricLine]"
+
+[type.DeviceBattery]
+name = "string"
+kind = "string"          # mouse | keyboard | headset | headphones | speaker | phone | tablet | gamepad | pen | other
+percent = "f64"
+charging = "bool"
+
+[type.DevicesSample]
+devices = "[DeviceBattery]"
+
+[type.Download]
+name = "string"
+path = "string"
+bytes = "u64"            # written so far
+
+[type.DownloadsSample]
+active = "[Download]"    # unfinished downloads in the XDG download folder
 
 [type.Ok]
 ok = "bool"
@@ -490,6 +535,34 @@ returns = "UnlockState"
 
 # ---- queries ----
 
+[command."shelf.add"]
+doc = "Hold files or folders on the shelf (island Shelf tab, Dock). Missing paths are skipped; newest first."
+args = { paths = "[string]" }
+returns = "[ShelfItem]"
+
+[command."shelf.remove"]
+args = { path = "string" }
+returns = "[ShelfItem]"
+
+[command."shelf.clear"]
+args = {}
+returns = "[ShelfItem]"
+
+[command."awake.set"]
+doc = "Keep the machine awake (no idle dim, blank or suspend) until switched off. The daemon holds the inhibitor."
+args = { on = "bool" }
+returns = "AwakeState"
+
+[command."colour.add"]
+doc = "Remember a picked colour (#rrggbb); shared recents, newest first, at most 12."
+args = { hex = "string" }
+returns = "[string]"
+
+[command."calendar.set_events"]
+doc = "A shell reports upcoming calendar events (the next day or so). Feeds Up Next and the meeting activity."
+args = { events = "[CalEvent]" }
+returns = "Ok"
+
 [query."timer.list"]
 args = {}
 returns = "[Timer]"
@@ -605,6 +678,28 @@ doc = "Liveness verdict for a run of landmark frames (macOS matcher; spoofs fail
 args = { frames = "[UnlockFrame]", strictness = "string", steps = "[UnlockStep]" }
 returns = "UnlockVerdict"
 
+[query."shelf.list"]
+args = {}
+returns = "[ShelfItem]"
+
+[query."awake.state"]
+args = {}
+returns = "AwakeState"
+
+[query."colour.recent"]
+args = {}
+returns = "[string]"
+
+[query."calendar.upcoming"]
+doc = "Events that have not ended yet, soonest first."
+args = { limit = "u32" }
+returns = "[CalEvent]"
+
+[query."lyrics.now"]
+doc = "Lyrics of the current track. The first ask for a track fetches them from LRCLIB (the only network call); lyrics.changed follows."
+args = {}
+returns = "Lyrics"
+
 # ---- events (pushed to every shell) ----
 
 [event."timer.changed"]
@@ -698,3 +793,24 @@ payload = "UnlockState"
 
 [event."preset.state"]
 payload = "PresetState"
+
+[event."shelf.changed"]
+payload = { items = "[ShelfItem]" }
+
+[event."awake.state"]
+payload = "AwakeState"
+
+[event."colour.recent"]
+payload = { colours = "[string]" }
+
+[event."calendar.changed"]
+payload = { events = "[CalEvent]" }
+
+[event."lyrics.changed"]
+payload = "Lyrics"
+
+[event."provider.devices"]
+payload = "DevicesSample"
+
+[event."provider.downloads"]
+payload = "DownloadsSample"

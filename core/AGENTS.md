@@ -38,8 +38,12 @@ Planned: `dp-tiles` (5), `dp-files` (7), `dp-unlock` (8).
   dock lists (desk-only widgets dropped), recents (kv table). `folders.rs`: read-only folder listing ("downloads" = XDG).
 
 ## Island in the core
-- `activities.rs`: live activities (timers, now playing, charging) in `catalog/island-tabs.toml` priority order;
-  recomputed when timer / media / battery events go out, sent as `island.activities` only when they change.
+- `activities.rs`: live activities (timers, now playing, meeting, download, headphones, charging) in
+  `catalog/island-tabs.toml` priority order; recomputed when their events go out and when the scheduler reaches
+  `activities::next_change` (meeting soon / over), sent as `island.activities` only when they change.
+- `api_calendar.rs` (events a shell reports), `api_shelf.rs` (kv list), `api_tools.rs` (keep awake in memory,
+  colour recents), `api_lyrics.rs` (LRC parsing; `Core::set_lyrics_fetch` hook, dockplusd's `lyrics.rs` fetches
+  from LRCLIB, its `awake.rs` holds the inhibitor).
 - `api_island.rs`: island tabs, sets, signs (settings), notes (`objects/note.rs`), `media.now` / `media.control`.
 
 ## Adding an API method

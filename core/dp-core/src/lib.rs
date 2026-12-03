@@ -2,13 +2,17 @@
 
 mod activities;
 mod api;
+mod api_calendar;
 mod api_clipboard;
 mod api_dock;
 mod api_island;
+mod api_lyrics;
 mod api_preset;
 mod api_settings;
+mod api_shelf;
 mod api_tiles;
 mod api_timer;
+mod api_tools;
 mod api_unlock;
 mod api_widgets;
 mod blobs;
@@ -27,6 +31,7 @@ mod store;
 
 pub use crate::activities::Activity;
 pub use crate::api::METHODS;
+pub use crate::api_lyrics::{LyricsFetch, LyricsQuery};
 pub use crate::bus::{Event, SubscriptionId};
 pub use crate::clock::now_ms;
 pub use crate::core::{Core, MediaControl};

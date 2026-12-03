@@ -1,6 +1,6 @@
 [package]
 name = "dp-providers"
-description = "Read-only data providers for DockPlus (CPU, memory, processes, disk, network)"
+description = "Read-only data providers for DockPlus (CPU, memory, disk, network, batteries, downloads…)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -13,3 +13,8 @@ serde.workspace = true
 serde_json.workspace = true
 toml.workspace = true
 libc = "0.2"
+zbus.workspace = true
+dp-files.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

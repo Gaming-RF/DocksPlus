@@ -385,6 +385,69 @@ pub struct WidgetFace {
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ShelfItem {
+    pub path: String,
+    pub name: String,
+    pub kind: String,
+    pub added_at_ms: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AwakeState {
+    pub on: bool,
+    pub since_ms: Option<i64>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CalEvent {
+    pub id: String,
+    pub title: String,
+    pub start_ms: i64,
+    pub end_ms: i64,
+    pub all_day: bool,
+    pub url: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct LyricLine {
+    pub at_ms: u64,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Lyrics {
+    pub track: String,
+    pub state: String,
+    pub synced: bool,
+    pub lines: Vec<LyricLine>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DeviceBattery {
+    pub name: String,
+    pub kind: String,
+    pub percent: f64,
+    pub charging: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DevicesSample {
+    pub devices: Vec<DeviceBattery>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Download {
+    pub name: String,
+    pub path: String,
+    pub bytes: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DownloadsSample {
+    pub active: Vec<Download>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Ok {
     pub ok: bool,
 }
@@ -437,6 +500,21 @@ pub struct TilesCapturePayload {
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct TilesRestorePayload {
     pub name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ShelfChangedPayload {
+    pub items: Vec<ShelfItem>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ColourRecentPayload {
+    pub colours: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CalendarChangedPayload {
+    pub events: Vec<CalEvent>,
 }
 
 impl Client {
@@ -663,6 +741,40 @@ impl Client {
         self.call_typed("unlock.set", serde_json::json!({ "strictness": strictness })).await
     }
 
+    /// Hold files or folders on the shelf (island Shelf tab, Dock). Missing paths are skipped; newest first.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn shelf_add(&self, paths: Vec<String>) -> Result<Vec<ShelfItem>, Error> {
+        self.call_typed("shelf.add", serde_json::json!({ "paths": paths })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn shelf_remove(&self, path: &str) -> Result<Vec<ShelfItem>, Error> {
+        self.call_typed("shelf.remove", serde_json::json!({ "path": path })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn shelf_clear(&self) -> Result<Vec<ShelfItem>, Error> {
+        self.call_typed("shelf.clear", serde_json::json!({  })).await
+    }
+
+    /// Keep the machine awake (no idle dim, blank or suspend) until switched off. The daemon holds the inhibitor.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn awake_set(&self, on: bool) -> Result<AwakeState, Error> {
+        self.call_typed("awake.set", serde_json::json!({ "on": on })).await
+    }
+
+    /// Remember a picked colour (#rrggbb); shared recents, newest first, at most 12.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn colour_add(&self, hex: &str) -> Result<Vec<String>, Error> {
+        self.call_typed("colour.add", serde_json::json!({ "hex": hex })).await
+    }
+
+    /// A shell reports upcoming calendar events (the next day or so). Feeds Up Next and the meeting activity.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn calendar_set_events(&self, events: Vec<CalEvent>) -> Result<Ok, Error> {
+        self.call_typed("calendar.set_events", serde_json::json!({ "events": events })).await
+    }
+
     #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn timer_list(&self) -> Result<Vec<Timer>, Error> {
         self.call_typed("timer.list", serde_json::json!({  })).await
@@ -802,6 +914,33 @@ impl Client {
     pub async fn unlock_liveness(&self, frames: Vec<UnlockFrame>, strictness: &str, steps: Vec<UnlockStep>) -> Result<UnlockVerdict, Error> {
         self.call_typed("unlock.liveness", serde_json::json!({ "frames": frames, "strictness": strictness, "steps": steps })).await
     }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn shelf_list(&self) -> Result<Vec<ShelfItem>, Error> {
+        self.call_typed("shelf.list", serde_json::json!({  })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn awake_state(&self) -> Result<AwakeState, Error> {
+        self.call_typed("awake.state", serde_json::json!({  })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn colour_recent(&self) -> Result<Vec<String>, Error> {
+        self.call_typed("colour.recent", serde_json::json!({  })).await
+    }
+
+    /// Events that have not ended yet, soonest first.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn calendar_upcoming(&self, limit: u32) -> Result<Vec<CalEvent>, Error> {
+        self.call_typed("calendar.upcoming", serde_json::json!({ "limit": limit })).await
+    }
+
+    /// Lyrics of the current track. The first ask for a track fetches them from LRCLIB (the only network call); lyrics.changed follows.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn lyrics_now(&self) -> Result<Lyrics, Error> {
+        self.call_typed("lyrics.now", serde_json::json!({  })).await
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -838,6 +977,13 @@ pub enum Event {
     WidgetsState(WidgetsState),
     UnlockState(UnlockState),
     PresetState(PresetState),
+    ShelfChanged(ShelfChangedPayload),
+    AwakeState(AwakeState),
+    ColourRecent(ColourRecentPayload),
+    CalendarChanged(CalendarChangedPayload),
+    LyricsChanged(Lyrics),
+    ProviderDevices(DevicesSample),
+    ProviderDownloads(DownloadsSample),
 }
 
 impl Event {
@@ -874,6 +1020,13 @@ impl Event {
             "widgets.state" => serde_json::from_str(payload).ok().map(Event::WidgetsState),
             "unlock.state" => serde_json::from_str(payload).ok().map(Event::UnlockState),
             "preset.state" => serde_json::from_str(payload).ok().map(Event::PresetState),
+            "shelf.changed" => serde_json::from_str(payload).ok().map(Event::ShelfChanged),
+            "awake.state" => serde_json::from_str(payload).ok().map(Event::AwakeState),
+            "colour.recent" => serde_json::from_str(payload).ok().map(Event::ColourRecent),
+            "calendar.changed" => serde_json::from_str(payload).ok().map(Event::CalendarChanged),
+            "lyrics.changed" => serde_json::from_str(payload).ok().map(Event::LyricsChanged),
+            "provider.devices" => serde_json::from_str(payload).ok().map(Event::ProviderDevices),
+            "provider.downloads" => serde_json::from_str(payload).ok().map(Event::ProviderDownloads),
             _ => None,
         }
     }

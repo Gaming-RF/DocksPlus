@@ -6,8 +6,8 @@ use serde_json::{json, Value};
 use crate::core::State;
 use crate::error::Error;
 use crate::{
-    api_clipboard, api_dock, api_island, api_preset, api_settings, api_tiles, api_timer,
-    api_unlock, api_widgets,
+    api_calendar, api_clipboard, api_dock, api_island, api_lyrics, api_preset, api_settings,
+    api_shelf, api_tiles, api_timer, api_tools, api_unlock, api_widgets,
 };
 
 /// (topic, payload) pairs to emit after the state lock is released.
@@ -111,6 +111,17 @@ pub const METHODS: &[&str] = &[
     "preset.apply",
     "unlock.state",
     "unlock.liveness",
+    "shelf.add",
+    "shelf.remove",
+    "shelf.clear",
+    "shelf.list",
+    "awake.set",
+    "awake.state",
+    "colour.add",
+    "colour.recent",
+    "calendar.set_events",
+    "calendar.upcoming",
+    "lyrics.now",
 ];
 
 pub(crate) fn parse<T: DeserializeOwned>(v: Value) -> Result<T, Error> {
@@ -140,6 +151,10 @@ pub(crate) fn dispatch(
         "tiles" => api_tiles::dispatch(st, method, args),
         "widgets" => api_widgets::dispatch(st, method, args, now),
         "unlock" => api_unlock::dispatch(st, method, args),
+        "shelf" => api_shelf::dispatch(st, method, args, now),
+        "awake" | "colour" => api_tools::dispatch(st, method, args, now),
+        "calendar" => api_calendar::dispatch(st, method, args, now),
+        "lyrics" => api_lyrics::dispatch(st, method, args),
         "preset" => api_preset::dispatch_preset(st, method, args, now),
         "surface" | "core" | "provider" | "module" | "menubar" => {
             api_settings::dispatch(st, method, args)

@@ -12,7 +12,7 @@ DAEMON=$!
 export XDG_RUNTIME_DIR="$E2E_T/run"
 mkdir -m 700 -p "$XDG_RUNTIME_DIR"
 WL=dp-e2e
-DOCKPLUS_DOCK_TRACE=1 gnome-shell --headless --virtual-monitor 1280x800 --wayland --wayland-display "$WL" </dev/null >"$E2E_T/shell.log" 2>&1 &
+DOCKPLUS_DOCK_TRACE=1 DOCKPLUS_E2E_TABS=1 gnome-shell --headless --virtual-monitor 1280x800 --wayland --wayland-display "$WL" </dev/null >"$E2E_T/shell.log" 2>&1 &
 SHELL_PID=$!
 WLC=
 # set -e also applies in the trap: a helper that already exited (wl-copy) must not turn a pass into exit 1.
@@ -89,6 +89,20 @@ echo "island: provider.battery samples flowing"
 "$BIN/dockplus" timer start 2m Island >/dev/null
 "$BIN/dockplus" call island.activities | grep -q '"title":"Island"' || fail "island: timer is not a live activity"
 echo "island: timer is a live activity"
+# Every built island tab comes up once (DOCKPLUS_E2E_TABS) without errors.
+TABS=$(grep -o "self-test built [0-9]* of [0-9]* tabs" "$E2E_T/shell.log" | tail -1)
+[ -n "$TABS" ] || fail "island: tab self-test did not run"
+set -- $TABS
+[ "$3" = "$5" ] || fail "island: $TABS"
+echo "island: $TABS"
+# A meeting within 10 minutes (reported like the shell's calendar feed does) is a live activity.
+"$BIN/dockplus" call calendar.set_events "{\"events\":[{\"id\":\"m\",\"title\":\"Standup https://meet.google.com/abc-defg-hij\",\"start_ms\":$(( $(date +%s) * 1000 + 300000 )),\"end_ms\":$(( $(date +%s) * 1000 + 900000 )),\"all_day\":false,\"url\":null}]}" >/dev/null
+"$BIN/dockplus" call island.activities | grep -q '"kind":"up_next"' || fail "island: a meeting in 5 min is not a live activity"
+"$BIN/dockplus" call calendar.upcoming '{"limit":3}' | grep -q 'meet.google.com' || fail "calendar: Join link not found"
+echo "island: meeting in 5 min is a live activity with a Join link"
+"$BIN/dockplus" call shelf.add "{\"paths\":[\"$E2E_ROOT/README.md\"]}" | grep -q README.md || fail "shelf.add"
+"$BIN/dockplus" call colour.add '{"hex":"#3a7"}' | grep -q '#33aa77' || fail "colour.add"
+echo "island: shelf and colour recents work"
 grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after phase 3 checks"
 
 # Phase 4 Dock (on by default): first run puts the GNOME favourites into the core's dock (apps_seeded).

@@ -1,6 +1,8 @@
 //! dockplusd: owns the dp-core instance on Linux and serves it as org.dockplus.Core1 on the session bus.
 
+mod awake;
 mod client_surfaces;
+mod lyrics;
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -67,9 +69,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Core events arrive on the scheduler/caller thread; hop them onto tokio to emit signals.
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<(String, String)>();
+    let (awake_tx, awake_rx) = tokio::sync::mpsc::unbounded_channel::<bool>();
     core.subscribe(move |e| {
+        if e.topic == "awake.state" {
+            let _ = awake_tx.send(e.payload["on"] == true);
+        }
         let _ = tx.send((e.topic.clone(), e.payload.to_string()));
     });
+    let (lyrics_tx, lyrics_rx) = tokio::sync::mpsc::unbounded_channel();
+    core.set_lyrics_fetch(Arc::new(move |q| {
+        let _ = lyrics_tx.send(q);
+    }));
 
     let clients = ClientSurfaces::default();
     let conn = connection::Builder::session()?
@@ -127,6 +137,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     });
 
+    // Keep awake (inhibitors live on the session bus) and lyrics lookups.
+    let awake = tokio::spawn(awake::run(conn.clone(), awake_rx));
+    let lyrics = tokio::spawn(lyrics::run(core.clone(), lyrics_rx));
+
     let mut term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
     tokio::select! {
         _ = tokio::signal::ctrl_c() => {}
@@ -138,6 +152,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     forward.abort();
     follow.abort();
     media.abort();
+    awake.abort();
+    lyrics.abort();
     drop(conn);
     Ok(())
 }
