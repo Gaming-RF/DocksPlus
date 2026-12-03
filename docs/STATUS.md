@@ -128,8 +128,9 @@ MenuBar items (overview, cpu, memory, disk, network, timers) on GNOME + COSMIC; 
 password-manager guard, secrets, search, transforms, pins); daemon drops a client's watches when it leaves the bus.
 
 ## Next
-0b. Release: time a real first install on a clean Ubuntu VM (log in, enable, pick a preset); try the rpm on Fedora;
-    run `scripts/release-mac.sh` on a Mac (untested); flatpak-builder the Files manifest (untested here).
+0b. Release: on a real desktop, log in, enable the extension and pick a preset (the machine half, scripts/clean-install-test.sh:
+    .deb -> working setup in 6 s). The rpm builds, installs and runs on Fedora 45 (rpmbuild in a fresh VM, 2026-12-03).
+    Run `scripts/release-mac.sh` on a Mac (untested); flatpak-builder the Files manifest (untested here).
 0a. Unlock: on a laptop with an IR camera + Howdy, follow packaging/linux/pam/README.md; try a photo and a phone.
 0. Files: `just install-files`, try rename / trash / Ctrl+Z on a real desktop (scrolling is measured in CI).
 1a. COSMIC: turn off COSMIC's dock (Settings > Desktop > Dock), `just install-cosmic`, log in again; check the dock.
