@@ -111,6 +111,19 @@ install-files: files
     install -Dm755 gnome/files-app/target/release/dockplus-files ~/.local/bin/dockplus-files
     install -Dm644 gnome/files-app/data/io.github.gaming_rf.DockPlus.Files.desktop ~/.local/share/applications/io.github.gaming_rf.DockPlus.Files.desktop
 
+# Settings app (GTK; own workspace in gnome/settings-app)
+settings:
+    cd gnome/settings-app && cargo build --release
+
+# Settings: fmt + clippy + catalog tests
+settings-lint:
+    cd gnome/settings-app && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test -q
+
+# Install the Settings app for this user
+install-settings: settings
+    install -Dm755 gnome/settings-app/target/release/dockplus-settings ~/.local/bin/dockplus-settings
+    install -Dm644 gnome/settings-app/data/io.github.gaming_rf.DockPlus.Settings.desktop ~/.local/share/applications/io.github.gaming_rf.DockPlus.Settings.desktop
+
 # Face unlock PAM gate (install by hand as root: packaging/linux/pam/README.md)
 unlock-gate:
     cargo build --release -p dp-unlock

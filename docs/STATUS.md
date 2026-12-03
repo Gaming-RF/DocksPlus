@@ -6,6 +6,11 @@ island, Files). The human side (log in, enable the extension, one click in the w
 Phase 7 gate passes (scroll measured). Phase 8 passes on synthetic spoofs; real props are open (see Next).
 
 ## Done (phase 9)
+- DockPlus Settings (`gnome/settings-app`, GTK 4 + libadwaita, GNOME and COSMIC): one window with General (starting
+  setups, modules on/off), Dock, Island (set, tabs, little signs), Menu Bar (order + on/off; COSMIC shows how to add
+  applets), Tiles (snap, save/restore layouts), Widgets (look), Clipboard (pause, forget) and Face Unlock (strictness,
+  setup checks). Lists come from `catalog/` (`shells` marks what each desktop draws); pages follow core events.
+  Installed by `./install.sh` and the .deb; `just settings`, `settings-lint`, `install-settings`; CI lints it.
 - Tested in Lima VMs (Ubuntu 24.04, GNOME 46): full headless `e2e-gnome.sh` passes; `./install.sh --deps` on a bare
   Ubuntu + GNOME installs everything in ~2.5 min; `--uninstall --purge` leaves nothing. Also installed on Zorin OS 18.
 - Dock shrinks its icons to fit the screen (min 24 px) and grows back; it used to keep its first size and run off the
@@ -117,13 +122,14 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
   only on the active output and moved via the CLI; analog clocks are digital on COSMIC.
 - Tiles: no size picker, Todo mode, modifier drags or layout shortcuts yet; a crash leaves GNOME tiling off until
   Tiles is next enabled or disabled (originals are kept in our settings).
-- Dock: no Genie, no settings UI (CLI: `dockplus call dock.set ...`), no overflow, no drag and drop; COSMIC dock has
+- Dock: no Genie, no overflow, no drag and drop; COSMIC dock has
   no running dots or auto-hide yet; Ubuntu Dock (if on) shows next to ours on GNOME.
 - GNOME island hides with the top bar in full-screen apps; one island on the primary monitor only.
 - COSMIC island sits below the panel (respects its zone), not in it; no little signs on COSMIC yet.
 - Now playing art: local files only (players that give https art show a music icon; no network calls).
 - GNOME double-tap Super flashes the overview before the clipboard shows.
-- Clipboard keeps plain text only; no settings UI yet (use the CLI: `dockplus call island.apply_set '{"set":"developer"}'`).
+- Clipboard keeps plain text only.
+- Settings app: no per-widget options, no dock tile editor, not opened from the GNOME Extensions app (no prefs.js).
 - Tile keys: "C" was given to both centre-half and place-centre; centre-half is unassigned (catalog/tiles-actions.toml).
 - COSMIC Tiles is out of v1 (no protocol to move other clients' windows); see docs/plan/cosmic.md.
 - Dev box (Pop!_OS COSMIC) has no `just`, Node or gnome-shell: run recipe commands directly; e2e runs in CI.

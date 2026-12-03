@@ -12,7 +12,8 @@ git clone <this repo> && cd DocksPlus
 ./install.sh            # later runs: no sudo, everything goes into ~/.local
 ./install.sh --help     # --cosmic-shell, --no-files, --desktop, --uninstall [--purge]
 ```
-Needs Rust (https://rustup.rs). Log out and in afterwards.
+Needs Rust (https://rustup.rs). Log out and in afterwards. Customise everything in **DockPlus Settings** (app menu,
+or `dockplus-settings`).
 
 ## Develop on GNOME
 ```sh

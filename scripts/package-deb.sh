@@ -11,6 +11,7 @@ STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 cargo build -q --release -p dp-daemon -p dp-cli -p dp-unlock
 (cd gnome/files-app && cargo build -q --release)
+(cd gnome/settings-app && cargo build -q --release)
 (cd gnome/extension && node build.mjs >/dev/null)
 install -Dm755 target/release/dockplusd "$STAGE/usr/bin/dockplusd"
 install -Dm755 target/release/dockplus "$STAGE/usr/bin/dockplus"
@@ -18,6 +19,8 @@ install -Dm755 gnome/files-app/target/release/dockplus-files "$STAGE/usr/bin/doc
 install -Dm755 target/release/dockplus-unlock-gate "$STAGE/usr/libexec/dockplus-unlock-gate"
 sed "s|@BINDIR@|/usr/bin|" packaging/linux/dockplusd.service | install -Dm644 /dev/stdin "$STAGE/usr/lib/systemd/user/dockplusd.service"
 sed "s|@BINDIR@|/usr/bin|" packaging/linux/org.dockplus.Core1.service | install -Dm644 /dev/stdin "$STAGE/usr/share/dbus-1/services/org.dockplus.Core1.service"
+install -Dm755 gnome/settings-app/target/release/dockplus-settings "$STAGE/usr/bin/dockplus-settings"
+install -Dm644 gnome/settings-app/data/io.github.gaming_rf.DockPlus.Settings.desktop "$STAGE/usr/share/applications/io.github.gaming_rf.DockPlus.Settings.desktop"
 install -Dm644 gnome/files-app/data/io.github.gaming_rf.DockPlus.Files.desktop "$STAGE/usr/share/applications/io.github.gaming_rf.DockPlus.Files.desktop"
 install -Dm644 gnome/files-app/data/io.github.gaming_rf.DockPlus.Files.metainfo.xml "$STAGE/usr/share/metainfo/io.github.gaming_rf.DockPlus.Files.metainfo.xml"
 install -Dm644 packaging/linux/pam/README.md "$STAGE/usr/share/doc/dockplus/face-unlock.md"

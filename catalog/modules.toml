@@ -1,13 +1,14 @@
 # The 8 modules. id is the path segment everywhere (see AGENTS.md).
+# name / does: shown in dockplus-settings and the welcome.
 # perms: asked only when the module is first turned on. phase: roadmap phase that builds it.
 
 module = [
-  { id = "menubar",   default = true,  phase = 2, perms = [] },
-  { id = "clipboard", default = false, phase = 2, perms = ["accessibility", "input_monitoring"] },
-  { id = "island",    default = true,  phase = 3, perms = [] },
-  { id = "dock",      default = true,  phase = 4, perms = [] },
-  { id = "tiles",     default = false, phase = 5, perms = ["accessibility", "input_monitoring"] },
-  { id = "widgets",   default = false, phase = 6, perms = [] },
-  { id = "files",     default = false, phase = 7, perms = ["full_disk_access"] },
-  { id = "unlock",    default = false, phase = 8, perms = ["camera", "accessibility"] },
+  { id = "menubar",   name = "Menu Bar", does = "System stats and timers in the top bar",   default = true,  phase = 2, perms = [] },
+  { id = "clipboard", name = "Clipboard", does = "History of what you copy, with pins and search", default = false, phase = 2, perms = ["accessibility", "input_monitoring"] },
+  { id = "island",    name = "Island", does = "A pill in the top bar that opens into tabs",    default = true,  phase = 3, perms = [] },
+  { id = "dock",      name = "Dock", does = "Apps, recents, Downloads and widget tiles",      default = true,  phase = 4, perms = [] },
+  { id = "tiles",     name = "Tiles", does = "Keyboard shortcuts and snap areas for windows",     default = false, phase = 5, perms = ["accessibility", "input_monitoring"] },
+  { id = "widgets",   name = "Widgets", does = "Cards on the desktop under your windows",   default = false, phase = 6, perms = [] },
+  { id = "files",     name = "Files", does = "The DockPlus file manager",     default = false, phase = 7, perms = ["full_disk_access"] },
+  { id = "unlock",    name = "Face Unlock", does = "Unlock the lock screen with your face (IR camera)",    default = false, phase = 8, perms = ["camera", "accessibility"] },
 ]

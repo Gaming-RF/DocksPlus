@@ -1,0 +1,11 @@
+[Desktop Entry]
+# DockPlus Settings: one window to customise every DockPlus module (installed to ~/.local/share/applications).
+Type=Application
+Name=DockPlus Settings
+Comment=Customise the dock, island, menu bar, tiles, widgets, clipboard and face unlock
+Exec=dockplus-settings
+Icon=preferences-desktop
+Terminal=false
+Categories=GTK;Settings;DesktopSettings;
+StartupNotify=true
+Keywords=dock;island;menu;bar;tiles;widgets;clipboard;preferences;

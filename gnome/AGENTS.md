@@ -35,6 +35,12 @@ Not part of the extension: a gtk4-rs + libadwaita app (own Cargo workspace) link
 `just files-lint`, `just files-smoke` (headless Broadway). Every op goes through `dp_files::ops::Files::run`;
 never delete or overwrite outside it.
 
+## Settings app (`gnome/settings-app`)
+gtk4-rs + libadwaita app (own Cargo workspace) talking to the daemon through `dp-client` on a tokio runtime; GTK
+work stays on the main loop (`settings_core::Ctx::call` / `write`). One `settings_<module>.rs` per page; rows
+come from `catalog/` filtered by `shells`. A test checks the GNOME `shells` marks against menubar.ts and
+island-panel.ts. `just settings`, `just settings-lint`.
+
 ## Lock screen
 The extension declares `unlock-dialog`. While `Main.sessionMode.isLocked`, `extension.ts` stops every module not
 in `LOCKED_OK` (only `unlock`) and restarts them on unlock. Never add input handling or password code there.

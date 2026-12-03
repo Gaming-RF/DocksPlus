@@ -21,7 +21,7 @@ UUID="dockplus@gaming-rf.github.io"
 EXT_DIR="$HOME/.local/share/gnome-shell/extensions/$UUID"
 DATA_DIR="${DOCKPLUS_DATA_DIR:-$HOME/.local/share/dockplus}"
 
-desktop="" deps=0 files=1 cosmic_shell=0 uninstall=0 purge=0
+desktop="" deps=0 files=1 settings=1 cosmic_shell=0 uninstall=0 purge=0
 
 say()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33mwarning:\033[0m %s\n' "$*" >&2; }
@@ -69,7 +69,7 @@ if [ "$uninstall" = 1 ]; then
         systemctl --user disable --now dockplusd.service 2>/dev/null || true
     fi
     if have gnome-extensions; then gnome-extensions disable "$UUID" 2>/dev/null || true; fi
-    rm -f "$BIN"/dockplusd "$BIN"/dockplus "$BIN"/dockplus-files \
+    rm -f "$BIN"/dockplusd "$BIN"/dockplus "$BIN"/dockplus-files "$BIN"/dockplus-settings \
           "$BIN"/dockplus-cosmic-applet "$BIN"/dockplus-cosmic-shell
     rm -f "$APPS"/io.github.gaming_rf.DockPlus.*.desktop "$AUTOSTART"/io.github.gaming_rf.DockPlus.*.desktop
     rm -f "$DBUS_SVC" "$UNIT"
@@ -132,6 +132,7 @@ if [ "$files" = 1 ] && ! pkg-config --exists gtk4 libadwaita-1 2>/dev/null; then
     warn "GTK 4 / libadwaita dev files not found: skipping the Files app (./install.sh --deps installs them)."
     files=0
 fi
+pkg-config --exists gtk4 libadwaita-1 2>/dev/null || settings=0
 if [ "$desktop" = cosmic ] && ! pkg-config --exists xkbcommon wayland-client 2>/dev/null; then
     die "COSMIC parts need xkbcommon and wayland dev files: run ./install.sh --deps"
 fi
@@ -157,6 +158,15 @@ if [ "$files" = 1 ]; then
     install -Dm755 "$ROOT/gnome/files-app/target/release/dockplus-files" "$BIN/dockplus-files"
     install -Dm644 "$ROOT/gnome/files-app/data/io.github.gaming_rf.DockPlus.Files.desktop" \
         "$APPS/io.github.gaming_rf.DockPlus.Files.desktop"
+fi
+
+# ---------- Settings app ----------
+if [ "$settings" = 1 ]; then
+    say "Building DockPlus Settings"
+    (cd "$ROOT/gnome/settings-app" && cargo build --release)
+    install -Dm755 "$ROOT/gnome/settings-app/target/release/dockplus-settings" "$BIN/dockplus-settings"
+    install -Dm644 "$ROOT/gnome/settings-app/data/io.github.gaming_rf.DockPlus.Settings.desktop" \
+        "$APPS/io.github.gaming_rf.DockPlus.Settings.desktop"
 fi
 
 # ---------- desktop parts ----------
@@ -239,5 +249,6 @@ none)
     echo "  No GNOME or COSMIC found: the core and CLI are installed. Try: dockplus timer start 5m Tea"
     ;;
 esac
+[ "$settings" = 1 ] && echo "  Customise everything: 'DockPlus Settings' in your app menu (or run dockplus-settings)."
 [ "$files" = 1 ] && echo "  Files app: 'DockPlus Files' in your app menu (or run dockplus-files)."
 echo "  Remove everything later with: ./install.sh --uninstall"

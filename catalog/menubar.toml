@@ -1,12 +1,13 @@
 # 33 menu bar items (checked by tests). default = on in a fresh install.
+# shells: Linux desktops that draw it (GNOME top bar item, COSMIC panel applet); dockplus-settings only offers those.
 # Code: macos/Modules/MenuBar/Items/<PascalId>Item.swift, gnome/extension/src/modules/menubar/items/<id>.ts
 
 item = [
-  { id = "overview",     name = "Overview",        bar = "CPU, memory, disk as small bars", click = "Summary panel", default = true },
-  { id = "cpu",          name = "CPU",             bar = "Load figure and/or 1-min graph",  click = "Per-core bars, top processes", default = true },
-  { id = "memory",       name = "Memory",          bar = "Used share/GB or pressure",       click = "Breakdown, top processes", default = true },
-  { id = "disk",         name = "Disk",            bar = "Free space or read/write speed",  click = "Per-drive list" },
-  { id = "network",      name = "Network",         bar = "Up/down figures or mirrored graph", click = "Interfaces, IPs" },
+  { id = "overview",     name = "Overview",        bar = "CPU, memory, disk as small bars", click = "Summary panel", default = true, shells = ["gnome", "cosmic"] },
+  { id = "cpu",          name = "CPU",             bar = "Load figure and/or 1-min graph",  click = "Per-core bars, top processes", default = true, shells = ["gnome", "cosmic"] },
+  { id = "memory",       name = "Memory",          bar = "Used share/GB or pressure",       click = "Breakdown, top processes", default = true, shells = ["gnome", "cosmic"] },
+  { id = "disk",         name = "Disk",            bar = "Free space or read/write speed",  click = "Per-drive list", shells = ["gnome", "cosmic"] },
+  { id = "network",      name = "Network",         bar = "Up/down figures or mirrored graph", click = "Interfaces, IPs", shells = ["gnome", "cosmic"] },
   { id = "battery",      name = "Battery",         bar = "Charge, time left, or icon",      click = "Health, cycles, power source" },
   { id = "gpu",          name = "GPU",             bar = "Busy %",                          click = "Per-GPU detail" },
   { id = "sensors",      name = "Sensors",         bar = "Temperature or fan speed",        click = "All sensors" },
@@ -20,7 +21,7 @@ item = [
   { id = "uptime",       name = "Uptime",          bar = "Days and hours",                  click = "Boot time" },
   { id = "calendar",     name = "Calendar",        bar = "Next event",                      click = "Today and tomorrow's first" },
   { id = "world_clocks", name = "World Clocks",    bar = "Chosen cities",                   click = "All at once" },
-  { id = "timers",       name = "Timers",          bar = "Running countdowns",              click = "Presets to start one" },
+  { id = "timers",       name = "Timers",          bar = "Running countdowns",              click = "Presets to start one", shells = ["gnome", "cosmic"] },
   { id = "keep_awake",   name = "Keep Awake",      bar = "Cup icon",                        click = "Toggle" },
   { id = "now_playing",  name = "Now Playing",     bar = "Song with artwork",               click = "Back, play/pause, forward" },
   { id = "notes",        name = "Notes",           bar = "Icon",                            click = "Quick note panel" },

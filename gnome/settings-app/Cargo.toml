@@ -1,0 +1,22 @@
+# DockPlus Settings for GNOME/COSMIC: gtk4-rs + libadwaita window over dockplusd (via dp-client); own workspace: GTK is heavy.
+[package]
+name = "dockplus-settings"
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+
+[[bin]]
+name = "dockplus-settings"
+path = "src/main_settings.rs"
+
+[dependencies]
+gtk = { package = "gtk4", version = "0.9", features = ["v4_14"] }
+adw = { package = "libadwaita", version = "0.7", features = ["v1_5"] }
+dp-client = { path = "../../core/dp-client" }
+tokio = { version = "1", features = ["rt-multi-thread", "sync"] }
+async-channel = "2"
+futures-util = { version = "0.3", default-features = false }
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+
+[workspace]
