@@ -93,6 +93,7 @@ pub struct ClipItem {
     pub pinboard: Option<String>,
     pub secret: Option<String>,
     pub expires_at_ms: Option<i64>,
+    pub html: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -734,8 +735,8 @@ impl Client {
 
     /// A shell saw a new copy. Returns null when it is not stored (paused, password manager, secret-marked, empty).
     #[allow(clippy::too_many_arguments)] // one argument per API arg
-    pub async fn clipboard_add(&self, text: Option<String>, files: Vec<String>, image_png_b64: Option<String>, types: Vec<String>, source_app: &str) -> Result<Option<ClipItem>, Error> {
-        self.call_typed("clipboard.add", serde_json::json!({ "text": text, "files": files, "image_png_b64": image_png_b64, "types": types, "source_app": source_app })).await
+    pub async fn clipboard_add(&self, text: Option<String>, files: Vec<String>, image_png_b64: Option<String>, html: Option<String>, types: Vec<String>, source_app: &str) -> Result<Option<ClipItem>, Error> {
+        self.call_typed("clipboard.add", serde_json::json!({ "text": text, "files": files, "image_png_b64": image_png_b64, "html": html, "types": types, "source_app": source_app })).await
     }
 
     /// The item was pasted or copied again: moves it to the top.

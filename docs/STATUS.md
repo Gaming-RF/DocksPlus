@@ -163,8 +163,9 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
   ~/.cache/dockplus/art (ADR 0007).
 - GNOME double-tap Super: the shell's Super handler is held while double-tap is on, so a single tap opens the overview
   after 300 ms and a double tap opens the clipboard with no overview flash (untried with a real keyboard).
-- Clipboard keeps text, links, images and files; rich-text formatting (HTML) is not kept. COSMIC captures via
-  ext-data-control-v1 (island Clipboard tab to copy again; you paste yourself).
+- Clipboard keeps text, links, images and files, and the rich text (HTML) of text copies. COSMIC captures via
+  ext-data-control-v1 and copies an item again with its HTML (island Clipboard tab; you paste yourself). GNOME keeps
+  the HTML but pastes plain text: an extension cannot offer two types at once (GJS has no async vfuncs).
 - Dock (GNOME): 46 of 47 dock widgets have tiles: face tiles for every widget the core draws (value on the tile,
   click = its action, hold = the widget card), tool tiles (Shelf, Clipboard, Keep Awake, Color Picker, Mirror,
   Lock & Sleep, Appearance, Spaces, Sound, Controls, Mic & Camera, Desktop Icons, Breathe) and quick tools

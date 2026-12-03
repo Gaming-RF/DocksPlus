@@ -16,7 +16,8 @@ use crate::clip_wayland::Data;
 /// What to put on the clipboard.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Put {
-    Text(String),
+    /// Plain text, and its rich text (text/html) when the copy had one.
+    Text(String, Option<String>),
     Files(Vec<String>),
     Png(Vec<u8>),
 }
@@ -54,7 +55,12 @@ pub fn offers(p: &Put) -> BTreeMap<String, Vec<u8>> {
         }
     };
     match p {
-        Put::Text(t) => text(&mut m, t),
+        Put::Text(t, html) => {
+            text(&mut m, t);
+            if let Some(h) = html {
+                m.insert("text/html".into(), h.as_bytes().to_vec());
+            }
+        }
         Put::Files(f) => {
             let uris: Vec<String> = f.iter().map(|p| uri(p)).collect();
             m.insert("text/uri-list".into(), uris.join("\r\n").into_bytes());
@@ -123,7 +129,10 @@ mod tests {
         let m = offers(&Put::Files(vec!["/home/a/My File.txt".into()]));
         assert_eq!(m["text/uri-list"], b"file:///home/a/My%20File.txt");
         assert_eq!(m["text/plain"], b"/home/a/My File.txt");
-        assert_eq!(offers(&Put::Text("hi".into()))["UTF8_STRING"], b"hi");
+        assert_eq!(offers(&Put::Text("hi".into(), None))["UTF8_STRING"], b"hi");
+        let rich = offers(&Put::Text("hi".into(), Some("<b>hi</b>".into())));
+        assert_eq!(rich["text/html"], b"<b>hi</b>");
+        assert_eq!(rich["text/plain"], b"hi");
         assert!(offers(&Put::Png(vec![1])).contains_key("image/png"));
     }
 }

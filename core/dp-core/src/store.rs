@@ -15,6 +15,7 @@ const MIGRATIONS: &[&str] = &[
     note::SCHEMA,
     todo::SCHEMA,
     usage::SCHEMA,
+    clip_item::HTML_COLUMN,
 ];
 
 pub struct Store {

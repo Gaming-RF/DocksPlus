@@ -15,6 +15,7 @@ use crate::objects::pinboard::{self, Pinboard};
 const PAUSE_KEY: &str = "clipboard.paused_until_ms";
 const DAY_MS: i64 = 86_400_000;
 const DEFAULT_LIMIT: usize = 200;
+const MAX_HTML: usize = 1024 * 1024;
 
 #[derive(Deserialize)]
 struct Add {
@@ -22,6 +23,7 @@ struct Add {
     #[serde(default)]
     files: Vec<String>,
     image_png_b64: Option<String>,
+    html: Option<String>,
     #[serde(default)]
     types: Vec<String>,
     source_app: String,
@@ -194,6 +196,10 @@ fn add(st: &mut State, a: Add, now: i64) -> Result<Outcome, Error> {
             pinboard: None,
             secret: secret.map(|s| s.as_str().to_string()),
             expires_at_ms: expires,
+            // Rich text only for plain copies (never for secrets) and only while it is a sensible size.
+            html: a.html.filter(|h| {
+                secret.is_none() && kind != Kind::Image && !h.is_empty() && h.len() <= MAX_HTML
+            }),
         };
         clip_item::insert(&st.store.db, &item, &hash)?;
         item

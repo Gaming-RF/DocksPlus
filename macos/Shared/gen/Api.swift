@@ -83,6 +83,7 @@ public struct DPClipItem: Codable, Equatable, Sendable, Identifiable {
     public let pinboard: String?
     public let secret: String?
     public let expiresAtMs: Int64?
+    public let html: String?
 }
 
 public struct DPClipState: Codable, Equatable, Sendable {
@@ -663,8 +664,8 @@ public struct DPApi {
 
     /// A shell saw a new copy. Returns null when it is not stored (paused, password manager, secret-marked, empty).
     @discardableResult
-    public func clipboardAdd(text: String?, files: [String], imagePngB64: String?, types: [String], sourceApp: String) throws -> DPClipItem? {
-        try run("clipboard.add", ["text": text, "files": files, "image_png_b64": imagePngB64, "types": types, "source_app": sourceApp])
+    public func clipboardAdd(text: String?, files: [String], imagePngB64: String?, html: String?, types: [String], sourceApp: String) throws -> DPClipItem? {
+        try run("clipboard.add", ["text": text, "files": files, "image_png_b64": imagePngB64, "html": html, "types": types, "source_app": sourceApp])
     }
 
     /// The item was pasted or copied again: moves it to the top.

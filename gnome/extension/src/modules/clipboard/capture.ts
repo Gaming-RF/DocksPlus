@@ -1,4 +1,4 @@
-// Clipboard capture: on each new clipboard owner, read text / files / PNG and hand it to the core (which decides what to keep).
+// Clipboard capture: on each new clipboard owner, read text (+ HTML) / files / PNG and hand it to the core (which decides what to keep).
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -64,11 +64,13 @@ export class Capture {
         }
         const textType = TEXT_TYPES.find(t => types.includes(t));
         if (textType && !image) text = decode(await this.transfer(textType));
+        // Rich text rides along with the plain text (copied again with both).
+        const html = text !== null && types.includes('text/html') ? decode(await this.transfer('text/html')) : null;
         if (text === null && !files.length && !image) return;
-        await this.core.api.clipboardAdd({ text, files, image_png_b64: image, types, source_app: app });
+        await this.core.api.clipboardAdd({ text, files, image_png_b64: image, html, types, source_app: app });
     }
 
-    private transfer(mime: string): Promise<Uint8Array> {
+    transfer(mime: string): Promise<Uint8Array> {
         return new Promise((resolve, reject) => {
             const out = Gio.MemoryOutputStream.new_resizable();
             this.selection.transfer_async(Meta.SelectionType.SELECTION_CLIPBOARD, mime, -1, out, null,

@@ -77,6 +77,7 @@ copied_at_ms = "i64"     # last copy (a duplicate copy moves it to the top)
 pinboard = "?string"     # Pinboard id when pinned
 secret = "?string"       # otp | card | key | token: mask it; it is forgotten at expires_at_ms
 expires_at_ms = "?i64"
+html = "?string"         # rich text (text/html) of a text copy, offered again next to the plain text
 
 [type.ClipState]
 paused_until_ms = "?i64" # set while capture is paused
@@ -504,7 +505,7 @@ returns = "[string]"
 
 [command."clipboard.add"]
 doc = "A shell saw a new copy. Returns null when it is not stored (paused, password manager, secret-marked, empty)."
-args = { text = "?string", files = "[string]", image_png_b64 = "?string", types = "[string]", source_app = "string" }
+args = { text = "?string", files = "[string]", image_png_b64 = "?string", html = "?string", types = "[string]", source_app = "string" }
 returns = "?ClipItem"
 
 [command."clipboard.use"]

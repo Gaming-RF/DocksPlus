@@ -81,6 +81,7 @@ export interface ClipItem {
     pinboard: string | null;
     secret: string | null;
     expires_at_ms: number | null;
+    html: string | null;
 }
 
 export interface ClipState {
@@ -577,7 +578,7 @@ export class Api {
     }
 
     /** A shell saw a new copy. Returns null when it is not stored (paused, password manager, secret-marked, empty). */
-    clipboardAdd(args: { text: string | null; files: string[]; image_png_b64: string | null; types: string[]; source_app: string }): Promise<ClipItem | null> {
+    clipboardAdd(args: { text: string | null; files: string[]; image_png_b64: string | null; html: string | null; types: string[]; source_app: string }): Promise<ClipItem | null> {
         return this.call('clipboard.add', args) as Promise<ClipItem | null>;
     }
 

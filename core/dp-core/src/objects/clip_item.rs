@@ -22,6 +22,9 @@ pub struct ClipItem {
     pub pinboard: Option<String>,
     pub secret: Option<String>,
     pub expires_at_ms: Option<i64>,
+    /// The copy's rich text (text/html), offered again next to the plain text.
+    #[serde(default)]
+    pub html: Option<String>,
 }
 
 pub(crate) const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS clip_item (
@@ -32,8 +35,11 @@ pub(crate) const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS clip_item (
 CREATE INDEX IF NOT EXISTS clip_item_copied ON clip_item (copied_at_ms);
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)";
 
+/// Migration: rich text kept next to the plain text.
+pub(crate) const HTML_COLUMN: &str = "ALTER TABLE clip_item ADD COLUMN html TEXT";
+
 const COLS: &str = "id, kind, title, text, files, blob, width, height, bytes, source_app, \
-                    copied_at_ms, pinboard, secret, expires_at_ms";
+                    copied_at_ms, pinboard, secret, expires_at_ms, html";
 
 fn from_row(r: &Row) -> rusqlite::Result<ClipItem> {
     Ok(ClipItem {
@@ -51,12 +57,13 @@ fn from_row(r: &Row) -> rusqlite::Result<ClipItem> {
         pinboard: r.get(11)?,
         secret: r.get(12)?,
         expires_at_ms: r.get(13)?,
+        html: r.get(14)?,
     })
 }
 
 pub(crate) fn insert(db: &Connection, c: &ClipItem, hash: &str) -> Result<(), Error> {
     db.execute(
-        &format!("INSERT INTO clip_item ({COLS}, hash) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15)"),
+        &format!("INSERT INTO clip_item ({COLS}, hash) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16)"),
         params![
             c.id,
             c.kind,
@@ -72,6 +79,7 @@ pub(crate) fn insert(db: &Connection, c: &ClipItem, hash: &str) -> Result<(), Er
             c.pinboard,
             c.secret,
             c.expires_at_ms,
+            c.html,
             hash
         ],
     )?;

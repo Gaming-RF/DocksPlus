@@ -16,6 +16,8 @@ const FOCUS_DELAY_MS = 80;
 export function setClipboard(item: ClipItem, text?: string): void {
     const clip = St.Clipboard.get_default();
     const type = St.ClipboardType.CLIPBOARD;
+    // Plain text only: an extension cannot offer text and text/html together (GJS has no async vfuncs for a
+    // Meta.SelectionSource), and text/html alone would paste nothing into plain-text apps.
     if (text !== undefined || (item.kind !== 'image' && item.kind !== 'file')) {
         clip.set_text(type, text ?? item.text);
     } else if (item.kind === 'image' && item.blob) {

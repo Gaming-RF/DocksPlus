@@ -1,4 +1,4 @@
-//! COSMIC clipboard capture: each new selection (ext-data-control-v1) is read (text, files, PNG) and handed on.
+//! COSMIC clipboard capture: each new selection (ext-data-control-v1) is read (text + HTML, files, PNG) and handed on.
 //! Password managers (by the focused app, from zcosmic_toplevel_info) and secret-marked copies are never read.
 
 use std::collections::BTreeSet;
@@ -21,6 +21,7 @@ pub struct Copy {
     pub text: Option<String>,
     pub files: Vec<String>,
     pub png: Option<Vec<u8>>,
+    pub html: Option<String>,
     pub types: Vec<String>,
     pub source_app: String,
 }
@@ -116,6 +117,12 @@ impl Data {
             if let Some(t) = TEXT_TYPES.iter().find(|t| has(t)) {
                 c.text = self
                     .receive(&offer, t)
+                    .map(|b| String::from_utf8_lossy(&b).into_owned());
+            }
+            // Rich text rides along with the plain text (the core keeps it for copying again).
+            if c.text.is_some() && has("text/html") {
+                c.html = self
+                    .receive(&offer, "text/html")
                     .map(|b| String::from_utf8_lossy(&b).into_owned());
             }
         }

@@ -16,7 +16,7 @@ fn put_for(i: &ClipItem) -> Option<Put> {
     match i.kind.as_str() {
         "image" => std::fs::read(i.blob.as_ref()?).ok().map(Put::Png),
         "file" if !i.files.is_empty() => Some(Put::Files(i.files.clone())),
-        _ if !i.text.is_empty() => Some(Put::Text(i.text.clone())),
+        _ if !i.text.is_empty() => Some(Put::Text(i.text.clone(), i.html.clone())),
         _ => None,
     }
 }
@@ -61,7 +61,7 @@ pub fn run() -> cosmic::iced::Result {
                     c = copies.recv() => {
                         let Some(c) = c else { return };
                         let png = c.png.as_ref().map(|b| base64::engine::general_purpose::STANDARD.encode(b));
-                        let r = cl.clipboard_add(c.text.clone(), c.files.clone(), png, c.types.clone(), &c.source_app).await;
+                        let r = cl.clipboard_add(c.text.clone(), c.files.clone(), png, c.html.clone(), c.types.clone(), &c.source_app).await;
                         last = Some(c);
                         if let Err(e) = r {
                             eprintln!("dockplus clipboard: {e}");

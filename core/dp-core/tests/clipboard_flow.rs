@@ -236,3 +236,18 @@ fn retention_caps_unpinned_items() {
     assert_eq!(all.len(), 4); // 3 newest unpinned + the pinned one
     assert!(all.iter().any(|v| v["id"] == first["id"]));
 }
+
+#[test]
+fn rich_text_is_kept_next_to_plain_text() {
+    let c = core();
+    let item = call(
+        &c,
+        "clipboard.add",
+        json!({ "text": "Bold move", "html": "<b>Bold</b> move", "files": [], "image_png_b64": null,
+                "types": ["text/html", "text/plain"], "source_app": "firefox" }),
+    );
+    assert_eq!(item["html"], "<b>Bold</b> move");
+    assert_eq!(list(&c, "Bold", "")[0]["html"], "<b>Bold</b> move");
+    // No html given: none stored.
+    assert!(add(&c, "plain", "firefox")["html"].is_null());
+}
