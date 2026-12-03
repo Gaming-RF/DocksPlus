@@ -45,7 +45,7 @@ fn last(log: &Mutex<Vec<(String, Value)>>, topic: &str) -> Option<Value> {
 fn song(playing: bool) -> Value {
     json!({
         "player": "org.mpris.MediaPlayer2.test", "app": "Test", "title": "Song", "artist": "Band",
-        "album": "", "art_path": null, "length_ms": 200000, "position_ms": 1000,
+        "album": "", "art_path": null, "art_url": "", "length_ms": 200000, "position_ms": 1000,
         "position_at_ms": 1, "playing": playing, "can_next": true, "can_prev": true, "can_seek": true
     })
 }

@@ -158,6 +158,27 @@ pub(crate) fn dispatch(st: &mut State, method: &str, _args: Value) -> Result<Out
     Ok(Outcome::reply(to_json(&l)))
 }
 
+impl crate::core::Core {
+    /// Installs the platform lyrics fetcher (lyrics.now calls it once per track).
+    pub fn set_lyrics_fetch(&self, f: LyricsFetch) {
+        self.shared.state.lock().unwrap().lyrics_fetch = Some(f);
+    }
+
+    /// The fetcher's answer for `track`; emits lyrics.changed (dropped if the track changed meanwhile).
+    pub fn set_lyrics(&self, track: &str, synced: Option<&str>, plain: Option<&str>) {
+        let l = crate::api_lyrics::from_answer(track, synced, plain);
+        {
+            let mut st = self.shared.state.lock().unwrap();
+            if st.lyrics.as_ref().map(|l| l.track.as_str()) != Some(track) {
+                return;
+            }
+            st.lyrics = Some(l.clone());
+        }
+        let v = serde_json::to_value(&l).unwrap_or_default();
+        self.shared.emit_all(vec![("lyrics.changed", v)]);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -121,6 +121,7 @@ export interface NowPlaying {
     artist: string;
     album: string;
     art_path: string | null;
+    art_url: string;
     length_ms: number;
     position_ms: number;
     position_at_ms: number;
@@ -144,6 +145,7 @@ export interface IslandState {
     tabs: string[];
     set: string | null;
     signs: string[];
+    remote_art: boolean;
 }
 
 export interface Note {
@@ -621,6 +623,11 @@ export class Api {
     /** Turn a set's tabs on and the rest off (everyday | developer | designer | student | minimal). */
     islandApplySet(args: { set: string }): Promise<IslandState> {
         return this.call('island.apply_set', args) as Promise<IslandState>;
+    }
+
+    /** Fetch now-playing art that players give as https URLs (cached); off means no request for art at all. */
+    islandSetRemoteArt(args: { on: boolean }): Promise<IslandState> {
+        return this.call('island.set_remote_art', args) as Promise<IslandState>;
     }
 
     /** Switch a little sign (catalog/island-tabs.toml sign) on or off; mic_camera cannot be turned off. */

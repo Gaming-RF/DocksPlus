@@ -1,4 +1,4 @@
-//! Island page: pick a set of tabs, switch single tabs, and the little signs (catalog/island-tabs.toml).
+//! Island page: pick a set of tabs, switch single tabs, the little signs (catalog/island-tabs.toml), web album art.
 
 use std::rc::Rc;
 
@@ -59,6 +59,26 @@ pub fn page(ctx: &Ctx) -> Page {
     widget.add(&tabs_group);
     if !signs.is_empty() {
         widget.add(&signs_group);
+    }
+    let media_group = group("Now Playing", "");
+    let remote_art = switch(
+        "Album art from the web",
+        "Download cover art that players only give as a link (off: no request is made)",
+    );
+    media_group.add(&remote_art);
+    widget.add(&media_group);
+    {
+        let (c, g) = (ctx.clone(), guard.clone());
+        remote_art.connect_active_notify(move |r| {
+            if g.quiet() {
+                return;
+            }
+            let on = r.is_active();
+            c.write(
+                move |cl| async move { cl.island_set_remote_art(on).await },
+                |_| {},
+            );
+        });
     }
 
     {
@@ -129,6 +149,7 @@ pub fn page(ctx: &Ctx) -> Page {
             for (id, row) in &signs {
                 row.set_active(st.signs.contains(id));
             }
+            remote_art.set_active(st.remote_art);
         });
         *last.borrow_mut() = st.tabs;
     };

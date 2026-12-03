@@ -2,6 +2,7 @@
 
 mod activities;
 mod api;
+mod api_art;
 mod api_calendar;
 mod api_clipboard;
 mod api_dock;
@@ -35,6 +36,7 @@ mod store;
 
 pub use crate::activities::Activity;
 pub use crate::api::METHODS;
+pub use crate::api_art::ArtFetch;
 pub use crate::api_jobs::{JobRun, JobSpec};
 pub use crate::api_lyrics::{LyricsFetch, LyricsQuery};
 pub use crate::bus::{Event, SubscriptionId};

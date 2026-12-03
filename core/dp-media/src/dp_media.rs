@@ -33,6 +33,8 @@ pub struct NowPlaying {
     pub artist: String,
     pub album: String,
     pub art_path: Option<String>,
+    /// https art (fetched only with island.remote_art on); "" for local or no art.
+    pub art_url: String,
     pub length_ms: u64,
     pub position_ms: u64,
     pub position_at_ms: i64,
@@ -42,7 +44,7 @@ pub struct NowPlaying {
     pub can_seek: bool,
 }
 
-/// file:// URL -> local path. Remote art (http) is never fetched: no network calls.
+/// file:// URL -> local path. https art is fetched only when the user opts in (island.remote_art).
 pub fn art_path(url: &str) -> Option<String> {
     let rest = url.strip_prefix("file://")?;
     let bytes = rest.as_bytes();
@@ -86,6 +88,11 @@ pub fn now_playing(r: &Raw, now_ms: i64) -> NowPlaying {
         artist: r.artists.join(", "),
         album: r.album.clone(),
         art_path: art_path(&r.art_url),
+        art_url: if r.art_url.starts_with("https://") {
+            r.art_url.clone()
+        } else {
+            String::new()
+        },
         length_ms: (r.length_us.max(0) / 1000) as u64,
         position_ms: (r.position_us.max(0) / 1000) as u64,
         position_at_ms: now_ms,

@@ -67,7 +67,7 @@ fn state(st: &State) -> Value {
         .filter(|(id, always)| *always || !s.signs_off.contains(id))
         .map(|(id, _)| id)
         .collect();
-    json!({ "tabs": tabs, "set": s.set, "signs": signs })
+    json!({ "tabs": tabs, "set": s.set, "signs": signs, "remote_art": s.remote_art })
 }
 
 fn saved(st: &State) -> Result<Outcome, Error> {
@@ -83,6 +83,10 @@ struct Tabs {
 #[derive(Deserialize)]
 struct Set {
     set: String,
+}
+#[derive(Deserialize)]
+struct On {
+    on: bool,
 }
 #[derive(Deserialize)]
 struct Sign {
@@ -147,6 +151,14 @@ pub(crate) fn dispatch(
             }
             st.settings.island.tabs = tabs;
             st.settings.island.set = Some(a.set);
+            saved(st)?
+        }
+        "island.set_remote_art" => {
+            let a: On = parse(args)?;
+            st.settings.island.remote_art = a.on;
+            // Switched on mid-track: ask for this track's art now.
+            let m = st.media.take();
+            st.media = crate::api_art::fill(st, m);
             saved(st)?
         }
         "island.set_sign" => {

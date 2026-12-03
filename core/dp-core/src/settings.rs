@@ -119,6 +119,8 @@ pub struct IslandSettings {
     pub set: Option<String>,
     /// Little signs switched off (everything else is on).
     pub signs_off: Vec<String>,
+    /// Fetch now-playing art players give as https URLs (off: no network request for art).
+    pub remote_art: bool,
 }
 
 impl Default for IslandSettings {
@@ -138,6 +140,7 @@ impl Default for IslandSettings {
             tabs: tabs.iter().map(|s| s.to_string()).collect(),
             set: Some("everyday".into()),
             signs_off: vec![],
+            remote_art: false,
         }
     }
 }

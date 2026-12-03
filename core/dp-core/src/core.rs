@@ -47,6 +47,8 @@ pub(crate) struct State {
     /// Widget job results (git, http, gh, shell) and the platform runner.
     pub jobs: std::collections::BTreeMap<String, crate::api_jobs::JobEntry>,
     pub job_run: Option<crate::api_jobs::JobRun>,
+    /// Remote now-playing art (opt-in): cache and fetcher.
+    pub art: crate::api_art::Art,
 }
 
 /// Platform media backend's control hook: (player, action, position_ms) -> Ok or a message.
@@ -77,6 +79,7 @@ impl State {
             focus: None,
             jobs: Default::default(),
             job_run: None,
+            art: Default::default(),
         }
     }
 
@@ -123,7 +126,7 @@ impl Shared {
 }
 
 pub struct Core {
-    shared: Arc<Shared>,
+    pub(crate) shared: Arc<Shared>,
     threads: Vec<JoinHandle<()>>,
 }
 
@@ -178,6 +181,7 @@ impl Core {
             focus: None,
             jobs: Default::default(),
             job_run: None,
+            art: Default::default(),
         };
         crate::api_clipboard::prune(&mut state, now_ms())?; // retention may have passed while we were off
         let shared = Arc::new(Shared {
@@ -227,13 +231,15 @@ impl Core {
 
     /// The platform media backend reports the current player (None = no track); emits media.changed.
     pub fn set_media(&self, now: Option<serde_json::Value>) {
-        {
+        let now = {
             let mut st = self.shared.state.lock().unwrap();
+            let now = crate::api_art::fill(&mut st, now); // cached web art (island.remote_art)
             if st.media == now {
                 return;
             }
             st.media = now.clone();
-        }
+            now
+        };
         let payload = serde_json::json!({ "now": now });
         self.shared.emit_all(vec![("media.changed", payload)]);
     }
@@ -241,25 +247,6 @@ impl Core {
     /// Installs the platform media backend's control hook (media.control calls it).
     pub fn set_media_control(&self, f: MediaControl) {
         self.shared.state.lock().unwrap().media_control = Some(f);
-    }
-
-    /// Installs the platform lyrics fetcher (lyrics.now calls it once per track).
-    pub fn set_lyrics_fetch(&self, f: LyricsFetch) {
-        self.shared.state.lock().unwrap().lyrics_fetch = Some(f);
-    }
-
-    /// The fetcher's answer for `track`; emits lyrics.changed (dropped if the track changed meanwhile).
-    pub fn set_lyrics(&self, track: &str, synced: Option<&str>, plain: Option<&str>) {
-        let l = crate::api_lyrics::from_answer(track, synced, plain);
-        {
-            let mut st = self.shared.state.lock().unwrap();
-            if st.lyrics.as_ref().map(|l| l.track.as_str()) != Some(track) {
-                return;
-            }
-            st.lyrics = Some(l.clone());
-        }
-        let v = serde_json::to_value(&l).unwrap_or_default();
-        self.shared.emit_all(vec![("lyrics.changed", v)]);
     }
 
     /// Installs the platform job runner (developer widgets: git, http, gh, commands).

@@ -110,7 +110,8 @@ app = "string"           # player's display name
 title = "string"
 artist = "string"
 album = "string"
-art_path = "?string"     # local image file only (remote art is never fetched)
+art_path = "?string"     # local image file: the player's own, or https art cached when island.remote_art is on
+art_url = "string"       # the player's https art URL ("" when it gives a local file or none)
 length_ms = "u64"        # 0 = unknown (streams)
 position_ms = "u64"      # at position_at_ms; while playing, clients draw position + (now - position_at_ms)
 position_at_ms = "i64"
@@ -132,6 +133,7 @@ percent = "?f64"         # charging level
 tabs = "[string]"        # shown tabs in catalog order (catalog/island-tabs.toml)
 set = "?string"          # last applied set; null once tabs were changed by hand
 signs = "[string]"       # little signs that are on (mic_camera is always on)
+remote_art = "bool"      # fetch now-playing art players give as https URLs (off by default)
 
 [type.Note]
 id = "string"
@@ -548,6 +550,11 @@ returns = "IslandState"
 [command."island.apply_set"]
 doc = "Turn a set's tabs on and the rest off (everyday | developer | designer | student | minimal)."
 args = { set = "string" }
+returns = "IslandState"
+
+[command."island.set_remote_art"]
+doc = "Fetch now-playing art that players give as https URLs (cached); off means no request for art at all."
+args = { on = "bool" }
 returns = "IslandState"
 
 [command."island.set_sign"]

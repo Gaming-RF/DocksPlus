@@ -123,6 +123,7 @@ public struct DPNowPlaying: Codable, Equatable, Sendable {
     public let artist: String
     public let album: String
     public let artPath: String?
+    public let artUrl: String
     public let lengthMs: UInt64
     public let positionMs: UInt64
     public let positionAtMs: Int64
@@ -146,6 +147,7 @@ public struct DPIslandState: Codable, Equatable, Sendable {
     public let tabs: [String]
     public let set: String?
     public let signs: [String]
+    public let remoteArt: Bool
 }
 
 public struct DPNote: Codable, Equatable, Sendable, Identifiable {
@@ -717,6 +719,12 @@ public struct DPApi {
     @discardableResult
     public func islandApplySet(set: String) throws -> DPIslandState {
         try run("island.apply_set", ["set": set])
+    }
+
+    /// Fetch now-playing art that players give as https URLs (cached); off means no request for art at all.
+    @discardableResult
+    public func islandSetRemoteArt(on: Bool) throws -> DPIslandState {
+        try run("island.set_remote_art", ["on": on])
     }
 
     /// Switch a little sign (catalog/island-tabs.toml sign) on or off; mic_camera cannot be turned off.

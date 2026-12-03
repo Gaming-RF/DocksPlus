@@ -139,6 +139,7 @@ pub struct NowPlaying {
     pub artist: String,
     pub album: String,
     pub art_path: Option<String>,
+    pub art_url: String,
     pub length_ms: u64,
     pub position_ms: u64,
     pub position_at_ms: i64,
@@ -164,6 +165,7 @@ pub struct IslandState {
     pub tabs: Vec<String>,
     pub set: Option<String>,
     pub signs: Vec<String>,
+    pub remote_art: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -787,6 +789,12 @@ impl Client {
     #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn island_apply_set(&self, set: &str) -> Result<IslandState, Error> {
         self.call_typed("island.apply_set", serde_json::json!({ "set": set })).await
+    }
+
+    /// Fetch now-playing art that players give as https URLs (cached); off means no request for art at all.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn island_set_remote_art(&self, on: bool) -> Result<IslandState, Error> {
+        self.call_typed("island.set_remote_art", serde_json::json!({ "on": on })).await
     }
 
     /// Switch a little sign (catalog/island-tabs.toml sign) on or off; mic_camera cannot be turned off.

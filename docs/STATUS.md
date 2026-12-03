@@ -156,7 +156,8 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
   click launches, single-instance apps raise themselves). Ubuntu Dock (if on) shows next to ours on GNOME.
 - GNOME island hides with the top bar in full-screen apps; one island on the primary monitor only.
 - COSMIC island sits below the panel (respects its zone), not in it; no little signs on COSMIC yet.
-- Now playing art: local files only (players that give https art show a music icon; no network calls).
+- Now playing art: local files by default; Settings → Island → "Album art from the web" fetches https art once into
+  ~/.cache/dockplus/art (ADR 0007).
 - GNOME double-tap Super flashes the overview before the clipboard shows.
 - Clipboard keeps text, links, images and files; rich-text formatting (HTML) is not kept. COSMIC captures via
   ext-data-control-v1 (island Clipboard tab to copy again; you paste yourself).

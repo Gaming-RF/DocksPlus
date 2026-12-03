@@ -78,6 +78,7 @@ pub const METHODS: &[&str] = &[
     "island.set_tabs",
     "island.apply_set",
     "island.set_sign",
+    "island.set_remote_art",
     "island.state",
     "island.activities",
     "note.create",

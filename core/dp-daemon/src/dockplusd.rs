@@ -1,5 +1,6 @@
 //! dockplusd: owns the dp-core instance on Linux and serves it as org.dockplus.Core1 on the session bus.
 
+mod art;
 mod awake;
 mod client_surfaces;
 mod jobs;
@@ -81,6 +82,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     core.set_job_run(Arc::new(move |j| {
         let _ = jobs_tx.send(j);
     }));
+    let (art_tx, art_rx) = tokio::sync::mpsc::unbounded_channel();
+    core.set_art_fetch(Arc::new(move |url| {
+        let _ = art_tx.send(url);
+    }));
     let (lyrics_tx, lyrics_rx) = tokio::sync::mpsc::unbounded_channel();
     core.set_lyrics_fetch(Arc::new(move |q| {
         let _ = lyrics_tx.send(q);
@@ -145,6 +150,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Keep awake (inhibitors live on the session bus) and lyrics lookups.
     let awake = tokio::spawn(awake::run(conn.clone(), awake_rx));
     let lyrics = tokio::spawn(lyrics::run(core.clone(), lyrics_rx));
+    let art = tokio::spawn(art::run(core.clone(), art_rx));
     let jobs = tokio::spawn(jobs::run(core.clone(), jobs_rx));
 
     let mut term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
@@ -160,6 +166,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     media.abort();
     awake.abort();
     lyrics.abort();
+    art.abort();
     jobs.abort();
     drop(conn);
     Ok(())
