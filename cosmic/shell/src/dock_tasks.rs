@@ -7,7 +7,7 @@ use cosmic::iced::platform_specific::shell::commands::layer_surface::{
 use dp_client::{DockItem, DockState, Event};
 
 use crate::core_link::Link;
-use crate::dock_app::{Dock, Message, CARD, GAP, PAD, SURFACE, TILE_WATCH};
+use crate::dock_app::{Dock, Message, CARD, GAP, PAD, STRIP, SURFACE, TILE_WATCH};
 use crate::dock_apps;
 use crate::dock_view;
 
@@ -47,6 +47,10 @@ impl Dock {
             .is_some_and(|s| s.settings.position != "bottom")
     }
 
+    pub fn autohide(&self) -> bool {
+        self.state.as_ref().is_some_and(|s| s.settings.autohide)
+    }
+
     pub fn icon_size(&self) -> u32 {
         self.state.as_ref().map_or(48, |s| s.settings.size)
     }
@@ -71,6 +75,13 @@ impl Dock {
         let size = self.icon_size();
         let thick = size + 2 * PAD + 4;
         let long = n.max(1) * (size + GAP) + 2 * PAD;
+        if self.hidden {
+            return if self.vertical() {
+                (STRIP, long, thick)
+            } else {
+                (long, STRIP, thick)
+            };
+        }
         let (w, h) = if self.vertical() {
             (thick, long)
         } else {
@@ -123,6 +134,9 @@ impl Dock {
             .filter(|(tile, _)| s.items.iter().any(|i| i.kind == "widget" && i.id == *tile))
             .map(|(_, p)| *p)
             .collect();
+        if !s.settings.autohide {
+            self.hidden = false;
+        }
         self.state = Some(s);
         let apps = cosmic::task::future(async move { Message::Apps(dock_apps::resolve(&ids)) });
         let w = self.call(move |c| async move {

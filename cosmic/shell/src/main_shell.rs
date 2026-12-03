@@ -6,6 +6,7 @@ mod dock_app;
 mod dock_apps;
 mod dock_cards;
 mod dock_tasks;
+mod dock_toplevels;
 mod dock_view;
 mod island_app;
 mod island_tabs;

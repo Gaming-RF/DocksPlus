@@ -121,11 +121,28 @@ fn item<'a>(d: &'a Dock, it: &DockItem, size: u16) -> Element<'a, Message> {
     };
     match it.kind.as_str() {
         "app" => match d.apps.get(&it.id) {
-            Some(a) => button::custom(icon(a.data.icon.as_cosmic_icon()).size(size))
-                .padding(2)
-                .class(cosmic::theme::Button::Icon)
-                .on_press(Message::Launch(it.id.clone()))
-                .into(),
+            Some(a) => {
+                let b = button::custom(icon(a.data.icon.as_cosmic_icon()).size(size))
+                    .padding(2)
+                    .class(cosmic::theme::Button::Icon)
+                    .on_press(Message::Launch(it.id.clone()));
+                let show = d.state.as_ref().is_some_and(|s| s.settings.indicators);
+                // Up to three dots, one per open window; the row keeps its height when there are none.
+                let n = if show {
+                    d.running.count(&it.id).min(3)
+                } else {
+                    0
+                };
+                let dots = Row::with_children((0..n).map(|_| dot()))
+                    .spacing(3)
+                    .height(Length::Fixed(4.0));
+                Column::new()
+                    .align_x(Alignment::Center)
+                    .spacing(1)
+                    .push(b)
+                    .push(dots)
+                    .into()
+            }
             None => space::horizontal().width(Length::Shrink).into(),
         },
         "separator" => {
@@ -174,6 +191,34 @@ fn item<'a>(d: &'a Dock, it: &DockItem, size: u16) -> Element<'a, Message> {
 }
 
 pub fn view(d: &Dock) -> Element<'_, Message> {
+    // Auto-hidden: just the edge strip; touching it brings the dock back.
+    if d.hidden {
+        return mouse_area(space::horizontal().width(Length::Fill).height(Length::Fill))
+            .on_enter(Message::Enter)
+            .into();
+    }
+    mouse_area(bar_and_card(d))
+        .on_enter(Message::Enter)
+        .on_exit(Message::Leave)
+        .into()
+}
+
+fn dot<'a>() -> Element<'a, Message> {
+    container(space::horizontal())
+        .width(Length::Fixed(4.0))
+        .height(Length::Fixed(4.0))
+        .class(cosmic::theme::Container::custom(|_| container::Style {
+            background: Some(Color::from_rgba(1.0, 1.0, 1.0, 0.85).into()),
+            border: Border {
+                radius: 2.0.into(),
+                ..Default::default()
+            },
+            ..Default::default()
+        }))
+        .into()
+}
+
+fn bar_and_card(d: &Dock) -> Element<'_, Message> {
     let size = d.state.as_ref().map_or(48, |s| s.settings.size) as u16;
     let items: Vec<Element<_>> = d.shown().iter().map(|it| item(d, it, size)).collect();
     let bar: Element<_> = if d.vertical() {

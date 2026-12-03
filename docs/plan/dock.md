@@ -59,5 +59,8 @@ System dock always restored after quit, crash and kill; idle CPU < 0.5%.
   so "drop files on an app / the Shelf tile" stays a macOS and COSMIC item.
 - Overflow (GNOME, `dock-pages.ts`): icons shrink to 24 px first; past that the row splits into pages turned by a
   chevron or the scroll wheel (e2e: an overfull left dock pages, each page fits).
-- Not yet: live preview, a "stack" overflow mode, tiles Counter, Dictionary, Shortcuts, running indicators on COSMIC,
-  auto-hide on COSMIC, Ubuntu Dock detection on GNOME, macOS.
+- COSMIC: running dots from `ext_foreign_toplevel_list` + `zcosmic_toplevel_info` on a Wayland thread
+  (`dock_toplevels.rs`; checked on a live COSMIC session); auto-hide shrinks the surface to a 4 px edge strip
+  700 ms after the pointer leaves and grows it back on touch.
+- Not yet: live preview, a "stack" overflow mode, tiles Counter, Dictionary, Shortcuts, running-but-unpinned apps
+  and focus-on-click on COSMIC, Ubuntu Dock detection on GNOME, macOS.

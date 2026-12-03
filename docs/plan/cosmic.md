@@ -37,6 +37,6 @@ each). Not yet run inside a real cosmic-panel. Clipboard on COSMIC still needs t
 Phase 3: Island = `dockplus-cosmic-shell island`, an Overlay layer surface anchored top-centre (below the panel),
 autostarted; builds and links to the core in the smoke test (gnome-shell has no layer-shell), not yet seen on COSMIC.
 Phase 4: Dock = `dockplus-cosmic-shell dock` (Top layer, exclusive zone); first run takes COSMIC's dock favourites.
-No running indicators yet (needs the toplevel-info spike); the user turns COSMIC's own dock off.
+Running dots via ext_foreign_toplevel_list + zcosmic_toplevel_info (`dock_toplevels.rs`); auto-hide to a 4 px strip; the user turns COSMIC's own dock off.
 Phase 6: Widgets = `dockplus-cosmic-shell widgets`, one Bottom-layer surface per instance on the active output;
 add / move via the CLI (no desktop menu hook); analog clocks drawn as digital time, rings as circular bars.

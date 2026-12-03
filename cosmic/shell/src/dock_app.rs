@@ -17,10 +17,15 @@ use dp_client::{DockItem, DockState, FileEntry, NowPlaying, Timer};
 
 use crate::core_link::{self, CoreMsg, Link, Plan};
 use crate::dock_apps::{self, App};
+use crate::dock_toplevels::{self, Running};
 use crate::dock_view;
 
 pub const SURFACE: &str = "cosmic-dock";
 const HOLD: Duration = Duration::from_millis(350);
+/// How long an auto-hiding dock waits after the pointer leaves.
+const HIDE_AFTER: Duration = Duration::from_millis(700);
+/// What is left of an auto-hidden dock: a strip on the edge that brings it back.
+pub const STRIP: u32 = 4;
 pub const PAD: u32 = 8;
 pub const GAP: u32 = 6;
 pub const CARD: (u32, u32) = (420, 340);
@@ -47,6 +52,11 @@ pub struct Dock {
     pub press_gen: u64,
     pub held: bool,
     pub error: Option<String>,
+    /// Open windows per app (dots under icons).
+    pub running: Running,
+    /// Auto-hide: shrunk to the edge strip.
+    pub hidden: bool,
+    hover_gen: u64,
 }
 
 #[derive(Debug, Clone)]
@@ -68,6 +78,11 @@ pub enum Message {
     Tick,
     Done,
     Failed(String),
+    Running(Running),
+    /// Pointer entered / left the dock (auto-hide).
+    Enter,
+    Leave,
+    Hide(u64),
 }
 
 impl cosmic::Application for Dock {
@@ -100,6 +115,9 @@ impl cosmic::Application for Dock {
             press_gen: 0,
             held: false,
             error: None,
+            running: Running::default(),
+            hidden: false,
+            hover_gen: 0,
         };
         let settings = SctkLayerSurfaceSettings {
             id: surface,
@@ -136,7 +154,10 @@ impl cosmic::Application for Dock {
             watch: &[],
             watch_surface: SURFACE,
         };
-        let mut subs = vec![core_link::subscription(plan).map(Message::Core)];
+        let mut subs = vec![
+            core_link::subscription(plan).map(Message::Core),
+            dock_toplevels::subscription().map(Message::Running),
+        ];
         if self.timers.iter().any(|t| t.state == "running")
             || self.media.as_ref().is_some_and(|m| m.playing)
         {
@@ -225,6 +246,34 @@ impl cosmic::Application for Dock {
             }
             Message::Hold(..) | Message::Tick | Message::Done => {}
             Message::Failed(e) => self.error = Some(e),
+            Message::Running(r) => {
+                if std::env::var_os("DOCKPLUS_DOCK_TRACE").is_some() {
+                    eprintln!(
+                        "dockplus dock: running {:?} active {:?}",
+                        r.windows, r.active
+                    );
+                }
+                self.running = r;
+            }
+            Message::Enter => {
+                self.hover_gen += 1;
+                if std::mem::take(&mut self.hidden) {
+                    return self.resize();
+                }
+            }
+            Message::Leave if self.autohide() && self.card.is_none() => {
+                self.hover_gen += 1;
+                let g = self.hover_gen;
+                return cosmic::task::future(async move {
+                    tokio::time::sleep(HIDE_AFTER).await;
+                    Message::Hide(g)
+                });
+            }
+            Message::Hide(g) if g == self.hover_gen && self.autohide() && self.card.is_none() => {
+                self.hidden = true;
+                return self.resize();
+            }
+            Message::Leave | Message::Hide(_) => {}
         }
         Task::none()
     }
