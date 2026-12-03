@@ -4,7 +4,7 @@ import Clutter from 'gi://Clutter';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import { WidgetFace } from '../../gen/api.js';
+import { WidgetAction, WidgetFace } from '../../gen/api.js';
 import { tokens } from '../../gen/tokens.js';
 import * as paint from './widget-paint.js';
 
@@ -50,6 +50,10 @@ export class WidgetCard {
             const s = Math.floor(this.secs()) % 86400;
             this.digital.text = `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}`;
         }
+    }
+
+    get actions(): WidgetAction[] {
+        return this.face?.actions ?? [];
     }
 
     get isClock(): boolean {

@@ -298,6 +298,28 @@ image = "?string"        # local file
 live = "bool"            # redraw every 2 s; else every minute
 needs = "[string]"       # providers to watch while shown
 palette = "?WidgetPalette"
+actions = "[WidgetAction]" # click runs the first; the card menu lists all
+
+[type.WidgetAction]
+label = "string"         # "Start", "Done: milk"
+method = "string"        # an API command, e.g. stopwatch.start
+args = "string"          # its JSON args
+
+[type.Stopwatch]
+state = "string"         # running | paused | reset
+started_at_ms = "?i64"   # while running: start of the current run (elapsed_ms counts earlier runs)
+elapsed_ms = "u64"
+laps = "[u64]"           # total elapsed at each lap, oldest first
+
+[type.Count]
+count = "u32"
+
+[type.TodoItem]
+id = "string"
+text = "string"
+done = "bool"
+created_at_ms = "i64"
+done_at_ms = "?i64"
 
 [type.ShelfItem]
 path = "string"
@@ -732,6 +754,52 @@ doc = "Liveness verdict for a run of landmark frames (macOS matcher; spoofs fail
 args = { frames = "[UnlockFrame]", strictness = "string", steps = "[UnlockStep]" }
 returns = "UnlockVerdict"
 
+[command."stopwatch.start"]
+args = {}
+returns = "Stopwatch"
+
+[command."stopwatch.pause"]
+args = {}
+returns = "Stopwatch"
+
+[command."stopwatch.lap"]
+doc = "Record a lap (only while running; at most 99)."
+args = {}
+returns = "Stopwatch"
+
+[command."stopwatch.reset"]
+args = {}
+returns = "Stopwatch"
+
+[command."todo.add"]
+args = { text = "string" }
+returns = "TodoItem"
+
+[command."todo.set_done"]
+args = { id = "string", done = "bool" }
+returns = "TodoItem"
+
+[command."todo.edit"]
+args = { id = "string", text = "string" }
+returns = "TodoItem"
+
+[command."todo.delete"]
+args = { id = "string" }
+returns = "Ok"
+
+[command."todo.clear_done"]
+args = {}
+returns = "Count"
+
+[query."stopwatch.state"]
+args = {}
+returns = "Stopwatch"
+
+[query."todo.list"]
+doc = "Open items first (in the order added), then done ones (latest first)."
+args = {}
+returns = "[TodoItem]"
+
 [query."shelf.list"]
 args = {}
 returns = "[ShelfItem]"
@@ -886,3 +954,9 @@ payload = "DockerSample"
 
 [event."provider.backups"]
 payload = "BackupsSample"
+
+[event."stopwatch.state"]
+payload = "Stopwatch"
+
+[event."todo.list"]
+payload = { items = "[TodoItem]" }

@@ -104,6 +104,13 @@ fn inputs() -> Inputs {
             ("/pics/2025.jpg".into(), now - 365 * 86_400_000),
             ("/pics/other.jpg".into(), now - 40 * 86_400_000),
         ],
+        stopwatch: Some(
+            json!({"state": "running", "started_at_ms": now - 20_000, "elapsed_ms": 63_000, "laps": [30_000, 70_000]}),
+        ),
+        todos: vec![
+            json!({"id": "d1", "text": "Buy milk", "done": false, "created_at_ms": 1, "done_at_ms": null}),
+            json!({"id": "d2", "text": "Call Sam", "done": true, "created_at_ms": 2, "done_at_ms": 3}),
+        ],
     }
 }
 

@@ -8,11 +8,12 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { CoreClient } from '../../core-client.js';
 import { WidgetDef, WidgetInstance, WidgetsState } from '../../gen/api.js';
 import { sizePx, WidgetCard } from './widget-card.js';
-import { addDesktopItems, CardMenu, logError } from './widgets-menu.js';
+import { addDesktopItems, asksText, CardMenu, logError, runAction } from './widgets-menu.js';
 
 export const SURFACE = 'gnome-widgets';
 const LIVE_MS = 2000;
 const IDLE_MS = 60_000;
+const CLICK_PX = 4; // a press that moves less is a click, not a drag
 
 interface Placed { card: WidgetCard; menu: CardMenu; inst: WidgetInstance }
 
@@ -30,6 +31,11 @@ export class WidgetsModule {
     constructor(private readonly core: CoreClient) {
         this.offs.push(
             core.on('widgets.state', s => this.sync(s)),
+            // Shared objects a face shows: redraw soon after any surface changes them.
+            core.on('stopwatch.state', () => this.soon()),
+            core.on('todo.list', () => this.soon()),
+            core.on('timer.changed', () => this.soon()),
+            core.on('timer.removed', () => this.soon()),
             core.onPresence(up => { if (up) this.start(); }),
         );
         this.sigs.push([Main.layoutManager, Main.layoutManager.connect('monitors-changed', () => this.relayout())]);
@@ -113,10 +119,18 @@ export class WidgetsModule {
             p.card.actor.set_position(ax + x - px, ay + y - py);
             return Clutter.EVENT_STOP;
         });
-        const release = p.card.actor.connect('button-release-event', () => {
+        const release = p.card.actor.connect('button-release-event', (_a: Clutter.Actor, e: Clutter.Event) => {
             p.card.actor.disconnect(motion);
             p.card.actor.disconnect(release);
             grab.dismiss();
+            const [rx, ry] = e.get_coords();
+            if (Math.abs(rx - px) < CLICK_PX && Math.abs(ry - py) < CLICK_PX) {
+                p.card.actor.set_position(ax, ay);
+                const first = p.card.actions[0];
+                if (first && asksText(first)) p.menu.open();
+                else if (first) runAction(this.core, first);
+                return Clutter.EVENT_STOP;
+            }
             const [x, y] = p.card.actor.get_position();
             const [cx, cy] = [x + p.card.actor.width / 2, y + p.card.actor.height / 2];
             const mons = Main.layoutManager.monitors;
@@ -139,13 +153,20 @@ export class WidgetsModule {
             let live = false;
             const needs = new Set<string>();
             for (const f of faces) {
-                this.placed.get(f.id)?.card.set(f);
+                const p = this.placed.get(f.id);
+                p?.card.set(f);
+                p?.menu.setActions(f.actions);
                 live ||= f.live;
                 f.needs.forEach(n => needs.add(n));
             }
             this.watch(needs);
             this.schedule(live ? LIVE_MS : IDLE_MS - (Date.now() % 60_000) + 50);
         }).catch(e => { logError(e); this.schedule(IDLE_MS); });
+    }
+
+    /** Redraw shortly (several events can arrive together). */
+    private soon(): void {
+        if (this.placed.size) this.schedule(80);
     }
 
     private schedule(ms: number): void {

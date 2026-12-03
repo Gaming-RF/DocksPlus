@@ -338,6 +338,32 @@ public struct DPWidgetFace: Codable, Equatable, Sendable, Identifiable {
     public let live: Bool
     public let needs: [String]
     public let palette: DPWidgetPalette?
+    public let actions: [DPWidgetAction]
+}
+
+public struct DPWidgetAction: Codable, Equatable, Sendable {
+    public let label: String
+    public let method: String
+    public let args: String
+}
+
+public struct DPStopwatch: Codable, Equatable, Sendable {
+    public let state: String
+    public let startedAtMs: Int64?
+    public let elapsedMs: UInt64
+    public let laps: [UInt64]
+}
+
+public struct DPCount: Codable, Equatable, Sendable {
+    public let count: UInt32
+}
+
+public struct DPTodoItem: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+    public let text: String
+    public let done: Bool
+    public let createdAtMs: Int64
+    public let doneAtMs: Int64?
 }
 
 public struct DPShelfItem: Codable, Equatable, Sendable {
@@ -513,6 +539,10 @@ public struct DPColourRecentPayload: Codable, Equatable, Sendable {
 
 public struct DPCalendarChangedPayload: Codable, Equatable, Sendable {
     public let events: [DPCalEvent]
+}
+
+public struct DPTodoListPayload: Codable, Equatable, Sendable {
+    public let items: [DPTodoItem]
 }
 
 /// DockPlusCore (UniFFI) conforms; tests can pass a fake.
@@ -793,6 +823,52 @@ public struct DPApi {
     }
 
     @discardableResult
+    public func stopwatchStart() throws -> DPStopwatch {
+        try run("stopwatch.start", [:])
+    }
+
+    @discardableResult
+    public func stopwatchPause() throws -> DPStopwatch {
+        try run("stopwatch.pause", [:])
+    }
+
+    /// Record a lap (only while running; at most 99).
+    @discardableResult
+    public func stopwatchLap() throws -> DPStopwatch {
+        try run("stopwatch.lap", [:])
+    }
+
+    @discardableResult
+    public func stopwatchReset() throws -> DPStopwatch {
+        try run("stopwatch.reset", [:])
+    }
+
+    @discardableResult
+    public func todoAdd(text: String) throws -> DPTodoItem {
+        try run("todo.add", ["text": text])
+    }
+
+    @discardableResult
+    public func todoSetDone(id: String, done: Bool) throws -> DPTodoItem {
+        try run("todo.set_done", ["id": id, "done": done])
+    }
+
+    @discardableResult
+    public func todoEdit(id: String, text: String) throws -> DPTodoItem {
+        try run("todo.edit", ["id": id, "text": text])
+    }
+
+    @discardableResult
+    public func todoDelete(id: String) throws -> DPOk {
+        try run("todo.delete", ["id": id])
+    }
+
+    @discardableResult
+    public func todoClearDone() throws -> DPCount {
+        try run("todo.clear_done", [:])
+    }
+
+    @discardableResult
     public func timerList() throws -> [DPTimer] {
         try run("timer.list", [:])
     }
@@ -933,6 +1009,17 @@ public struct DPApi {
     }
 
     @discardableResult
+    public func stopwatchState() throws -> DPStopwatch {
+        try run("stopwatch.state", [:])
+    }
+
+    /// Open items first (in the order added), then done ones (latest first).
+    @discardableResult
+    public func todoList() throws -> [DPTodoItem] {
+        try run("todo.list", [:])
+    }
+
+    @discardableResult
     public func shelfList() throws -> [DPShelfItem] {
         try run("shelf.list", [:])
     }
@@ -1006,6 +1093,8 @@ public enum DPEvent: Equatable, Sendable {
     case providerDevservers(DPDevserversSample)
     case providerDocker(DPDockerSample)
     case providerBackups(DPBackupsSample)
+    case stopwatchState(DPStopwatch)
+    case todoList(DPTodoListPayload)
 
     /// nil for unknown topics (newer core) so old shells keep working.
     public static func decode(topic: String, payload: String) -> DPEvent? {
@@ -1054,6 +1143,8 @@ public enum DPEvent: Equatable, Sendable {
         case "provider.devservers": return (try? dpDecoder.decode(DPDevserversSample.self, from: d)).map { .providerDevservers($0) }
         case "provider.docker": return (try? dpDecoder.decode(DPDockerSample.self, from: d)).map { .providerDocker($0) }
         case "provider.backups": return (try? dpDecoder.decode(DPBackupsSample.self, from: d)).map { .providerBackups($0) }
+        case "stopwatch.state": return (try? dpDecoder.decode(DPStopwatch.self, from: d)).map { .stopwatchState($0) }
+        case "todo.list": return (try? dpDecoder.decode(DPTodoListPayload.self, from: d)).map { .todoList($0) }
         default: return nil
         }
     }

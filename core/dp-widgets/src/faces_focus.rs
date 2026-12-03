@@ -1,7 +1,9 @@
 //! Focus and media faces: timer, pomodoro, now playing, photo frame, note.
 
+use serde_json::json;
+
 use crate::faces_system::f;
-use crate::{opt, rows, Face, Inputs, Options};
+use crate::{action, opt, rows, Face, Inputs, Options};
 
 fn timer(i: &Inputs, pomodoro: bool) -> Face {
     let pick = i
@@ -16,6 +18,15 @@ fn timer(i: &Inputs, pomodoro: bool) -> Face {
             value: idle.into(),
             detail: "Click to start".into(),
             progress: Some(0.0),
+            actions: vec![action(
+                if pomodoro {
+                    "Start focus"
+                } else {
+                    "Start 5 min"
+                },
+                "timer.start",
+                json!({ "label": if pomodoro { "Focus" } else { "Timer" }, "duration_ms": if pomodoro { 1_500_000 } else { 300_000 }, "surface": "widgets" }),
+            )],
             ..Face::default()
         };
     };
@@ -31,6 +42,17 @@ fn timer(i: &Inputs, pomodoro: bool) -> Face {
         detail: t["label"].as_str().unwrap_or("").into(),
         progress: Some(1.0 - left / total),
         live: true,
+        actions: if t["state"] == "running" {
+            vec![
+                action("Pause", "timer.pause", json!({ "id": t["id"] })),
+                action("Cancel", "timer.cancel", json!({ "id": t["id"] })),
+            ]
+        } else {
+            vec![
+                action("Resume", "timer.resume", json!({ "id": t["id"] })),
+                action("Cancel", "timer.cancel", json!({ "id": t["id"] })),
+            ]
+        },
         ..Face::default()
     }
 }
@@ -60,6 +82,19 @@ fn now_playing(size: &str, i: &Inputs) -> Face {
             m["art_path"].as_str().map(str::to_string)
         },
         live: true,
+        actions: vec![
+            action(
+                if m["playing"] == true {
+                    "Pause"
+                } else {
+                    "Play"
+                },
+                "media.control",
+                json!({ "action": "toggle" }),
+            ),
+            action("Next", "media.control", json!({ "action": "next" })),
+            action("Previous", "media.control", json!({ "action": "prev" })),
+        ],
         ..Face::default()
     }
 }

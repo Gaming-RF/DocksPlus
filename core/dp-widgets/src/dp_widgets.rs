@@ -6,6 +6,7 @@ mod faces_dev;
 mod faces_focus;
 mod faces_hardware;
 mod faces_system;
+mod faces_tasks;
 mod faces_time;
 pub mod time;
 
@@ -133,6 +134,31 @@ pub struct Face {
     /// Providers the shell must watch for this face.
     pub needs: Vec<String>,
     pub palette: Option<Palette>,
+    /// Click runs the first; the card menu lists all.
+    pub actions: Vec<Action>,
+}
+
+/// Matches `type.WidgetAction`: an API command the shell runs. Args holding "{text}" ask for text first.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct Action {
+    pub label: String,
+    pub method: String,
+    pub args: String,
+}
+
+pub fn action(label: &str, method: &str, args: Value) -> Action {
+    Action {
+        label: label.into(),
+        method: method.into(),
+        // Keys sorted, whatever serde_json's map order is in this build.
+        args: match args {
+            Value::Object(m) => {
+                serde_json::to_string(&m.into_iter().collect::<std::collections::BTreeMap<_, _>>())
+                    .unwrap_or_default()
+            }
+            v => v.to_string(),
+        },
+    }
 }
 
 /// Everything a face may read. Samples are the API's JSON (BatterySample, CpuSample…).
@@ -152,6 +178,10 @@ pub struct Inputs {
     pub lyrics: Option<Value>,
     /// (image path, modified ms) of an On This Day folder.
     pub photo_dates: Vec<(String, i64)>,
+    /// The shared `Stopwatch`.
+    pub stopwatch: Option<Value>,
+    /// `TodoItem`s, open first.
+    pub todos: Vec<Value>,
 }
 
 impl Inputs {
@@ -185,7 +215,6 @@ fn missing(widget: &str) -> Option<&'static str> {
     Some(match widget {
         "focus_time" | "screen_time" | "screen_time_week" | "categories" | "breaks"
         | "app_time" | "most_used" => "Needs the screen time provider (not built yet)",
-        "stopwatch" | "todo" => "Needs its shared object (not built yet)",
         "git" | "github" | "endpoints" | "gh_actions" | "gh_contrib" | "commands" | "reviews" => {
             "Needs its developer provider (not built yet)"
         }
@@ -211,7 +240,8 @@ pub fn face(widget: &str, size: &str, appearance: &str, o: &Options, i: &Inputs)
             .or_else(|| faces_system::face(widget, size, o, i))
             .or_else(|| faces_agenda::face(widget, size, o, i))
             .or_else(|| faces_hardware::face(widget, size, o, i))
-            .or_else(|| faces_dev::face(widget, size, o, i))?,
+            .or_else(|| faces_dev::face(widget, size, o, i))
+            .or_else(|| faces_tasks::face(widget, size, o, i))?,
     };
     if f.title.is_empty() {
         f.title = opt(o, "label").unwrap_or(&def.name).to_string();

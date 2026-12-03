@@ -12,6 +12,7 @@ mod api_settings;
 mod api_shelf;
 mod api_tiles;
 mod api_timer;
+mod api_todo;
 mod api_tools;
 mod api_unlock;
 mod api_widgets;

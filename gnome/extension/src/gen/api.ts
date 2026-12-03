@@ -336,6 +336,32 @@ export interface WidgetFace {
     live: boolean;
     needs: string[];
     palette: WidgetPalette | null;
+    actions: WidgetAction[];
+}
+
+export interface WidgetAction {
+    label: string;
+    method: string;
+    args: string;
+}
+
+export interface Stopwatch {
+    state: string;
+    started_at_ms: number | null;
+    elapsed_ms: number;
+    laps: number[];
+}
+
+export interface Count {
+    count: number;
+}
+
+export interface TodoItem {
+    id: string;
+    text: string;
+    done: boolean;
+    created_at_ms: number;
+    done_at_ms: number | null;
 }
 
 export interface ShelfItem {
@@ -679,6 +705,43 @@ export class Api {
         return this.call('calendar.set_events', args) as Promise<Ok>;
     }
 
+    stopwatchStart(): Promise<Stopwatch> {
+        return this.call('stopwatch.start', {}) as Promise<Stopwatch>;
+    }
+
+    stopwatchPause(): Promise<Stopwatch> {
+        return this.call('stopwatch.pause', {}) as Promise<Stopwatch>;
+    }
+
+    /** Record a lap (only while running; at most 99). */
+    stopwatchLap(): Promise<Stopwatch> {
+        return this.call('stopwatch.lap', {}) as Promise<Stopwatch>;
+    }
+
+    stopwatchReset(): Promise<Stopwatch> {
+        return this.call('stopwatch.reset', {}) as Promise<Stopwatch>;
+    }
+
+    todoAdd(args: { text: string }): Promise<TodoItem> {
+        return this.call('todo.add', args) as Promise<TodoItem>;
+    }
+
+    todoSetDone(args: { id: string; done: boolean }): Promise<TodoItem> {
+        return this.call('todo.set_done', args) as Promise<TodoItem>;
+    }
+
+    todoEdit(args: { id: string; text: string }): Promise<TodoItem> {
+        return this.call('todo.edit', args) as Promise<TodoItem>;
+    }
+
+    todoDelete(args: { id: string }): Promise<Ok> {
+        return this.call('todo.delete', args) as Promise<Ok>;
+    }
+
+    todoClearDone(): Promise<Count> {
+        return this.call('todo.clear_done', {}) as Promise<Count>;
+    }
+
     timerList(): Promise<Timer[]> {
         return this.call('timer.list', {}) as Promise<Timer[]>;
     }
@@ -794,6 +857,15 @@ export class Api {
         return this.call('unlock.liveness', args) as Promise<UnlockVerdict>;
     }
 
+    stopwatchState(): Promise<Stopwatch> {
+        return this.call('stopwatch.state', {}) as Promise<Stopwatch>;
+    }
+
+    /** Open items first (in the order added), then done ones (latest first). */
+    todoList(): Promise<TodoItem[]> {
+        return this.call('todo.list', {}) as Promise<TodoItem[]>;
+    }
+
     shelfList(): Promise<ShelfItem[]> {
         return this.call('shelf.list', {}) as Promise<ShelfItem[]>;
     }
@@ -862,4 +934,6 @@ export interface Events {
     'provider.devservers': DevserversSample;
     'provider.docker': DockerSample;
     'provider.backups': BackupsSample;
+    'stopwatch.state': Stopwatch;
+    'todo.list': { items: TodoItem[] };
 }

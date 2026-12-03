@@ -243,3 +243,5 @@
 .dp-welcome-choice:hover, .dp-welcome-choice:focus { background-color: rgba(255, 255, 255, 0.14); }
 .dp-welcome-name { font-weight: bold; }
 .dp-welcome-blurb { font-size: 9pt; color: rgba(255, 255, 255, 0.7); }
+
+.dp-widget-entry { min-width: 220px; }

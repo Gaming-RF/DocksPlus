@@ -95,6 +95,11 @@ fn inputs(st: &State, now: i64, offset_min: i64) -> Result<dp_widgets::Inputs, E
             .filter(|l| Some(&l.track) == crate::api_lyrics::track_key(st.media.as_ref()).as_ref())
             .map(to_json),
         photo_dates: vec![],
+        stopwatch: Some(to_json(&crate::api_todo::stopwatch(st)?)),
+        todos: crate::objects::todo::list(&st.store.db)?
+            .iter()
+            .map(to_json)
+            .collect(),
     })
 }
 

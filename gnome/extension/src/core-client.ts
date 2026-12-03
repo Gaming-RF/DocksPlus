@@ -78,6 +78,11 @@ export class CoreClient {
         for (const fn of set) fn(value);
     }
 
+    /** Runs a command a core face handed over (WidgetAction); args are its JSON. */
+    run(method: string, argsJson: string): Promise<unknown> {
+        return this.call(method, JSON.parse(argsJson) as object);
+    }
+
     private call(method: string, args: object): Promise<unknown> {
         return new Promise((resolve, reject) => {
             Gio.DBus.session.call(

@@ -5,7 +5,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import { CoreClient } from '../../core-client.js';
-import { WidgetDef, WidgetInstance } from '../../gen/api.js';
+import { WidgetAction, WidgetDef, WidgetInstance } from '../../gen/api.js';
 
 const GROUPS: Record<string, string> = {
     time: 'Time', clocks: 'Clocks', day: 'Your Day', focus: 'Focus', screentime: 'Screen Time',
@@ -49,9 +49,22 @@ export function addDesktopItems(core: CoreClient, gallery: WidgetDef[], place: (
 }
 
 /** A card's right-click menu: its sizes and Remove. */
+/** Runs a face action; "{text}" in its args is replaced by what the user typed. */
+export function runAction(core: CoreClient, a: WidgetAction, text = ''): void {
+    const args = a.args.replace('"{text}"', JSON.stringify(text));
+    core.run(a.method, args).catch(logError);
+}
+
+export function asksText(a: WidgetAction): boolean {
+    return a.args.includes('"{text}"');
+}
+
 export class CardMenu {
     private readonly menu: PopupMenu.PopupMenu;
     private readonly manager: PopupMenu.PopupMenuManager;
+    private readonly acts = new PopupMenu.PopupMenuSection();
+    private shown = '';
+    private entry: St.Entry | null = null;
 
     constructor(source: St.Widget, private readonly core: CoreClient, get: () => WidgetInstance | null, sizes: string[]) {
         this.menu = new PopupMenu.PopupMenu(source, 0.5, St.Side.TOP);
@@ -59,6 +72,7 @@ export class CardMenu {
         this.manager.addMenu(this.menu, 0);
         Main.uiGroup.add_child(this.menu.actor);
         this.menu.actor.hide();
+        this.menu.addMenuItem(this.acts);
         for (const s of sizes) {
             this.menu.addAction(`Size ${s}`, () => {
                 const w = get();
@@ -72,8 +86,34 @@ export class CardMenu {
         });
     }
 
+    /** The face's actions on top of the menu (rebuilt only when they change). */
+    setActions(actions: WidgetAction[]): void {
+        const key = JSON.stringify(actions);
+        if (key === this.shown) return;
+        this.shown = key;
+        this.acts.removeAll();
+        this.entry = null;
+        for (const a of actions) {
+            if (asksText(a)) {
+                const item = new PopupMenu.PopupBaseMenuItem({ activate: false, can_focus: false });
+                const entry = new St.Entry({ hint_text: a.label, can_focus: true, x_expand: true, style_class: 'dp-widget-entry' });
+                entry.clutter_text.connect('activate', () => {
+                    const t = entry.get_text().trim();
+                    if (t) runAction(this.core, a, t);
+                    entry.set_text('');
+                    this.menu.close(true);
+                });
+                item.add_child(entry);
+                this.entry = entry;
+                this.acts.addMenuItem(item);
+            } else this.acts.addAction(a.label, () => runAction(this.core, a));
+        }
+        if (actions.length) this.acts.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+    }
+
     open(): void {
         this.menu.open(true);
+        this.entry?.grab_key_focus();
     }
 
     destroy(): void {

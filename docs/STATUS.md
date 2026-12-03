@@ -14,6 +14,9 @@ Phase 7 gate passes (scroll measured). Phase 8 passes on synthetic spoofs; real 
   Signs: mic / camera / screen-recording dots while in use, connection lost and back, Do Not Disturb changes.
   Core: `shelf.*`, `awake.*`, `colour.*`, `calendar.*`, `lyrics.now`; providers `devices`, `downloads`. e2e builds
   every island tab once in the headless shell (`DOCKPLUS_E2E_TABS`) and checks the meeting activity.
+- Widgets act on click: faces carry actions (core commands). Stopwatch and To-do are new shared objects
+  (`stopwatch.*`, `todo.*`, also in the CLI); Timer, Pomodoro and Now Playing start / pause / skip from the card.
+  Right-click lists every action; To-do's menu has a text field to add items.
 - Widgets: 11 more show real data: Up Next, Birthdays (calendar), On This Day (photo dates), Lyrics, Devices,
   Temperature and Fans, Wi-Fi Signal, Backups (Deja Dup / Timeshift), AI Usage, Dev Servers, Containers. New
   read-only providers `sensors` (hwmon), `wifi` (/proc + NetworkManager), `devservers` (/proc/net/tcp), `docker`
@@ -133,7 +136,7 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 7. macOS (needs a Mac): phase 1 build, then menu bar, clipboard and the notch island against the same API.
 
 ## Known gaps
-- Widgets: 16 of 56 wait (screen time, stopwatch / to-do objects, git, GitHub, endpoints, commands); no gallery app or options UI (`dockplus call widgets.update`); COSMIC widgets
+- Widgets: 14 of 56 wait (screen time, git, GitHub, endpoints, commands); no gallery app or options UI (`dockplus call widgets.update`); COSMIC widgets
   only on the active output and moved via the CLI; analog clocks are digital on COSMIC.
 - Tiles: no size picker, Todo mode, modifier drags or layout shortcuts yet; a crash leaves GNOME tiling off until
   Tiles is next enabled or disabled (originals are kept in our settings).

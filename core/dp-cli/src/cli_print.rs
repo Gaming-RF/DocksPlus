@@ -87,3 +87,34 @@ pub fn print_presets(s: &Value) {
         );
     }
 }
+
+pub fn print_stopwatch(s: &Value) {
+    let run = s["started_at_ms"]
+        .as_i64()
+        .map_or(0, |t| (now_ms() - t).max(0) as u64);
+    let ms = s["elapsed_ms"].as_u64().unwrap_or(0) + run;
+    println!(
+        "{}  {}.{}s",
+        s["state"].as_str().unwrap_or(""),
+        ms / 1000,
+        ms % 1000 / 100
+    );
+    for (n, lap) in s["laps"].as_array().into_iter().flatten().enumerate() {
+        println!(
+            "  lap {}  {:.1}s",
+            n + 1,
+            lap.as_u64().unwrap_or(0) as f64 / 1000.0
+        );
+    }
+}
+
+pub fn print_todos(list: &Value) {
+    for t in list.as_array().into_iter().flatten() {
+        let mark = if t["done"] == true { "x" } else { " " };
+        println!(
+            "[{mark}] {}  {}",
+            t["id"].as_str().unwrap_or(""),
+            t["text"].as_str().unwrap_or("")
+        );
+    }
+}

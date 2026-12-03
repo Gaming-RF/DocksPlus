@@ -7,7 +7,7 @@ use crate::core::State;
 use crate::error::Error;
 use crate::{
     api_calendar, api_clipboard, api_dock, api_island, api_lyrics, api_preset, api_settings,
-    api_shelf, api_tiles, api_timer, api_tools, api_unlock, api_widgets,
+    api_shelf, api_tiles, api_timer, api_todo, api_tools, api_unlock, api_widgets,
 };
 
 /// (topic, payload) pairs to emit after the state lock is released.
@@ -122,6 +122,17 @@ pub const METHODS: &[&str] = &[
     "calendar.set_events",
     "calendar.upcoming",
     "lyrics.now",
+    "stopwatch.start",
+    "stopwatch.pause",
+    "stopwatch.lap",
+    "stopwatch.reset",
+    "stopwatch.state",
+    "todo.add",
+    "todo.set_done",
+    "todo.edit",
+    "todo.delete",
+    "todo.clear_done",
+    "todo.list",
 ];
 
 pub(crate) fn parse<T: DeserializeOwned>(v: Value) -> Result<T, Error> {
@@ -152,6 +163,7 @@ pub(crate) fn dispatch(
         "widgets" => api_widgets::dispatch(st, method, args, now),
         "unlock" => api_unlock::dispatch(st, method, args),
         "shelf" => api_shelf::dispatch(st, method, args, now),
+        "stopwatch" | "todo" => api_todo::dispatch(st, method, args, now),
         "awake" | "colour" => api_tools::dispatch(st, method, args, now),
         "calendar" => api_calendar::dispatch(st, method, args, now),
         "lyrics" => api_lyrics::dispatch(st, method, args),

@@ -382,6 +382,36 @@ pub struct WidgetFace {
     pub live: bool,
     pub needs: Vec<String>,
     pub palette: Option<WidgetPalette>,
+    pub actions: Vec<WidgetAction>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct WidgetAction {
+    pub label: String,
+    pub method: String,
+    pub args: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Stopwatch {
+    pub state: String,
+    pub started_at_ms: Option<i64>,
+    pub elapsed_ms: u64,
+    pub laps: Vec<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Count {
+    pub count: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct TodoItem {
+    pub id: String,
+    pub text: String,
+    pub done: bool,
+    pub created_at_ms: i64,
+    pub done_at_ms: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -591,6 +621,11 @@ pub struct ColourRecentPayload {
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct CalendarChangedPayload {
     pub events: Vec<CalEvent>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct TodoListPayload {
+    pub items: Vec<TodoItem>,
 }
 
 impl Client {
@@ -852,6 +887,52 @@ impl Client {
     }
 
     #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn stopwatch_start(&self) -> Result<Stopwatch, Error> {
+        self.call_typed("stopwatch.start", serde_json::json!({  })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn stopwatch_pause(&self) -> Result<Stopwatch, Error> {
+        self.call_typed("stopwatch.pause", serde_json::json!({  })).await
+    }
+
+    /// Record a lap (only while running; at most 99).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn stopwatch_lap(&self) -> Result<Stopwatch, Error> {
+        self.call_typed("stopwatch.lap", serde_json::json!({  })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn stopwatch_reset(&self) -> Result<Stopwatch, Error> {
+        self.call_typed("stopwatch.reset", serde_json::json!({  })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn todo_add(&self, text: &str) -> Result<TodoItem, Error> {
+        self.call_typed("todo.add", serde_json::json!({ "text": text })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn todo_set_done(&self, id: &str, done: bool) -> Result<TodoItem, Error> {
+        self.call_typed("todo.set_done", serde_json::json!({ "id": id, "done": done })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn todo_edit(&self, id: &str, text: &str) -> Result<TodoItem, Error> {
+        self.call_typed("todo.edit", serde_json::json!({ "id": id, "text": text })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn todo_delete(&self, id: &str) -> Result<Ok, Error> {
+        self.call_typed("todo.delete", serde_json::json!({ "id": id })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn todo_clear_done(&self) -> Result<Count, Error> {
+        self.call_typed("todo.clear_done", serde_json::json!({  })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn timer_list(&self) -> Result<Vec<Timer>, Error> {
         self.call_typed("timer.list", serde_json::json!({  })).await
     }
@@ -992,6 +1073,17 @@ impl Client {
     }
 
     #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn stopwatch_state(&self) -> Result<Stopwatch, Error> {
+        self.call_typed("stopwatch.state", serde_json::json!({  })).await
+    }
+
+    /// Open items first (in the order added), then done ones (latest first).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn todo_list(&self) -> Result<Vec<TodoItem>, Error> {
+        self.call_typed("todo.list", serde_json::json!({  })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn shelf_list(&self) -> Result<Vec<ShelfItem>, Error> {
         self.call_typed("shelf.list", serde_json::json!({  })).await
     }
@@ -1066,6 +1158,8 @@ pub enum Event {
     ProviderDevservers(DevserversSample),
     ProviderDocker(DockerSample),
     ProviderBackups(BackupsSample),
+    StopwatchState(Stopwatch),
+    TodoList(TodoListPayload),
 }
 
 impl Event {
@@ -1115,6 +1209,8 @@ impl Event {
             "provider.devservers" => serde_json::from_str(payload).ok().map(Event::ProviderDevservers),
             "provider.docker" => serde_json::from_str(payload).ok().map(Event::ProviderDocker),
             "provider.backups" => serde_json::from_str(payload).ok().map(Event::ProviderBackups),
+            "stopwatch.state" => serde_json::from_str(payload).ok().map(Event::StopwatchState),
+            "todo.list" => serde_json::from_str(payload).ok().map(Event::TodoList),
             _ => None,
         }
     }

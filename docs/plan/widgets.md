@@ -41,5 +41,7 @@ Snapshot tests pass for every widget × size × appearance; real refresh rate me
 - COSMIC: one Bottom-layer surface per widget; CLI to add / move (`dockplus call widgets.add ...`).
 - Phase 9: Up Next, Birthdays, On This Day, Lyrics, Devices, Temperature and Fans, Wi-Fi, Backups, AI Usage,
   Dev Servers, Containers have data (providers sensors, wifi, devservers, docker, backups, devices, ai_usage).
+- Phase 9: faces carry `actions` (label, API method, JSON args; "{text}" asks for text). Click runs the first,
+  the card menu lists all. Stopwatch and To-do objects (`objects/stopwatch.rs`, `objects/todo.rs`, `api_todo.rs`).
 - Not yet: GTK gallery app, per-instance settings UI (options via `widgets.update`), Desktop Icons NG moved aside,
   dimming with the desktop, interactive widgets (tick a to-do, start a timer from the card), macOS WidgetKit.

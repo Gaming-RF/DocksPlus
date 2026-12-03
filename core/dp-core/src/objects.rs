@@ -3,4 +3,6 @@
 pub mod clip_item;
 pub mod note;
 pub mod pinboard;
+pub mod stopwatch;
 pub mod timer;
+pub mod todo;

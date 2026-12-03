@@ -18,6 +18,8 @@ trait Core1 {
 
 const USAGE: &str = "usage:
   dockplus timer start <duration> [label]   duration: 90s, 5m, 1h30m, 25 (= seconds)
+  dockplus stopwatch start|pause|lap|reset|show
+  dockplus todo list | add <text> | done <id> | undo <id> | delete <id> | clear
   dockplus timer list|pause <id>|resume <id>|cancel <id>|dismiss <id>
   dockplus module list|on <id>|off <id>
   dockplus menubar items [id...]            show, or set, the menu bar items in order
@@ -95,6 +97,32 @@ fn run(args: &[String]) -> Result<(), String> {
         }
         ["timer", verb @ ("cancel" | "dismiss"), id] => {
             call(&format!("timer.{verb}"), json!({"id": id}))?;
+        }
+        ["stopwatch", verb @ ("start" | "pause" | "lap" | "reset" | "show")] => {
+            let m = if *verb == "show" {
+                "stopwatch.state".into()
+            } else {
+                format!("stopwatch.{verb}")
+            };
+            cli_print::print_stopwatch(&call(&m, json!({}))?);
+        }
+        ["todo", "list"] => cli_print::print_todos(&call("todo.list", json!({}))?),
+        ["todo", "add", text @ ..] if !text.is_empty() => {
+            println!(
+                "{}",
+                call("todo.add", json!({"text": text.join(" ")}))?["id"]
+                    .as_str()
+                    .unwrap_or("")
+            );
+        }
+        ["todo", verb @ ("done" | "undo"), id] => {
+            call("todo.set_done", json!({"id": id, "done": *verb == "done"}))?;
+        }
+        ["todo", "delete", id] => {
+            call("todo.delete", json!({"id": id}))?;
+        }
+        ["todo", "clear"] => {
+            call("todo.clear_done", json!({}))?;
         }
         ["module", "list"] => {
             for m in call("module.list", json!({}))?
