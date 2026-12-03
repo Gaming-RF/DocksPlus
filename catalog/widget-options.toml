@@ -1,0 +1,87 @@
+# Options a desktop widget instance can set (the Settings app draws a field for each).
+# kind: text | lines (one per line) | folder | date (YYYY-MM-DD) | number | note (a note id, picked from a list).
+# Every widget also has "label" (its title). A test checks each key the faces read is listed here.
+
+[[option]]
+widgets = ["clock", "sky_clock", "numerals_clock", "day_night", "minimal_clock", "digital_clock", "flip_clock", "modular_clock"]
+key = "offset"
+label = "Time zone"
+hint = "Minutes from UTC, e.g. 540 for Tokyo; empty = this computer"
+kind = "number"
+
+[[option]]
+widgets = ["countdown"]
+key = "date"
+label = "Date"
+hint = "YYYY-MM-DD"
+kind = "date"
+
+[[option]]
+widgets = ["daylight"]
+key = "place"
+label = "Place"
+hint = "Latitude, longitude, e.g. 51.5, -0.13"
+kind = "text"
+
+[[option]]
+widgets = ["photo_frame"]
+key = "folder"
+label = "Folder"
+hint = "Pictures shown, newest 200"
+kind = "folder"
+
+[[option]]
+widgets = ["on_this_day"]
+key = "path"
+label = "Folder"
+hint = "Default: Pictures"
+kind = "folder"
+
+[[option]]
+widgets = ["note"]
+key = "note"
+label = "Note"
+hint = "Default: the newest note"
+kind = "note"
+
+[[option]]
+widgets = ["app_time"]
+key = "app"
+label = "App"
+hint = "Name or id; empty = the app in use"
+kind = "text"
+
+[[option]]
+widgets = ["focus_time"]
+key = "goal"
+label = "Daily goal"
+hint = "Hours, e.g. 4"
+kind = "number"
+
+[[option]]
+widgets = ["git"]
+key = "path"
+label = "Repositories"
+hint = "Folders, one per line"
+kind = "lines"
+
+[[option]]
+widgets = ["endpoints"]
+key = "urls"
+label = "URLs"
+hint = "http(s) addresses to check, one per line"
+kind = "lines"
+
+[[option]]
+widgets = ["gh_actions"]
+key = "repo"
+label = "Repository"
+hint = "owner/name"
+kind = "text"
+
+[[option]]
+widgets = ["commands"]
+key = "commands"
+label = "Commands"
+hint = "Shell commands, one per line; each runs in your home folder when clicked"
+kind = "lines"

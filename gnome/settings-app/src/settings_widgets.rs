@@ -30,9 +30,9 @@ pub fn page(ctx: &Ctx) -> Page {
     g.add(&look.row);
     g.add(&count);
     g.add(&note(if shell() == "cosmic" {
-        "Add widgets with: dockplus call widgets.add (a picker is still to come on COSMIC)."
+        "Add widgets below; move them with: dockplus call widgets.update."
     } else {
-        "Add, move and resize widgets on the desktop: right-click it and choose Add Widget. Turn Widgets on under General."
+        "Add widgets below or from the desktop's right-click menu; drag them into place. Turn Widgets on under General."
     }));
 
     {
@@ -123,7 +123,10 @@ pub fn page(ctx: &Ctx) -> Page {
             );
         }
     };
+    let lists = crate::settings_widget_list::Lists::new(ctx, &widget);
+    let show_lists = lists.clone();
     let show = move |st: WidgetsState| {
+        show_lists.show(&st);
         guard.hold(|| {
             look.select_value(&st.appearance);
             record.set_active(st.screen_time);
@@ -140,10 +143,17 @@ pub fn page(ctx: &Ctx) -> Page {
     let reload: Rc<dyn Fn()> = {
         let ctx = ctx.clone();
         Rc::new(move || {
-            let show = show.clone();
+            let (show, lists, c) = (show.clone(), lists.clone(), ctx.clone());
+            // Notes first (the Note widget's picker), then the state.
             ctx.call(
-                |cl| async move { cl.widgets_state().await },
-                move |st| show(st),
+                |cl| async move { cl.note_list().await },
+                move |notes| {
+                    *lists.notes.borrow_mut() = notes;
+                    c.call(
+                        |cl| async move { cl.widgets_state().await },
+                        move |st| show(st),
+                    );
+                },
             );
         })
     };

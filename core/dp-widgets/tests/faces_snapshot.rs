@@ -339,3 +339,31 @@ fn dev_jobs() -> BTreeMap<String, serde_json::Value> {
     .map(|(k, v)| (k.to_string(), v))
     .collect()
 }
+
+/// Every option key a face reads is in catalog/widget-options.toml (so the Settings app can show it).
+#[test]
+fn option_keys_are_in_the_catalog() {
+    let known: std::collections::BTreeSet<String> = desk("linux")
+        .into_iter()
+        .chain(desk("mac"))
+        .flat_map(|d| d.options.iter().map(|o| o.key.clone()))
+        .chain(["label".to_string()])
+        .collect();
+    let src = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+    for f in std::fs::read_dir(src).unwrap().flatten() {
+        let text = std::fs::read_to_string(f.path()).unwrap();
+        for pat in ["opt(o, \"", "list(o, \""] {
+            for part in text.split(pat).skip(1) {
+                let key = part.split('"').next().unwrap();
+                assert!(
+                    known.contains(key),
+                    "{}: option {key} is not in widget-options.toml",
+                    f.path().display()
+                );
+            }
+        }
+    }
+    assert!(desk("linux")
+        .iter()
+        .any(|d| d.id == "git" && d.options[0].kind == "lines"));
+}

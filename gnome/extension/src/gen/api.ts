@@ -304,6 +304,14 @@ export interface WidgetDef {
     name: string;
     group: string;
     sizes: string[];
+    options: WidgetOptionDef[];
+}
+
+export interface WidgetOptionDef {
+    key: string;
+    label: string;
+    hint: string;
+    kind: string;
 }
 
 export interface WidgetCell {

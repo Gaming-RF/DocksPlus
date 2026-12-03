@@ -269,6 +269,13 @@ id = "string"
 name = "string"
 group = "string"
 sizes = "[string]"
+options = "[WidgetOptionDef]" # besides "label", which every widget has
+
+[type.WidgetOptionDef]
+key = "string"
+label = "string"
+hint = "string"
+kind = "string"          # text | lines | folder | date | number | note
 
 [type.WidgetCell]
 label = "string"

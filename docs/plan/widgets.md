@@ -48,5 +48,6 @@ Snapshot tests pass for every widget × size × appearance; real refresh rate me
 - Phase 9: widget jobs — `dp_widgets::jobs::for_widget` lists them from options, `api_jobs.rs` caches and asks the
   platform runner (`Core::set_job_run`), the daemon runs `dp_providers::jobs::run` and calls `Core::set_job`
   (event `widgets.data`). Commands run only on click, and only those in the widget's own options.
-- Not yet: GTK gallery app, per-instance settings UI (options via `widgets.update`), Desktop Icons NG moved aside,
-  dimming with the desktop, interactive widgets (tick a to-do, start a timer from the card), macOS WidgetKit.
+- Phase 9: options are data (`catalog/widget-options.toml`, `WidgetDef.options`); the Settings app draws them
+  (`settings_widget_list.rs`, `settings_widget_options.rs`) and has the gallery.
+- Not yet: Desktop Icons NG moved aside, dimming with the desktop, macOS WidgetKit.

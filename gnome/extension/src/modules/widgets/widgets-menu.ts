@@ -1,5 +1,7 @@
-// Widget menus on GNOME: "Add Widget" + "Widget Look" in the desktop right-click menu, and a card's own menu (size, remove).
+// Widget menus on GNOME: "Add Widget" + "Widget Look" in the desktop right-click menu, and a card's own menu (actions, size, options, remove).
 
+import GLib from 'gi://GLib';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
@@ -59,6 +61,20 @@ export function asksText(a: WidgetAction): boolean {
     return a.args.includes('"{text}"');
 }
 
+/** Opens the DockPlus Settings app on a page (its binary takes the page name). */
+export function openSettings(page: string): void {
+    try {
+        const bin = GLib.find_program_in_path('dockplus-settings') ?? `${GLib.get_home_dir()}/.local/bin/dockplus-settings`;
+        if (GLib.file_test(bin, GLib.FileTest.IS_EXECUTABLE)) {
+            GLib.spawn_async(null, [bin, page], null, GLib.SpawnFlags.DEFAULT, null);
+            return;
+        }
+        Shell.AppSystem.get_default().lookup_app('io.github.gaming_rf.DockPlus.Settings.desktop')?.activate();
+    } catch (e) {
+        logError(e);
+    }
+}
+
 export class CardMenu {
     private readonly menu: PopupMenu.PopupMenu;
     private readonly manager: PopupMenu.PopupMenuManager;
@@ -80,6 +96,7 @@ export class CardMenu {
             });
         }
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        this.menu.addAction('Options…', () => openSettings('widgets'));
         this.menu.addAction('Remove Widget', () => {
             const w = get();
             if (w) core.api.widgetsRemove({ id: w.id }).catch(logError);

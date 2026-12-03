@@ -31,6 +31,30 @@ pub struct Def {
     pub surfaces: Vec<String>,
     #[serde(default)]
     pub os: Vec<String>,
+    /// From catalog/widget-options.toml (filled after loading).
+    #[serde(default)]
+    pub options: Vec<OptionDef>,
+}
+
+/// Matches `type.WidgetOptionDef`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct OptionDef {
+    pub key: String,
+    pub label: String,
+    pub hint: String,
+    pub kind: String,
+}
+
+#[derive(Deserialize)]
+struct OptionRow {
+    widgets: Vec<String>,
+    #[serde(flatten)]
+    def: OptionDef,
+}
+
+#[derive(Deserialize)]
+struct OptionsFile {
+    option: Vec<OptionRow>,
 }
 
 #[derive(Deserialize)]
@@ -42,7 +66,20 @@ struct Catalog {
 pub fn desk(os: &str) -> Vec<&'static Def> {
     static C: OnceLock<Catalog> = OnceLock::new();
     let c = C.get_or_init(|| {
-        toml::from_str(include_str!("../../../catalog/widgets.toml")).expect("widgets.toml")
+        let mut c: Catalog =
+            toml::from_str(include_str!("../../../catalog/widgets.toml")).expect("widgets.toml");
+        let opts: OptionsFile =
+            toml::from_str(include_str!("../../../catalog/widget-options.toml"))
+                .expect("widget-options.toml");
+        for w in &mut c.widget {
+            w.options = opts
+                .option
+                .iter()
+                .filter(|o| o.widgets.contains(&w.id))
+                .map(|o| o.def.clone())
+                .collect();
+        }
+        c
     });
     c.widget
         .iter()

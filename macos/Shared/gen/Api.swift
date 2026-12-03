@@ -306,6 +306,14 @@ public struct DPWidgetDef: Codable, Equatable, Sendable, Identifiable {
     public let name: String
     public let group: String
     public let sizes: [String]
+    public let options: [DPWidgetOptionDef]
+}
+
+public struct DPWidgetOptionDef: Codable, Equatable, Sendable {
+    public let key: String
+    public let label: String
+    public let hint: String
+    public let kind: String
 }
 
 public struct DPWidgetCell: Codable, Equatable, Sendable {

@@ -209,7 +209,7 @@ pub(crate) fn dispatch(
         "widgets.gallery" => {
             let defs: Vec<Value> = dp_widgets::desk(os())
                 .into_iter()
-                .map(|d| json!({ "id": d.id, "name": d.name, "group": d.group, "sizes": d.sizes }))
+                .map(|d| json!({ "id": d.id, "name": d.name, "group": d.group, "sizes": d.sizes, "options": d.options }))
                 .collect();
             Outcome::reply(Value::Array(defs))
         }

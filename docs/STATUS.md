@@ -14,6 +14,9 @@ Phase 7 gate passes (scroll measured). Phase 8 passes on synthetic spoofs; real 
   Signs: mic / camera / screen-recording dots while in use, connection lost and back, Do Not Disturb changes.
   Core: `shelf.*`, `awake.*`, `colour.*`, `calendar.*`, `lyrics.now`; providers `devices`, `downloads`. e2e builds
   every island tab once in the headless shell (`DOCKPLUS_E2E_TABS`) and checks the meeting activity.
+- Settings app → Widgets: a gallery (pick a widget and size, Add) and every placed widget with its size, title and
+  options (from catalog/widget-options.toml: text, several lines, folder chooser, note picker), and Remove. On GNOME
+  a card's right-click menu has Options…, which opens that page.
 - Developer widgets: Git (status of repos in option `path`), Endpoints (option `urls`), GitHub (notifications,
   open PRs), Reviews, GitHub Actions (option `repo`), Contributions, Commands (option `commands`, one per line, run
   on click). Jobs run in the daemon off the core thread (`api_jobs.rs`, `dp-providers/src/jobs.rs`); GitHub goes
@@ -143,7 +146,7 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 7. macOS (needs a Mac): phase 1 build, then menu bar, clipboard and the notch island against the same API.
 
 ## Known gaps
-- Widgets: all 56 have faces with real data; no gallery app or options UI (`dockplus call widgets.update`); COSMIC widgets
+- Widgets: all 56 have faces with real data; COSMIC widgets
   only on the active output and moved via the CLI; analog clocks are digital on COSMIC.
 - Tiles: no size picker, Todo mode, modifier drags or layout shortcuts yet; a crash leaves GNOME tiling off until
   Tiles is next enabled or disabled (originals are kept in our settings).
@@ -154,6 +157,6 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 - Now playing art: local files only (players that give https art show a music icon; no network calls).
 - GNOME double-tap Super flashes the overview before the clipboard shows.
 - Clipboard keeps plain text only.
-- Settings app: no per-widget options, no dock tile editor.
+- Settings app: no dock tile editor.
 - COSMIC Tiles is out of v1 (no protocol to move other clients' windows); see docs/plan/cosmic.md.
 - Dev box (Pop!_OS COSMIC) has no `just`, Node or gnome-shell: run recipe commands directly; e2e runs in CI.

@@ -347,6 +347,15 @@ pub struct WidgetDef {
     pub name: String,
     pub group: String,
     pub sizes: Vec<String>,
+    pub options: Vec<WidgetOptionDef>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct WidgetOptionDef {
+    pub key: String,
+    pub label: String,
+    pub hint: String,
+    pub kind: String,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]

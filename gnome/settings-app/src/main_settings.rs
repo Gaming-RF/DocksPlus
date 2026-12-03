@@ -10,6 +10,8 @@ mod settings_menubar;
 mod settings_rows;
 mod settings_tiles;
 mod settings_unlock;
+mod settings_widget_list;
+mod settings_widget_options;
 mod settings_widgets;
 mod settings_window;
 
