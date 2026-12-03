@@ -202,6 +202,11 @@ impl cosmic::Application for Dock {
             }
             Message::Launch(id) => {
                 self.card = None;
+                // Already open: bring its (next) window forward instead of starting another copy.
+                let raised = self.running.count(&id) > 0 && dock_toplevels::focus(&id);
+                if raised {
+                    return self.resize();
+                }
                 if let Some(app) = self.apps.get(&id) {
                     if let Err(e) = dock_apps::launch(app) {
                         self.error = Some(format!("{}: {e}", app.name));

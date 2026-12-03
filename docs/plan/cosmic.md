@@ -48,3 +48,6 @@ own selection not re-recorded).
 
 Island little signs (2026-12-03): connectivity (NetworkManager StateChanged on the system bus) and focus (COSMIC
 notifications `do_not_disturb`, looked at every 2 s) in `island_signs.rs`; Clipboard tab in the island.
+
+Dock focus-on-click (2026-12-03): a click on an app with windows asks the toplevel thread (`dock_toplevels::focus`) to
+activate the window after the focused one via zcosmic_toplevel_manager; it launches only when nothing is open.

@@ -152,8 +152,8 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 - Tiles: size picker, Todo mode, drags and layout shortcuts are untried on a real desktop; a crash leaves GNOME tiling off until
   Tiles is next enabled or disabled (originals are kept in our settings).
 - Dock: GNOME has Genie, overflow pages and drag and drop (pin from the app grid, reorder, drag off); file drops onto
-  dock icons are impossible on GNOME Wayland. COSMIC dock has running dots and auto-hide (no focus-on-click: a
-  click launches, single-instance apps raise themselves). Ubuntu Dock (if on) shows next to ours on GNOME.
+  dock icons are impossible on GNOME Wayland. COSMIC dock has running dots, auto-hide and focus-on-click (a
+  click on an open app brings its next window forward; untried by hand). Ubuntu Dock (if on) shows next to ours on GNOME.
 - GNOME island: in full-screen apps and on other monitors a floating pill shows at the top centre while something is
   live (timer, music, download); click opens the panel there. Untried on a real multi-monitor / full-screen desktop.
 - COSMIC island sits below the panel (respects its zone), not in it. Little signs on COSMIC: connection lost / back
