@@ -8,7 +8,9 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import { CoreClient } from '../../core-client.js';
 import { DockState } from '../../gen/api.js';
+import { Genie } from './dock-genie.js';
 import { DockRow } from './dock-row.js';
+import { dockSelfTest } from './dock-selftest.js';
 
 export const SURFACE = 'dock';
 const MARGIN = 8;
@@ -20,6 +22,7 @@ const TRACE = GLib.getenv('DOCKPLUS_DOCK_TRACE') !== null;
 export class DockModule {
     private readonly actor: St.Widget;
     private readonly row: DockRow;
+    private readonly genie: Genie;
     private readonly edge: St.Widget;
     private readonly offs: (() => void)[] = [];
     private readonly sigs: [{ disconnect(id: number): void }, number][] = [];
@@ -31,6 +34,7 @@ export class DockModule {
 
     constructor(private readonly core: CoreClient) {
         this.row = new DockRow(core);
+        this.genie = new Genie(w => this.row.iconRect(w), () => (this.state?.settings.position ?? 'bottom') as 'bottom' | 'left' | 'right');
         this.actor = new St.Widget({ style_class: 'dp-dock', reactive: true, track_hover: true, layout_manager: new Clutter.BinLayout() });
         this.actor.add_child(this.row.actor);
         // Thin strip on the edge that brings an auto-hidden dock back.
@@ -61,8 +65,11 @@ export class DockModule {
             this.core.api.dockSetItems({ items: [...favs, ...s.items] }).catch(logError);
             return;
         }
+        const first = !this.state;
         this.state = s;
         this.row.apply(s);
+        this.genie.on = s.settings.animation === 'genie';
+        if (first && GLib.getenv('DOCKPLUS_E2E_TABS')) dockSelfTest(this.core, this.row, s);
         this.actor.style_class = `dp-dock dp-dock-${s.settings.position}`;
         this.setChrome(!s.settings.autohide);
         this.place();
@@ -114,7 +121,7 @@ export class DockModule {
         }
         this.actor.set_position(Math.round(x), Math.round(y));
         this.actor.set_size(natW, natH);
-        if (TRACE) console.log(`DockPlus dock: placed ${pos} ${Math.round(natW)}x${Math.round(natH)} icon ${this.row.iconSize} room ${Math.round(avail)}`);
+        if (TRACE) console.log(`DockPlus dock: placed ${pos} ${Math.round(natW)}x${Math.round(natH)} icon ${this.row.iconSize} room ${Math.round(avail)} pages ${this.row.pages}`);
         if (this.hidden) this.slide(true);
     }
 
@@ -146,6 +153,7 @@ export class DockModule {
     }
 
     destroy(): void {
+        this.genie.destroy();
         if (this.hideId) GLib.source_remove(this.hideId);
         if (this.placeId) GLib.source_remove(this.placeId);
         this.offs.splice(0).forEach(off => off());

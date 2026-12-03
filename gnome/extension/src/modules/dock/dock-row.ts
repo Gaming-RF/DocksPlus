@@ -1,12 +1,15 @@
 // Dock row: builds icons for the core's items (apps, recents, folders, widget tiles, separators) and magnifies near the pointer.
 
 import Clutter from 'gi://Clutter';
+import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import { CoreClient } from '../../core-client.js';
 import { DockItem, DockState } from '../../gen/api.js';
 import { AppIcon } from './app-icon.js';
+import { DropHost, acceptApps, dragApp } from './dock-dnd.js';
+import { Pager } from './dock-pages.js';
 import { DockCard } from './dock-card.js';
 import { FolderTile } from './folder-tile.js';
 import { buildTile } from './tiles.js';
@@ -24,7 +27,7 @@ const REACH = 2.5;
 /** Smallest icon size the row shrinks to when it doesn't fit the screen. */
 const MIN_SIZE = 24;
 
-export class DockRow {
+export class DockRow implements DropHost {
     readonly actor = new St.BoxLayout({ style_class: 'dp-dock-row', reactive: true });
     readonly card: DockCard;
     private slots: Slot[] = [];
@@ -47,6 +50,70 @@ export class DockRow {
         });
         this.actor.connect('motion-event', (_a: unknown, ev: Clutter.Event) => this.magnify(ev));
         this.actor.connect('leave-event', () => this.unmagnify());
+        acceptApps(this);
+        this.pager = new Pager(this.actor);
+    }
+
+    private readonly pager: Pager;
+
+    /** How many pages the row is cut into (1 = it all fits). */
+    get pages(): number {
+        return this.pager.count;
+    }
+
+    get vertical(): boolean {
+        return this.actor.vertical;
+    }
+
+    /** The pinned app icons, in order. */
+    private pinnedIcons(): AppIcon[] {
+        return this.slots.filter((s): s is AppIcon => s instanceof AppIcon && s.pinned);
+    }
+
+    /** A window's dock icon on screen, for Genie; null when its app has no icon on the dock. */
+    iconRect(win: Meta.Window): { x: number; y: number; w: number; h: number } | null {
+        const app = Shell.WindowTracker.get_default().get_window_app(win);
+        const icon = app && this.slots.find((s): s is AppIcon => s instanceof AppIcon && s.app.get_id() === app.get_id());
+        if (!icon || !icon.actor.mapped) return null;
+        const [x, y] = icon.actor.get_transformed_position();
+        const [w, h] = icon.actor.get_transformed_size();
+        return { x, y, w, h };
+    }
+
+    isPinned(appId: string): boolean {
+        return this.state?.items.some(i => i.kind === 'app' && i.id === appId) ?? false;
+    }
+
+    dropIndex(x: number, y: number, appId: string): number {
+        const at = this.vertical ? y : x;
+        return this.pinnedIcons()
+            .filter(i => i.app.get_id() !== appId)
+            .filter(i => (this.vertical ? i.actor.y + i.actor.height / 2 : i.actor.x + i.actor.width / 2) < at).length;
+    }
+
+    gap(index: number): void {
+        const shift = index < 0 ? 0 : this.iconSize / 2;
+        this.pinnedIcons().forEach((icon, i) => {
+            const d = i >= index ? shift : 0;
+            icon.actor.set_translation(this.vertical ? 0 : d, this.vertical ? d : 0, 0);
+        });
+    }
+
+    /** Pinned apps first (the dropped one at `index`), then the dock's other items unchanged. */
+    pin(appId: string, index: number): void {
+        const s = this.state;
+        if (!s) return;
+        const apps = s.items.filter(i => i.kind === 'app' && i.id !== appId);
+        const rest = s.items.filter(i => i.kind !== 'app');
+        apps.splice(Math.max(0, Math.min(index, apps.length)), 0, { kind: 'app', id: appId });
+        this.core.api.dockSetItems({ items: [...apps, ...rest] }).catch(e => console.error(`DockPlus dock: ${e}`));
+    }
+
+    unpin(appId: string): void {
+        const s = this.state;
+        if (!s) return;
+        const items = s.items.filter(i => !(i.kind === 'app' && i.id === appId));
+        this.core.api.dockSetItems({ items }).catch(e => console.error(`DockPlus dock: ${e}`));
     }
 
     /** True while a card or menu is open (keeps an auto-hidden dock out). */
@@ -98,8 +165,18 @@ export class DockRow {
         const s = this.state;
         const n = this.slots.filter(x => !x.separator).length;
         if (!s || !n) return false;
+        if (this.pager.cutAlready(avail)) return false;
+        if (this.pager.paged) {
+            this.rebuild(); // the room changed: measure the whole row again
+            return true;
+        }
         const cur = this.iconSize;
         const overhead = nat - n * cur;
+        // Even the smallest icons don't fit: pages, turned with a chevron or the scroll wheel.
+        if (cur === MIN_SIZE && nat > avail) {
+            this.pager.cut(this.slots.map(x => x.actor), avail);
+            return this.pager.paged;
+        }
         const want = Math.max(MIN_SIZE, Math.min(s.settings.size, Math.floor((avail - overhead) / n)));
         if (want === cur) return false;
         this.fit = want;
@@ -117,6 +194,7 @@ export class DockRow {
         if (!s) return;
         const items = this.plan(s);
         this.key = JSON.stringify(items);
+        this.pager.reset();
         this.slots.forEach(x => x.destroy());
         this.slots = [];
         const size = this.iconSize;
@@ -134,7 +212,10 @@ export class DockRow {
         switch (it.kind) {
             case 'app': {
                 const app = this.appSys.lookup_app(it.id);
-                return app ? new AppIcon(this.core, app, size, pinned, s) : null;
+                if (!app) return null;
+                const icon = new AppIcon(this.core, app, size, pinned, s);
+                dragApp(icon.actor, app, size, this);
+                return icon;
             }
             case 'separator':
                 return {

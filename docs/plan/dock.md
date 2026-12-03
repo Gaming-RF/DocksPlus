@@ -51,5 +51,13 @@ System dock always restored after quit, crash and kill; idle CPU < 0.5%.
   Calculator, Converter, Timestamp, Generator (passwords, PINs, UUIDs from /dev/urandom), Text Tools (cases,
   counts, Base64, URL), QR Code, Emoji. Card = an entry and answers; click or Enter copies. Also Breathe,
   Mic & Camera (GNOME privacy keys), Desktop Icons (switches the DING extension when installed).
-- Not yet: Genie, live preview, overflow pages / stack, drag and drop, tiles Counter, Dictionary, Shortcuts,
-  running indicators on COSMIC, auto-hide on COSMIC, Ubuntu Dock detection on GNOME, macOS.
+- Genie (GNOME, `dock-genie.ts`): animation "genie" pours a minimizing window into its dock icon with a Clutter
+  DeformEffect and back out on restore. The shell's minimize / unminimize handlers are blocked only while it is on;
+  windows without a dock icon (and Reduce Animation) use the shell's own animation. e2e minimizes a real GTK window.
+- Drag and drop (GNOME, `dock-dnd.ts`): drag an app from the app grid onto the dock to pin it where it lands, drag
+  dock icons to reorder, drag one well off the dock to unpin. Files can't be dropped on Shell actors on Wayland,
+  so "drop files on an app / the Shelf tile" stays a macOS and COSMIC item.
+- Overflow (GNOME, `dock-pages.ts`): icons shrink to 24 px first; past that the row splits into pages turned by a
+  chevron or the scroll wheel (e2e: an overfull left dock pages, each page fits).
+- Not yet: live preview, a "stack" overflow mode, tiles Counter, Dictionary, Shortcuts, running indicators on COSMIC,
+  auto-hide on COSMIC, Ubuntu Dock detection on GNOME, macOS.

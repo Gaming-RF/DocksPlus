@@ -1,4 +1,4 @@
-//! Dock page: position, icon size, magnification, auto-hide, running dots, recents, launch animation, starter docks, tiles.
+//! Dock page: position, icon size, magnification, auto-hide, running dots, recents, animation (Genie, bounce), starter docks, tiles.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -40,9 +40,13 @@ pub fn page(ctx: &Ctx) -> Page {
         1,
     );
     let animation = Rc::new(Combo::new(
-        "Opening apps",
-        "What an icon does when you open its app",
-        &[("scale", "Bounce"), ("none", "Nothing")],
+        "Animation",
+        "Genie pours minimized windows into their dock icon",
+        &[
+            ("genie", "Genie and bounce"),
+            ("scale", "Bounce"),
+            ("none", "Nothing"),
+        ],
     ));
     let indicators = switch("Running dots", "A dot under apps that have windows open");
     look.add(&position.row);
@@ -141,11 +145,7 @@ pub fn page(ctx: &Ctx) -> Page {
                 position.select_value(&d.position);
                 size.set_value(d.size as f64);
                 magnify.set_value(d.magnify);
-                animation.select_value(if d.animation == "none" {
-                    "none"
-                } else {
-                    "scale"
-                });
+                animation.select_value(&d.animation);
                 indicators.set_active(d.indicators);
                 autohide.set_active(d.autohide);
                 recents.set_active(d.recents);

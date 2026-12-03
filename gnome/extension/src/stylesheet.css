@@ -270,3 +270,5 @@
 .dp-dock-tool-buttons { spacing: 4px; }
 .dp-dock-breathe { spacing: 12px; padding: 12px; }
 .dp-dock-breathe-dot { border-radius: 60px; background-color: rgba(120, 190, 255, 0.55); }
+.dp-dock-more { padding: 6px; border-radius: 10px; }
+.dp-dock-more:hover, .dp-dock-more:focus { background-color: rgba(255, 255, 255, 0.14); }

@@ -12,6 +12,9 @@ DAEMON=$!
 export XDG_RUNTIME_DIR="$E2E_T/run"
 mkdir -m 700 -p "$XDG_RUNTIME_DIR"
 WL=dp-e2e
+# A desktop file for the e2e window (scripts/e2e-window.js), so the shell knows its app and the dock shows it.
+mkdir -p "$XDG_DATA_HOME/applications"
+printf '[Desktop Entry]\nType=Application\nName=DockPlus E2E\nExec=gjs %s\nIcon=application-x-executable\n' "$E2E_ROOT/scripts/e2e-window.js" > "$XDG_DATA_HOME/applications/io.github.gaming_rf.DockPlusE2E.desktop"
 DOCKPLUS_DOCK_TRACE=1 DOCKPLUS_E2E_TABS=1 gnome-shell --headless --virtual-monitor 1280x800 --wayland --wayland-display "$WL" </dev/null >"$E2E_T/shell.log" 2>&1 &
 SHELL_PID=$!
 WLC=
@@ -122,6 +125,15 @@ grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after phas
 # Phase 4 Dock (on by default): first run puts the GNOME favourites into the core's dock (apps_seeded).
 "$BIN/dockplus" call dock.state | grep -q '"apps_seeded":true' || fail "dock did not seed its apps"
 echo "dock: apps seeded from GNOME favourites"
+# Dock self-test (DOCKPLUS_E2E_TABS): every tool card builds, and a drop on the row pins / moves an app.
+for _ in 1 2 3 4 5; do grep -q 'dock: self-test dropped' "$E2E_T/shell.log" && break; sleep 1; done
+CARDS=$(grep -o 'self-test built [0-9]* of [0-9]* cards' "$E2E_T/shell.log" | tail -1)
+set -- $CARDS; [ -n "$CARDS" ] && [ "$3" = "$5" ] || fail "dock: tool cards self-test ($CARDS)"
+DROPPED=$(grep -o 'self-test dropped [^ ]* at the front' "$E2E_T/shell.log" | awk '{print $3}')
+[ -n "$DROPPED" ] || fail "dock: drop self-test did not run"
+sleep 1
+"$BIN/dockplus" call dock.state | python3 -c 'import json,sys; s=json.load(sys.stdin); print(s["items"][0]["id"])' | grep -qx "$DROPPED" || fail "dock: dropped app is not first"
+echo "dock: $CARDS; dropping $DROPPED moved it to the front"
 # Every starter dock builds (face tiles, tool tiles, island tabs as cards) without a JS error.
 for S in developer designer student everyday sysmon; do
     "$BIN/dockplus" call dock.apply_starter "{\"starter\":\"$S\"}" >/dev/null
@@ -138,6 +150,18 @@ grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors after building the tool
 "$BIN/dockplus" call dock.apply_starter '{"starter":"sysmon"}' >/dev/null
 sleep 1
 echo "dock: tool tiles built, tools.run answers"
+# Genie: a real window minimizes into its dock icon and comes back (the shell's own animation stays off meanwhile).
+if command -v gjs >/dev/null && gjs -c "imports.gi.versions.Gtk = '4.0'; imports.gi.Gtk" 2>/dev/null; then
+    SET=$("$BIN/dockplus" call dock.state | python3 -c "import json,sys; s=json.load(sys.stdin)['settings']; s.update(animation='genie'); print(json.dumps({'settings': s}))")
+    "$BIN/dockplus" call dock.set "$SET" >/dev/null
+    WAYLAND_DISPLAY=$WL gjs "$E2E_ROOT/scripts/e2e-window.js" >"$E2E_T/window.log" 2>&1 || true
+    grep -q 'genie minimize io.github.gaming_rf.DockPlusE2E' "$E2E_T/shell.log" || { cat "$E2E_T/window.log"; fail "dock: genie did not minimize the window"; }
+    grep -q 'genie unminimize io.github.gaming_rf.DockPlusE2E' "$E2E_T/shell.log" || fail "dock: genie did not restore the window"
+    grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors during genie"
+    echo "dock: genie minimized a window into its icon and restored it"
+else
+    echo "dock: SKIP genie (no gjs or GTK 4)"
+fi
 # Too many big icons for the screen (1280x800): the dock shrinks them instead of running off the edge.
 "$BIN/dockplus" call dock.state | python3 -c 'import json,sys; s=json.load(sys.stdin)
 tiles=["clock","timer","now_playing","battery","note","activity","storage","network"]
@@ -159,6 +183,21 @@ for POS in left bottom; do
     else [ "$ICON" -eq 96 ] || fail "dock: bottom did not grow its icons back ($PLACED)"; fi
     echo "dock: $POS fits the screen ($LEN of $ROOM px, icons 96 -> $ICON)"
 done
+# Far too many tiles for a left dock even at the smallest size: it splits into pages, each fitting the screen.
+"$BIN/dockplus" call dock.state | python3 -c 'import json,sys; s=json.load(sys.stdin)
+many=["clock","timer","now_playing","battery","note","activity","storage","network","calculator","converter","timestamp","generator","text_tools","qr_code","emoji","breathe","sound","spaces","appearance","lock_sleep","shelf","clipboard","keep_awake","color_picker","mirror","controls","mic_camera","desktop_icons"]
+print(json.dumps({"items":[i for i in s["items"] if i["kind"]=="app"]+[{"kind":"widget","id":t} for t in many]}))' > "$E2E_T/many.json"
+"$BIN/dockplus" call dock.set_items "$(cat "$E2E_T/many.json")" >/dev/null
+LEFT=$("$BIN/dockplus" call dock.state | python3 -c "import json,sys; s=json.load(sys.stdin)['settings']; s.update(size=96, position='left'); print(json.dumps({'settings': s}))")
+"$BIN/dockplus" call dock.set "$LEFT" >/dev/null
+sleep 2
+PLACED=$(grep -o "DockPlus dock: placed left [0-9x]* icon [0-9]* room [0-9]* pages [0-9]*" "$E2E_T/shell.log" | tail -1)
+set -- $PLACED
+H=${5#*x}; ROOM=$9; PAGES=${11}
+[ "${PAGES:-1}" -ge 2 ] || { grep "DockPlus dock: placed" "$E2E_T/shell.log" | tail -6; "$BIN/dockplus" call dock.state | head -c 600; fail "dock: an overfull left dock did not page ($PLACED)"; }
+[ "$H" -le "$ROOM" ] || fail "dock: a page is $H px long but has $ROOM px ($PLACED)"
+echo "dock: overfull left dock split into $PAGES pages ($H of $ROOM px)"
+"$BIN/dockplus" call dock.set_items "$(cat "$E2E_T/items.json")" >/dev/null
 SET=$(printf '%s' "$SET" | python3 -c "import json,sys; s=json.load(sys.stdin); s['settings'].update(size=48); print(json.dumps(s))")
 "$BIN/dockplus" call dock.set "$SET" >/dev/null
 grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after phase 4 checks"

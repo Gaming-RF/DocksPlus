@@ -96,18 +96,19 @@ function breathe(): CardContent {
     box.add_child(dot);
     box.add_child(say);
     dot.set_pivot_point(0.5, 0.5);
-    let alive = true;
+    // A timer drives the rhythm: ease() completes at once when animations are off, so it can't chain itself.
+    let timer = 0;
     const cycle = (inhale: boolean) => {
-        if (!alive) return;
+        const ms = inhale ? 4000 : 6000;
         say.text = inhale ? 'Breathe in' : 'Breathe out';
         (dot as unknown as { ease(p: object): void }).ease({
-            scale_x: inhale ? 1 : 0.45, scale_y: inhale ? 1 : 0.45, duration: inhale ? 4000 : 6000,
-            mode: Clutter.AnimationMode.EASE_IN_OUT_SINE, onComplete: () => cycle(!inhale),
+            scale_x: inhale ? 1 : 0.45, scale_y: inhale ? 1 : 0.45, duration: ms, mode: Clutter.AnimationMode.EASE_IN_OUT_SINE,
         });
+        timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => { cycle(!inhale); return GLib.SOURCE_REMOVE; });
     };
     dot.set_scale(0.45, 0.45);
     cycle(true);
-    return { actor: box, destroy: () => { alive = false; box.destroy(); } };
+    return { actor: box, destroy: () => { GLib.source_remove(timer); box.destroy(); } };
 }
 
 
@@ -232,6 +233,11 @@ const SPECS: Record<string, Spec> = {
 
 for (const [id, q] of Object.entries(QUICK))
     SPECS[id] = { name: q.name, icon: q.icon, card: c => new QuickCard(c, id) };
+
+/** Every tool that has a card, for the e2e self-test. */
+export function toolCards(): [string, NonNullable<Spec['card']>][] {
+    return Object.entries(SPECS).flatMap(([id, s]) => (s.card ? [[id, s.card] as [string, NonNullable<Spec['card']>]] : []));
+}
 
 /** null for tools not built on GNOME (they are skipped). */
 export function buildToolTile(core: CoreClient, id: string, size: number, card: DockCard): Tile | null {

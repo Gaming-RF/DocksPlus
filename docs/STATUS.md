@@ -150,8 +150,9 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
   only on the active output and moved via the CLI; analog clocks are digital on COSMIC.
 - Tiles: size picker, Todo mode, drags and layout shortcuts are untried on a real desktop; a crash leaves GNOME tiling off until
   Tiles is next enabled or disabled (originals are kept in our settings).
-- Dock: no Genie, no overflow, no drag and drop; COSMIC dock has
-  no running dots or auto-hide yet; Ubuntu Dock (if on) shows next to ours on GNOME.
+- Dock: GNOME has Genie, overflow pages and drag and drop (pin from the app grid, reorder, drag off); file drops onto
+  dock icons are impossible on GNOME Wayland. COSMIC dock has no running dots or auto-hide yet; Ubuntu Dock (if on)
+  shows next to ours on GNOME.
 - GNOME island hides with the top bar in full-screen apps; one island on the primary monitor only.
 - COSMIC island sits below the panel (respects its zone), not in it; no little signs on COSMIC yet.
 - Now playing art: local files only (players that give https art show a music icon; no network calls).

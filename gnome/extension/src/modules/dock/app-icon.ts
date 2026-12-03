@@ -20,9 +20,9 @@ export class AppIcon {
 
     constructor(
         private readonly core: CoreClient,
-        private readonly app: Shell.App,
+        readonly app: Shell.App,
         size: number,
-        private readonly pinned: boolean,
+        readonly pinned: boolean,
         private readonly state: DockState,
     ) {
         const box = new St.BoxLayout({ vertical: true, style_class: 'dp-dock-app-box' });
