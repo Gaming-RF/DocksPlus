@@ -10,7 +10,7 @@ T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT INT TERM
 export DOCKPLUS_DATA_DIR="$T" PERF_SECS SECS CPU_MAX RSS_MAX_KB ROOT
 
-dbus-run-session -- sh -c '
+dbus-run-session --config-file="$ROOT/scripts/private-bus.conf" -- sh -c '
 BIN="$ROOT/target/release"
 "$BIN/dockplusd" 2>/dev/null &
 D=$!

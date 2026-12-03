@@ -30,7 +30,11 @@ for m in dock island menubar; do grep -Eq "^on +\$m\$" "$T/modules.txt" || { ech
 kill \$D
 INNER
 chmod +x "$T/inner.sh"
-dbus-run-session -- "$T/inner.sh"
+# Private bus (scripts/private-bus.conf): the packaged daemon only, never this machine's own dockplusd or data.
+<busconfig><type>session</type><listen>unix:tmpdir=$T</listen>
+<policy context="default"><allow send_destination="*" eavesdrop="true"/><allow eavesdrop="true"/><allow own="*"/></policy></busconfig>
+CONF
+dbus-run-session --config-file="$ROOT/scripts/private-bus.conf" -- "$T/inner.sh"
 # Files opens from the package (headless GTK backend).
 mkdir -p "$T/home/Documents" && : > "$T/home/Documents/a.txt"
 if command -v gtk4-broadwayd >/dev/null; then

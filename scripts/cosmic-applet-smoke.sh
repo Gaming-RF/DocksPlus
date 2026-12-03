@@ -11,7 +11,7 @@ T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT INT TERM
 export E2E_ROOT="$ROOT" E2E_T="$T" WL="dockplus-smoke-$$"
 export XDG_DATA_HOME="$T/data" XDG_CONFIG_HOME="$T/config" XDG_CACHE_HOME="$T/cache" DOCKPLUS_DATA_DIR="$T/dp"
-dbus-run-session -- sh -eu -c '
+dbus-run-session --config-file="$ROOT/scripts/private-bus.conf" -- sh -eu -c '
   BIN="$E2E_ROOT/target/debug"
   "$BIN/dockplusd" </dev/null >/dev/null 2>"$E2E_T/daemon.log" & D=$!
   gnome-shell --headless --wayland --no-x11 --wayland-display "$WL" --virtual-monitor 1280x800 </dev/null >"$E2E_T/shell.log" 2>&1 & S=$!
