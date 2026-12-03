@@ -160,6 +160,7 @@ export class DockModule {
         this.sigs.splice(0).forEach(([o, id]) => o.disconnect(id));
         if (this.core.up) this.core.api.surfaceVisible({ surface: SURFACE, visible: false }).catch(() => {});
         Main.overview.dash.show();
+        if (TRACE) console.log(`DockPlus dock: gone, GNOME dash visible ${Main.overview.dash.visible}`);
         this.row.destroy();
         if (this.chromed) Main.layoutManager.removeChrome(this.actor);
         Main.layoutManager.removeChrome(this.edge);

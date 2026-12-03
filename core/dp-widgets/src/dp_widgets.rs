@@ -289,6 +289,11 @@ pub fn face(widget: &str, size: &str, appearance: &str, o: &Options, i: &Inputs)
     f.widget = widget.into();
     f.size = size.into();
     f.palette = Some(palette(appearance));
+    // Clocks count seconds from progress; everything else shows it as a ring or bar, where 0.1 % steps are invisible.
+    // Rounding keeps an unchanged face unchanged between fetches, so shells don't rebuild it (moon, year, daylight…).
+    if f.kind != "clock" {
+        f.progress = f.progress.map(|p| (p * 1000.0).round() / 1000.0);
+    }
     Some(f)
 }
 

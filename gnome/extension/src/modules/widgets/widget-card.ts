@@ -61,10 +61,12 @@ export class WidgetCard {
     }
 
     set(face: WidgetFace): void {
-        const same = JSON.stringify(face) === JSON.stringify(this.face);
+        // A clock's progress (time of day) moves on every fetch; the 1 s tick draws it, so only the rest decides a rebuild.
+        const key = (f: WidgetFace | null) => JSON.stringify(f && f.kind === 'clock' ? { ...f, progress: 0 } : f);
+        const same = key(face) === key(this.face);
         this.fetchedAt = Date.now();
-        if (same && face.kind !== 'clock') return;
         this.face = face;
+        if (same) return;
         const [w, h] = sizePx(face.size);
         this.actor.set_size(w, h);
         const p = face.palette;

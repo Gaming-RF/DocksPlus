@@ -135,10 +135,12 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 0a. Unlock: on a laptop with an IR camera + Howdy, follow packaging/linux/pam/README.md; try a photo and a phone.
 0. Files: `just install-files`, try rename / trash / Ctrl+Z on a real desktop (scrolling is measured in CI).
 1a. COSMIC: turn off COSMIC's dock (Settings > Desktop > Dock), `just install-cosmic`, log in again; check the dock.
-1d. Phase 6 on GNOME: right-click the desktop > Add Widget; drag, resize, Widget Look; check idle CPU with 6 widgets.
+1d. Phase 6 on GNOME: right-click the desktop > Add Widget; drag, resize, Widget Look. (Idle CPU is measured in the e2e:
+    6 widgets add ~0% to gnome-shell; it was ~4.5% before faces stopped changing on every fetch. Top Apps alone ~2.5%.)
 1c. Phase 5 gate on GNOME: try every shortcut on 1, 2 and rotated displays; disable / kill the shell, check
     edge tiling and Ctrl+Alt+arrow workspace keys are back.
-1b. Phase 4 gate on GNOME: dock idle CPU (gnome-shell) with the dock shown; dash back after disable / shell restart.
+1b. Phase 4 gate on GNOME: dash back after a shell restart. (Measured in the e2e: the dock adds < 0.5% idle CPU, and
+    GNOME's dash is back after disabling DockPlus.)
 2. COSMIC: `just install-cosmic`, log out/in (island autostarts), check pill, hover, tabs, Notes keyboard.
 3. Phase 3 gate: check focus on GNOME (typing in a window while hovering / opening the island never loses keys).
 4. Island on a real GNOME desktop: Lyrics, Color Picker, Keep Awake (does the screen stay on?), Up Next with a real

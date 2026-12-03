@@ -241,6 +241,43 @@ echo "widgets: faces drawn, processes provider watched"
 "$BIN/dockplus" call module.set '{"id":"widgets","on":false}' >/dev/null
 sleep 1
 grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after phase 6 checks"
+# Gates, measured headless (software rendering, no animations; a real desktop still needs a look).
+cpu_ticks() { awk '{print $14 + $15}' /proc/$SHELL_PID/stat; }
+idle_cpu() { a=$(cpu_ticks); sleep 15; b=$(cpu_ticks); echo "$a $b $(getconf CLK_TCK)" | awk '{printf "%.2f", ($2 - $1) / $3 / 15 * 100}'; }
+# Only the dock differs between the two samples: no timers, other modules off.
+for id in $("$BIN/dockplus" timer list | awk '{print $1}'); do "$BIN/dockplus" timer cancel "$id" >/dev/null || true; done
+for m in island menubar clipboard dock; do "$BIN/dockplus" module off $m >/dev/null; done
+sleep 3
+BASE_CPU=$(idle_cpu)
+"$BIN/dockplus" module on dock >/dev/null
+sleep 3
+DOCK_CPU=$(idle_cpu)
+DOCK_COST=$(awk "BEGIN{printf \"%.2f\", $DOCK_CPU - $BASE_CPU}")
+echo "gate: gnome-shell idle CPU $BASE_CPU% without the dock, $DOCK_CPU% with it shown: dock costs $DOCK_COST% (budget 0.5%)"
+awk "BEGIN{exit !($DOCK_COST < 0.5)}" || fail "dock idle CPU $DOCK_COST% over the 0.5% budget"
+# Widgets: six common ones spread over the desktop (earlier ones removed), against the same desktop with widgets off.
+for id in $("$BIN/dockplus" call widgets.state '{}' | python3 -c 'import json,sys; print(" ".join(i["id"] for i in json.load(sys.stdin)["instances"]))'); do
+    "$BIN/dockplus" call widgets.remove "{\"id\":\"$id\"}" >/dev/null
+done
+n=0
+for w in clock calendar_month battery moon note storage; do
+    "$BIN/dockplus" call widgets.add "{\"widget\":\"$w\",\"size\":\"S\",\"monitor\":0,\"x\":$(( (n % 3) * 300 + 20 )),\"y\":$(( (n / 3) * 300 + 60 ))}" >/dev/null || fail "widgets.add $w"
+    n=$((n + 1))
+done
+"$BIN/dockplus" module on widgets >/dev/null
+sleep 8
+WIDGET_CPU=$(idle_cpu)
+"$BIN/dockplus" module off widgets >/dev/null
+sleep 3
+NOWIDGET_CPU=$(idle_cpu)
+WIDGET_COST=$(awk "BEGIN{printf \"%.2f\", $WIDGET_CPU - $NOWIDGET_CPU}")
+echo "gate: gnome-shell idle CPU $NOWIDGET_CPU% without widgets, $WIDGET_CPU% with 6: widgets cost $WIDGET_COST% (budget 1%)"
+awk "BEGIN{exit !($WIDGET_COST < 1)}" || fail "6 widgets cost $WIDGET_COST% idle CPU, over the 1% budget"
+gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell --method $EXT_IFACE.DisableExtension "$E2E_UUID" >/dev/null
+sleep 2
+grep -q 'dock: gone, GNOME dash visible true' "$E2E_T/shell.log" || fail "GNOME's dash did not come back after disabling DockPlus"
+echo "gate: GNOME's dash is back after disabling DockPlus"
+grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after disabling"
 # Not failures (a headless shell has no camera, gh login…), but worth a look when something changed.
 grep -h 'DockPlus' "$E2E_T/shell.log" | sed 's/^.*DockPlus/DockPlus/' | sort | uniq -c | sort -rn | head -12 | sed 's/^/log: /'
 echo "E2E PASS"

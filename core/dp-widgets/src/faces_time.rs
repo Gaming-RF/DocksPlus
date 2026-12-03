@@ -152,7 +152,11 @@ fn progress(l: &Local, size: &str) -> Face {
     let shown = if size == "S" { &all[..2] } else { &all[..] };
     Face {
         kind: "bars".into(),
-        bars: shown.iter().map(|(_, v)| *v).collect(),
+        // 0.1 % steps (86 s of a day) are below a pixel; finer values would change the face on every fetch.
+        bars: shown
+            .iter()
+            .map(|(_, v)| (v * 1000.0).round() / 1000.0)
+            .collect(),
         lines: shown
             .iter()
             .map(|(n, v)| format!("{n} {:.0}%", v * 100.0))
