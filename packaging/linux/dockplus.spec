@@ -35,6 +35,7 @@ sed "s|@BINDIR@|%{_bindir}|" packaging/linux/dockplusd.service | install -Dm644 
 sed "s|@BINDIR@|%{_bindir}|" packaging/linux/org.dockplus.Core1.service | install -Dm644 /dev/stdin %{buildroot}%{_datadir}/dbus-1/services/org.dockplus.Core1.service
 install -Dm644 gnome/files-app/data/io.github.gaming_rf.DockPlus.Files.desktop %{buildroot}%{_datadir}/applications/io.github.gaming_rf.DockPlus.Files.desktop
 install -Dm644 gnome/files-app/data/io.github.gaming_rf.DockPlus.Files.metainfo.xml %{buildroot}%{_metainfodir}/io.github.gaming_rf.DockPlus.Files.metainfo.xml
+install -Dm644 gnome/files-app/data/io.github.gaming_rf.DockPlus.Files.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/io.github.gaming_rf.DockPlus.Files.svg
 mkdir -p %{buildroot}%{_datadir}/gnome-shell/extensions
 cp -r gnome/extension/dist %{buildroot}%{_datadir}/gnome-shell/extensions/%{uuid}
 
@@ -48,6 +49,7 @@ cp -r gnome/extension/dist %{buildroot}%{_datadir}/gnome-shell/extensions/%{uuid
 %{_datadir}/dbus-1/services/org.dockplus.Core1.service
 %{_datadir}/applications/io.github.gaming_rf.DockPlus.Files.desktop
 %{_metainfodir}/io.github.gaming_rf.DockPlus.Files.metainfo.xml
+%{_datadir}/icons/hicolor/scalable/apps/io.github.gaming_rf.DockPlus.Files.svg
 %{_datadir}/gnome-shell/extensions/%{uuid}
 
 %changelog

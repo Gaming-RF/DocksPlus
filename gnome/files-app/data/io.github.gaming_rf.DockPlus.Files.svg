@@ -1,0 +1,18 @@
+<!-- DockPlus Files app icon (original): a folder with a plus mark on a rounded tile, 128 px scalable. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b4a63"/>
+      <stop offset="1" stop-color="#1f2838"/>
+    </linearGradient>
+    <linearGradient id="folder" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc857"/>
+      <stop offset="1" stop-color="#f29e38"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#tile)"/>
+  <path d="M26 42a8 8 0 0 1 8-8h18l8 8h34a8 8 0 0 1 8 8v4H26z" fill="#d9822b"/>
+  <rect x="26" y="48" width="76" height="50" rx="8" fill="url(#folder)"/>
+  <circle cx="88" cy="88" r="18" fill="#ffffff"/>
+  <path d="M88 79v18M79 88h18" stroke="#1f2838" stroke-width="5" stroke-linecap="round"/>
+</svg>

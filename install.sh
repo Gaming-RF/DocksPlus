@@ -158,6 +158,8 @@ if [ "$files" = 1 ]; then
     install -Dm755 "$ROOT/gnome/files-app/target/release/dockplus-files" "$BIN/dockplus-files"
     install -Dm644 "$ROOT/gnome/files-app/data/io.github.gaming_rf.DockPlus.Files.desktop" \
         "$APPS/io.github.gaming_rf.DockPlus.Files.desktop"
+    install -Dm644 "$ROOT/gnome/files-app/data/io.github.gaming_rf.DockPlus.Files.svg" \
+        "$HOME/.local/share/icons/hicolor/scalable/apps/io.github.gaming_rf.DockPlus.Files.svg"
 fi
 
 # ---------- Settings app ----------

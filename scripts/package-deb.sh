@@ -23,6 +23,7 @@ install -Dm755 gnome/settings-app/target/release/dockplus-settings "$STAGE/usr/b
 install -Dm644 gnome/settings-app/data/io.github.gaming_rf.DockPlus.Settings.desktop "$STAGE/usr/share/applications/io.github.gaming_rf.DockPlus.Settings.desktop"
 install -Dm644 gnome/files-app/data/io.github.gaming_rf.DockPlus.Files.desktop "$STAGE/usr/share/applications/io.github.gaming_rf.DockPlus.Files.desktop"
 install -Dm644 gnome/files-app/data/io.github.gaming_rf.DockPlus.Files.metainfo.xml "$STAGE/usr/share/metainfo/io.github.gaming_rf.DockPlus.Files.metainfo.xml"
+install -Dm644 gnome/files-app/data/io.github.gaming_rf.DockPlus.Files.svg "$STAGE/usr/share/icons/hicolor/scalable/apps/io.github.gaming_rf.DockPlus.Files.svg"
 install -Dm644 packaging/linux/pam/README.md "$STAGE/usr/share/doc/dockplus/face-unlock.md"
 mkdir -p "$STAGE/usr/share/gnome-shell/extensions"
 cp -r gnome/extension/dist "$STAGE/usr/share/gnome-shell/extensions/$UUID"
