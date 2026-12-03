@@ -153,7 +153,8 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
    measured: 21-26 ms through clipboard.list in release, `cargo test --release -p dp-core --test clipboard_speed -- --ignored`.)
 6. COSMIC clipboard: `./install.sh --cosmic-shell`, log out/in, copy in a few apps, pick one from the island's
    Clipboard tab and paste (tried here with wl-copy; KeePassXC should never show up).
-7. macOS (needs a Mac): phase 1 build, then menu bar, clipboard and the notch island against the same API.
+7. macOS: CI now compiles the app (unsigned) and runs the core tests on macos-15. Needs a Mac: run it, then the menu
+   bar, clipboard and the notch island against the same API; `scripts/release-mac.sh` with a Developer ID.
 
 ## Known gaps
 - Widgets: all 56 have faces with real data; COSMIC widgets

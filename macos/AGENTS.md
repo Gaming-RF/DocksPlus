@@ -16,4 +16,5 @@ The Xcode project is generated from `project.yml` with XcodeGen (`just mac`); `*
 - Core events arrive on a Rust thread → hop to `@MainActor` (see `Listener` in CoreStore).
 - Count down with `Text(timerInterval:)`, not per-second state updates.
 - Database lives in the App Group container so WidgetKit can read it.
-- Status: written on Linux, **never compiled yet** — first Mac session must run `just mac` and fix build errors.
+- Status: CI (`macos` job, macos-15) builds the core, generates the project and compiles the app unsigned on every push.
+  Never run by hand yet: launching it, the menu bar, and signing / notarizing (`scripts/release-mac.sh`) need a real Mac.
