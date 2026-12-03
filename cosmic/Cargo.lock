@@ -1409,6 +1409,7 @@ dependencies = [
  "serde_json",
  "tokio",
  "toml 0.8.23",
+ "zbus 5.19.0",
 ]
 
 [[package]]

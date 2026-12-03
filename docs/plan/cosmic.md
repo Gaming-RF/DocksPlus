@@ -45,3 +45,6 @@ Clipboard (done, 2026-12-03): `dockplus-cosmic-shell clipboard` (`clip_capture.r
 `clip_wayland.rs`, `clip_main.rs`) captures via ext-data-control-v1 and puts chosen items back; the island's
 Clipboard tab lists the newest eight. Checked on a live COSMIC session (capture, focused-app source, put-back,
 own selection not re-recorded).
+
+Island little signs (2026-12-03): connectivity (NetworkManager StateChanged on the system bus) and focus (COSMIC
+notifications `do_not_disturb`, looked at every 2 s) in `island_signs.rs`; Clipboard tab in the island.

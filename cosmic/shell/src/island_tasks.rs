@@ -21,6 +21,7 @@ pub struct Loaded {
     pub timers: Vec<Timer>,
     pub note: Option<Note>,
     pub clips: Vec<ClipItem>,
+    pub signs: Vec<String>,
 }
 
 pub fn after(d: Duration, m: Message) -> Task<Message> {
@@ -53,6 +54,7 @@ impl Island {
             let l = async {
                 Ok::<_, dp_client::Error>(Loaded {
                     tabs: c.island_state().await?.tabs,
+                    signs: c.island_state().await?.signs,
                     activities: c.island_activities().await?,
                     media: c.media_now().await?,
                     timers: c.timer_list().await?,
@@ -90,7 +92,10 @@ impl Island {
         match ev {
             Event::IslandActivities(p) => self.activities = p.activities,
             Event::MediaChanged(p) => self.media = p.now,
-            Event::IslandState(s) => self.set_tabs(s.tabs),
+            Event::IslandState(s) => {
+                self.signs_on = s.signs;
+                self.set_tabs(s.tabs);
+            }
             Event::TimerChanged(t) | Event::TimerFinished(t) => {
                 self.timers.retain(|x| x.id != t.id);
                 self.timers.push(t);

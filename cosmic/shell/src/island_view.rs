@@ -111,6 +111,20 @@ pub fn view(s: &Island) -> Element<'_, Message> {
 }
 
 fn compact(s: &Island, now: i64) -> Element<'_, Message> {
+    // A little sign briefly takes the pill's place.
+    if let Some((icon, label)) = &s.sign {
+        let row = Row::new()
+            .padding([0, 14])
+            .spacing(8)
+            .align_y(Alignment::Center)
+            .push(sym(icon, 14))
+            .push(text::body(label.clone()));
+        return black(row, 17.0)
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .center_y(Length::Fill)
+            .into();
+    }
     let row = Row::new()
         .padding([0, 14])
         .align_y(Alignment::Center)

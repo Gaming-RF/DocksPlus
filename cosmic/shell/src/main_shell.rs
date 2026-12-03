@@ -13,6 +13,7 @@ mod dock_tasks;
 mod dock_toplevels;
 mod dock_view;
 mod island_app;
+mod island_signs;
 mod island_tabs;
 mod island_tasks;
 mod island_view;

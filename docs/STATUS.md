@@ -156,7 +156,9 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
   click launches, single-instance apps raise themselves). Ubuntu Dock (if on) shows next to ours on GNOME.
 - GNOME island: in full-screen apps and on other monitors a floating pill shows at the top centre while something is
   live (timer, music, download); click opens the panel there. Untried on a real multi-monitor / full-screen desktop.
-- COSMIC island sits below the panel (respects its zone), not in it; no little signs on COSMIC yet.
+- COSMIC island sits below the panel (respects its zone), not in it. Little signs on COSMIC: connection lost / back
+  (NetworkManager) and Do Not Disturb changes; volume is left to COSMIC's own OSD, Caps Lock and mic/camera have no
+  COSMIC source yet.
 - Now playing art: local files by default; Settings → Island → "Album art from the web" fetches https art once into
   ~/.cache/dockplus/art (ADR 0007).
 - GNOME double-tap Super: the shell's Super handler is held while double-tap is on, so a single tap opens the overview

@@ -30,7 +30,7 @@ sign = [
   { id = "volume",           name = "Volume and brightness", shells = ["gnome"] },
   { id = "caps_lock",        name = "Caps Lock", shells = ["gnome"] },
   { id = "mic_camera",       name = "Microphone and camera in use", always = true, shells = ["gnome"] },
-  { id = "connectivity",     name = "Connection lost and back", shells = ["gnome"] },
+  { id = "connectivity",     name = "Connection lost and back", shells = ["gnome", "cosmic"] },
   { id = "screen_recording", name = "Screen recording", shells = ["gnome"] },
-  { id = "focus",            name = "Do Not Disturb changes", shells = ["gnome"] },
+  { id = "focus",            name = "Do Not Disturb changes", shells = ["gnome", "cosmic"] },
 ]

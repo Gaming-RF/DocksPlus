@@ -48,6 +48,10 @@ pub struct Island {
     pub error: Option<String>,
     /// Newest copies (Clipboard tab).
     pub clips: Vec<dp_client::ClipItem>,
+    /// Little signs that are on, and the one showing now (icon, label).
+    pub signs_on: Vec<String>,
+    pub sign: Option<(&'static str, String)>,
+    pub sign_gen: u64,
 }
 
 #[derive(Debug, Clone)]
@@ -74,6 +78,8 @@ pub enum Message {
     Failed(String),
     /// Copy this history item again (the COSMIC clipboard helper puts it on the clipboard).
     ClipUse(String),
+    Sign(&'static str, String),
+    SignOff(u64),
 }
 
 impl Island {
@@ -127,6 +133,9 @@ impl cosmic::Application for Island {
             creating: false,
             error: None,
             clips: vec![],
+            signs_on: vec![],
+            sign: None,
+            sign_gen: 0,
         };
         let settings = SctkLayerSurfaceSettings {
             id: surface,
@@ -165,6 +174,7 @@ impl cosmic::Application for Island {
             watch_surface: SURFACE,
         };
         let mut subs = vec![core_link::subscription(plan).map(Message::Core)];
+        subs.extend(crate::island_signs::subscriptions(&self.signs_on));
         let counting = self
             .activities
             .iter()
@@ -200,6 +210,7 @@ impl cosmic::Application for Island {
                 self.media = l.media;
                 self.timers = l.timers;
                 self.clips = l.clips;
+                self.signs_on = l.signs;
                 if !self.typing {
                     self.editor =
                         text_editor::Content::with_text(l.note.as_ref().map_or("", |n| &n.body));
@@ -272,6 +283,7 @@ impl cosmic::Application for Island {
                 }
             }
             Message::Failed(e) => self.error = Some(e),
+            m @ (Message::Sign(..) | Message::SignOff(_)) => return self.on_sign(m),
             Message::ClipUse(id) => {
                 return self.call(move |c| async move { c.clipboard_use(&id).await });
             }
