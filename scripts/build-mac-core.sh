@@ -3,6 +3,8 @@
 set -eu
 # Same floor as macos/project.yml, or the linker warns and the app may not load on older macOS.
 export MACOSX_DEPLOYMENT_TARGET=14.0
+# C parts (blake3) too: cc rebuilds when CFLAGS change, so a cached object built for a newer macOS is replaced.
+export CFLAGS="${CFLAGS:-} -mmacosx-version-min=14.0"
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 for t in aarch64-apple-darwin x86_64-apple-darwin; do
