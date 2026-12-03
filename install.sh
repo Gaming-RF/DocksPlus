@@ -119,6 +119,13 @@ if ! have cargo; then
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 then open a new terminal and run ./install.sh again."
 fi
+# Distro Rust is often too old (needs RUST_MIN); rustup's ~/.cargo/bin is preferred above.
+RUST_MIN="1.88"
+rust_ver="$(rustc --version 2>/dev/null | awk '{print $2}')"
+if [ "$(printf '%s\n%s\n' "$RUST_MIN" "${rust_ver:-0}" | sort -V | head -1)" != "$RUST_MIN" ]; then
+    die "Rust ${rust_ver:-?} ($(command -v rustc)) is too old; DockPlus needs $RUST_MIN or newer. Fix with:
+    rustup update stable        (or install rustup: https://rustup.rs)"
+fi
 have pkg-config || die "pkg-config is missing (run ./install.sh --deps, or install it with your package manager)."
 
 if [ "$files" = 1 ] && ! pkg-config --exists gtk4 libadwaita-1 2>/dev/null; then
@@ -168,7 +175,9 @@ cosmic)
     ;;
 gnome)
     say "Building the GNOME extension"
-    (cd "$ROOT/gnome/extension" && { [ -d node_modules ] || npm ci; } && node build.mjs)
+    # Older npm (Ubuntu 24.04 ships npm 9) rejects the lockfile npm 10+ wrote: fall back to a plain install.
+    (cd "$ROOT/gnome/extension" && { [ -d node_modules ] || npm ci --no-audit --no-fund >/dev/null 2>&1 \
+        || { echo "npm ci needs npm 10+; using npm install"; npm install --no-save --no-audit --no-fund; }; } && node build.mjs)
     rm -rf "$EXT_DIR"
     mkdir -p "$(dirname "$EXT_DIR")"
     cp -r "$ROOT/gnome/extension/dist" "$EXT_DIR"
@@ -184,12 +193,29 @@ if have systemctl && systemctl --user show-environment >/dev/null 2>&1; then
 else
     warn "no systemd user session: the daemon starts on demand over D-Bus after your next login."
 fi
-if [ "$desktop" = gnome ] && have gnome-extensions; then
-    gnome-extensions enable "$UUID" 2>/dev/null || true
+# GNOME only sees a new extension after the next login, so `gnome-extensions enable` fails until then:
+# put it in the enabled list directly and it loads at login.
+enable_extension() {
+    have gnome-extensions && gnome-extensions enable "$UUID" 2>/dev/null && return 0
+    have gsettings || return 1
+    local cur
+    cur="$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null)" || return 1
+    case "$cur" in *"'$UUID'"*) return 0 ;; esac
+    case "$cur" in
+        "@as []"|"[]") cur="['$UUID']" ;;
+        *) cur="${cur%]}, '$UUID']" ;;
+    esac
+    gsettings set org.gnome.shell enabled-extensions "$cur"
+}
+if [ "$desktop" = gnome ]; then
+    enable_extension || warn "could not turn the extension on: after logging in run gnome-extensions enable $UUID"
+    if [ "$(gsettings get org.gnome.shell disable-user-extensions 2>/dev/null)" = true ]; then
+        warn "user extensions are switched off in GNOME: turn them on in the Extensions app."
+    fi
 fi
 
 # ---------- check + next steps ----------
-case ":$PATH:" in *":$BIN:"*) ;; *) warn "$BIN is not on your PATH; add it to use the 'dockplus' command." ;; esac
+case ":$PATH:" in *":$BIN:"*) ;; *) warn "$BIN is not on your PATH yet (most distros add it at your next login)." ;; esac
 if "$BIN/dockplus" module list >/dev/null 2>&1; then
     say "DockPlus core is running."
 else
@@ -206,7 +232,7 @@ cosmic)
     ;;
 gnome)
     echo "  1. Log out and back in."
-    echo "  2. If DockPlus is not on: gnome-extensions enable $UUID"
+    echo "  2. DockPlus starts with GNOME (if not: gnome-extensions enable $UUID)"
     echo "  3. Pick a starting setup in the welcome window (or: dockplus preset)."
     ;;
 none)
