@@ -43,5 +43,10 @@ System dock always restored after quit, crash and kill; idle CPU < 0.5%.
   tiles Clock, Timer, Now Playing, Battery, Note, Activity, Storage, Network (click = quick job, hold 350 ms = card).
   Overview dash hidden while on. Not run in a real shell yet.
 - COSMIC: same items and tiles except Note; apps from .desktop files; first run takes COSMIC's dock favourites.
-- Not yet: Genie, settings UI with live preview, overflow pages / stack, drag and drop, the other 39 tiles,
+- Phase 9 (GNOME): face tiles (`face-tile.ts`) show any widget the core has a face for (query `widgets.face`):
+  value on the tile, click = its first action, hold = the widget card; tool tiles (`tool-tiles.ts`): Shelf,
+  Clipboard, Keep Awake, Color Picker (island tabs as cards), Mirror, Lock & Sleep, Appearance, Spaces, Sound,
+  Controls. Settings app edits the tiles (Dock → Tiles).
+- Not yet: Genie, live preview, overflow pages / stack, drag and drop, tiles Counter, Breathe, Mic & Camera, Desktop
+  Icons, Timestamp, Generator, Calculator, Dictionary, Converter, QR Code, Text Tools, Shortcuts, Emoji,
   running indicators on COSMIC, auto-hide on COSMIC, Ubuntu Dock detection on GNOME, macOS.

@@ -767,6 +767,11 @@ returns = "[TileWindow]"
 args = {}
 returns = "TilesState"
 
+[query."widgets.face"]
+doc = "The face of a widget that is not on the desktop (dock tiles), with default options; null when it has none."
+args = { widget = "string", size = "string", dark = "bool", utc_offset_min = "i64" }
+returns = "?WidgetFace"
+
 [query."widgets.state"]
 args = {}
 returns = "WidgetsState"

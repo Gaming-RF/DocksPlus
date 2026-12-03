@@ -883,6 +883,11 @@ export class Api {
         return this.call('tiles.state', {}) as Promise<TilesState>;
     }
 
+    /** The face of a widget that is not on the desktop (dock tiles), with default options; null when it has none. */
+    widgetsFace(args: { widget: string; size: string; dark: boolean; utc_offset_min: number }): Promise<WidgetFace | null> {
+        return this.call('widgets.face', args) as Promise<WidgetFace | null>;
+    }
+
     widgetsState(): Promise<WidgetsState> {
         return this.call('widgets.state', {}) as Promise<WidgetsState>;
     }

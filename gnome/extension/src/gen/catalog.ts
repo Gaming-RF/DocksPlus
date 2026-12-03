@@ -418,7 +418,22 @@ export const ICONS: Readonly<Record<string, string>> = {
     "offline": "network-offline-symbolic",
     "recording": "media-record-symbolic",
     "focus": "notifications-disabled-symbolic",
-    "focus_off": "preferences-system-notifications-symbolic"
+    "focus_off": "preferences-system-notifications-symbolic",
+    "countdown": "alarm-symbolic",
+    "progress": "view-continuous-symbolic",
+    "moon": "weather-clear-night-symbolic",
+    "pomodoro": "alarm-symbolic",
+    "screen_time": "preferences-system-time-symbolic",
+    "photo_frame": "image-x-generic-symbolic",
+    "dev_servers": "network-server-symbolic",
+    "git": "emblem-shared-symbolic",
+    "github": "applications-engineering-symbolic",
+    "containers": "package-x-generic-symbolic",
+    "endpoints": "network-workgroup-symbolic",
+    "lock_sleep": "system-lock-screen-symbolic",
+    "appearance": "weather-clear-night-symbolic",
+    "spaces": "view-grid-symbolic",
+    "widget": "application-x-addon-symbolic"
 };
 
 /** Tiles actions (catalog/tiles-actions.toml); setting = key in the generated tiles schema. */

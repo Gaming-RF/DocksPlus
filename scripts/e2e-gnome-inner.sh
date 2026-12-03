@@ -122,8 +122,13 @@ grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after phas
 # Phase 4 Dock (on by default): first run puts the GNOME favourites into the core's dock (apps_seeded).
 "$BIN/dockplus" call dock.state | grep -q '"apps_seeded":true' || fail "dock did not seed its apps"
 echo "dock: apps seeded from GNOME favourites"
-"$BIN/dockplus" call dock.apply_starter '{"starter":"sysmon"}' >/dev/null   # rebuilds tiles: activity, network, storage
-sleep 1
+# Every starter dock builds (face tiles, tool tiles, island tabs as cards) without a JS error.
+for S in developer designer student everyday sysmon; do
+    "$BIN/dockplus" call dock.apply_starter "{\"starter\":\"$S\"}" >/dev/null
+    sleep 1
+done
+grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors after building the starter docks"
+echo "dock: every starter dock's tiles built"
 # Too many big icons for the screen (1280x800): the dock shrinks them instead of running off the edge.
 "$BIN/dockplus" call dock.state | python3 -c 'import json,sys; s=json.load(sys.stdin)
 tiles=["clock","timer","now_playing","battery","note","activity","storage","network"]
@@ -183,4 +188,6 @@ echo "widgets: faces drawn, processes provider watched"
 "$BIN/dockplus" call module.set '{"id":"widgets","on":false}' >/dev/null
 sleep 1
 grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after phase 6 checks"
+# Not failures (a headless shell has no camera, gh login…), but worth a look when something changed.
+grep -h 'DockPlus' "$E2E_T/shell.log" | sed 's/^.*DockPlus/DockPlus/' | sort | uniq -c | sort -rn | head -12 | sed 's/^/log: /'
 echo "E2E PASS"

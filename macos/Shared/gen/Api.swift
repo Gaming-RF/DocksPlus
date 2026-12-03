@@ -1038,6 +1038,12 @@ public struct DPApi {
         try run("tiles.state", [:])
     }
 
+    /// The face of a widget that is not on the desktop (dock tiles), with default options; null when it has none.
+    @discardableResult
+    public func widgetsFace(widget: String, size: String, dark: Bool, utcOffsetMin: Int64) throws -> DPWidgetFace? {
+        try run("widgets.face", ["widget": widget, "size": size, "dark": dark, "utc_offset_min": utcOffsetMin])
+    }
+
     @discardableResult
     public func widgetsState() throws -> DPWidgetsState {
         try run("widgets.state", [:])

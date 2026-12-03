@@ -1106,6 +1106,12 @@ impl Client {
         self.call_typed("tiles.state", serde_json::json!({  })).await
     }
 
+    /// The face of a widget that is not on the desktop (dock tiles), with default options; null when it has none.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn widgets_face(&self, widget: &str, size: &str, dark: bool, utc_offset_min: i64) -> Result<Option<WidgetFace>, Error> {
+        self.call_typed("widgets.face", serde_json::json!({ "widget": widget, "size": size, "dark": dark, "utc_offset_min": utc_offset_min })).await
+    }
+
     #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn widgets_state(&self) -> Result<WidgetsState, Error> {
         self.call_typed("widgets.state", serde_json::json!({  })).await

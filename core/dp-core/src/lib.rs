@@ -17,6 +17,7 @@ mod api_timer;
 mod api_todo;
 mod api_tools;
 mod api_unlock;
+mod api_widget_faces;
 mod api_widgets;
 mod blobs;
 mod bus;

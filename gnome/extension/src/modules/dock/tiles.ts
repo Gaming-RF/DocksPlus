@@ -1,4 +1,4 @@
-// Dock widget tiles built so far (catalog/widgets.toml ids): faces, quick jobs, and cards reusing the island's tab views.
+// Dock widget tiles: hand-made ones (clock, timer, now playing, figures); tools and face tiles cover the rest.
 
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
@@ -20,7 +20,9 @@ import { TabHost } from '../island/tabs/tab.js';
 import { TimerTab } from '../island/tabs/timer-tab.js';
 import { DockCard } from './dock-card.js';
 import { SURFACE } from './dock.js';
+import { FaceTile } from './face-tile.js';
 import { Tile, faceLabel } from './tile.js';
+import { buildToolTile } from './tool-tiles.js';
 
 function icon(logical: string, size: number): St.Icon {
     return new St.Icon({ icon_name: ICONS[logical] ?? logical, icon_size: Math.round(size * 0.42), style_class: 'dp-dock-tile-icon' });
@@ -179,7 +181,7 @@ const TILES: Record<string, Builder> = {
         (t, set) => t.listen('provider.net', x => set(rate(x.rx_bps))), co => new StatsTab(co)),
 };
 
-/** null for tiles not built on GNOME yet (they are skipped, not shown empty). */
+/** Hand-made tiles first, then tool tiles, then a face tile (it hides itself when the core has no face). */
 export function buildTile(core: CoreClient, id: string, size: number, card: DockCard): Tile | null {
-    return TILES[id]?.(core, size, card) ?? null;
+    return TILES[id]?.(core, size, card) ?? buildToolTile(core, id, size, card) ?? new FaceTile(core, id, size, card);
 }
