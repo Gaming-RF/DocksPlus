@@ -39,5 +39,7 @@ Snapshot tests pass for every widget × size × appearance; real refresh rate me
   size / remove; live faces every 2 s, others each minute; clocks tick every second on their own; Clear / Tinted blur
   the wallpaper. Typechecked + bundled, not yet run in a real shell (e2e adds two widgets and checks).
 - COSMIC: one Bottom-layer surface per widget; CLI to add / move (`dockplus call widgets.add ...`).
+- Phase 9: Up Next, Birthdays, On This Day, Lyrics, Devices, Temperature and Fans, Wi-Fi, Backups, AI Usage,
+  Dev Servers, Containers have data (providers sensors, wifi, devservers, docker, backups, devices, ai_usage).
 - Not yet: GTK gallery app, per-instance settings UI (options via `widgets.update`), Desktop Icons NG moved aside,
   dimming with the desktop, interactive widgets (tick a to-do, start a timer from the card), macOS WidgetKit.

@@ -452,6 +452,66 @@ pub struct AiUsageSample {
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Temp {
+    pub label: String,
+    pub celsius: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Fan {
+    pub label: String,
+    pub rpm: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SensorsSample {
+    pub temps: Vec<Temp>,
+    pub fans: Vec<Fan>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct WifiSample {
+    pub connected: bool,
+    pub ssid: String,
+    pub iface: String,
+    pub signal_percent: Option<f64>,
+    pub rate_mbps: Option<f64>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DevServer {
+    pub port: u32,
+    pub process: String,
+    pub pid: u32,
+    pub url: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DevserversSample {
+    pub servers: Vec<DevServer>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Container {
+    pub name: String,
+    pub image: String,
+    pub state: String,
+    pub status: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DockerSample {
+    pub available: bool,
+    pub containers: Vec<Container>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct BackupsSample {
+    pub tool: String,
+    pub last_ms: Option<i64>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Download {
     pub name: String,
     pub path: String,
@@ -1001,6 +1061,11 @@ pub enum Event {
     ProviderDevices(DevicesSample),
     ProviderDownloads(DownloadsSample),
     ProviderAiUsage(AiUsageSample),
+    ProviderSensors(SensorsSample),
+    ProviderWifi(WifiSample),
+    ProviderDevservers(DevserversSample),
+    ProviderDocker(DockerSample),
+    ProviderBackups(BackupsSample),
 }
 
 impl Event {
@@ -1045,6 +1110,11 @@ impl Event {
             "provider.devices" => serde_json::from_str(payload).ok().map(Event::ProviderDevices),
             "provider.downloads" => serde_json::from_str(payload).ok().map(Event::ProviderDownloads),
             "provider.ai_usage" => serde_json::from_str(payload).ok().map(Event::ProviderAiUsage),
+            "provider.sensors" => serde_json::from_str(payload).ok().map(Event::ProviderSensors),
+            "provider.wifi" => serde_json::from_str(payload).ok().map(Event::ProviderWifi),
+            "provider.devservers" => serde_json::from_str(payload).ok().map(Event::ProviderDevservers),
+            "provider.docker" => serde_json::from_str(payload).ok().map(Event::ProviderDocker),
+            "provider.backups" => serde_json::from_str(payload).ok().map(Event::ProviderBackups),
             _ => None,
         }
     }

@@ -398,6 +398,57 @@ public struct DPAiUsageSample: Codable, Equatable, Sendable {
     public let tools: [DPAiTool]
 }
 
+public struct DPTemp: Codable, Equatable, Sendable {
+    public let label: String
+    public let celsius: Double
+}
+
+public struct DPFan: Codable, Equatable, Sendable {
+    public let label: String
+    public let rpm: UInt32
+}
+
+public struct DPSensorsSample: Codable, Equatable, Sendable {
+    public let temps: [DPTemp]
+    public let fans: [DPFan]
+}
+
+public struct DPWifiSample: Codable, Equatable, Sendable {
+    public let connected: Bool
+    public let ssid: String
+    public let iface: String
+    public let signalPercent: Double?
+    public let rateMbps: Double?
+}
+
+public struct DPDevServer: Codable, Equatable, Sendable {
+    public let port: UInt32
+    public let process: String
+    public let pid: UInt32
+    public let url: String
+}
+
+public struct DPDevserversSample: Codable, Equatable, Sendable {
+    public let servers: [DPDevServer]
+}
+
+public struct DPContainer: Codable, Equatable, Sendable {
+    public let name: String
+    public let image: String
+    public let state: String
+    public let status: String
+}
+
+public struct DPDockerSample: Codable, Equatable, Sendable {
+    public let available: Bool
+    public let containers: [DPContainer]
+}
+
+public struct DPBackupsSample: Codable, Equatable, Sendable {
+    public let tool: String
+    public let lastMs: Int64?
+}
+
 public struct DPDownload: Codable, Equatable, Sendable {
     public let name: String
     public let path: String
@@ -950,6 +1001,11 @@ public enum DPEvent: Equatable, Sendable {
     case providerDevices(DPDevicesSample)
     case providerDownloads(DPDownloadsSample)
     case providerAiUsage(DPAiUsageSample)
+    case providerSensors(DPSensorsSample)
+    case providerWifi(DPWifiSample)
+    case providerDevservers(DPDevserversSample)
+    case providerDocker(DPDockerSample)
+    case providerBackups(DPBackupsSample)
 
     /// nil for unknown topics (newer core) so old shells keep working.
     public static func decode(topic: String, payload: String) -> DPEvent? {
@@ -993,6 +1049,11 @@ public enum DPEvent: Equatable, Sendable {
         case "provider.devices": return (try? dpDecoder.decode(DPDevicesSample.self, from: d)).map { .providerDevices($0) }
         case "provider.downloads": return (try? dpDecoder.decode(DPDownloadsSample.self, from: d)).map { .providerDownloads($0) }
         case "provider.ai_usage": return (try? dpDecoder.decode(DPAiUsageSample.self, from: d)).map { .providerAiUsage($0) }
+        case "provider.sensors": return (try? dpDecoder.decode(DPSensorsSample.self, from: d)).map { .providerSensors($0) }
+        case "provider.wifi": return (try? dpDecoder.decode(DPWifiSample.self, from: d)).map { .providerWifi($0) }
+        case "provider.devservers": return (try? dpDecoder.decode(DPDevserversSample.self, from: d)).map { .providerDevservers($0) }
+        case "provider.docker": return (try? dpDecoder.decode(DPDockerSample.self, from: d)).map { .providerDocker($0) }
+        case "provider.backups": return (try? dpDecoder.decode(DPBackupsSample.self, from: d)).map { .providerBackups($0) }
         default: return nil
         }
     }

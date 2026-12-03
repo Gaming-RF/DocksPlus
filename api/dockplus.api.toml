@@ -348,6 +348,48 @@ model = "string"         # model of the latest reply
 [type.AiUsageSample]
 tools = "[AiTool]"       # installed tools only (their log folder exists)
 
+[type.Temp]
+label = "string"         # CPU | GPU | SSD | Wi-Fi | Board | Memory | Ethernet | chip name
+celsius = "f64"          # hottest sensor of that kind
+
+[type.Fan]
+label = "string"
+rpm = "u32"
+
+[type.SensorsSample]
+temps = "[Temp]"         # hottest first
+fans = "[Fan]"           # spinning fans only
+
+[type.WifiSample]
+connected = "bool"
+ssid = "string"          # NetworkManager connection name ("" when not on Wi-Fi)
+iface = "string"
+signal_percent = "?f64"
+rate_mbps = "?f64"
+
+[type.DevServer]
+port = "u32"
+process = "string"
+pid = "u32"
+url = "string"
+
+[type.DevserversSample]
+servers = "[DevServer]"  # the user's own listeners on ports >= 1024 (desktop apps left out)
+
+[type.Container]
+name = "string"
+image = "string"
+state = "string"         # running | exited | paused | created …
+status = "string"        # "Up 2 hours"
+
+[type.DockerSample]
+available = "bool"       # a Docker or Podman socket answered
+containers = "[Container]"
+
+[type.BackupsSample]
+tool = "string"          # deja_dup | timeshift | "" (none found)
+last_ms = "?i64"
+
 [type.Download]
 name = "string"
 path = "string"
@@ -829,3 +871,18 @@ payload = "DownloadsSample"
 
 [event."provider.ai_usage"]
 payload = "AiUsageSample"
+
+[event."provider.sensors"]
+payload = "SensorsSample"
+
+[event."provider.wifi"]
+payload = "WifiSample"
+
+[event."provider.devservers"]
+payload = "DevserversSample"
+
+[event."provider.docker"]
+payload = "DockerSample"
+
+[event."provider.backups"]
+payload = "BackupsSample"

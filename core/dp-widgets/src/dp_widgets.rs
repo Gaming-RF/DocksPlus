@@ -1,7 +1,10 @@
 //! dp-widgets: what each desktop widget shows (a Face: kind, text, bars, cells, palette) from plain inputs. Shells only draw faces.
 
+mod faces_agenda;
 mod faces_day;
+mod faces_dev;
 mod faces_focus;
+mod faces_hardware;
 mod faces_system;
 mod faces_time;
 pub mod time;
@@ -143,6 +146,12 @@ pub struct Inputs {
     pub media: Option<Value>,
     /// Image files of a photo frame's folder (the core lists them).
     pub photos: Vec<String>,
+    /// Upcoming calendar events (`CalEvent` JSON), soonest first.
+    pub calendar: Vec<Value>,
+    /// `Lyrics` of the current track, when something asked for them.
+    pub lyrics: Option<Value>,
+    /// (image path, modified ms) of an On This Day folder.
+    pub photo_dates: Vec<(String, i64)>,
 }
 
 impl Inputs {
@@ -174,18 +183,10 @@ pub fn rows(size: &str) -> usize {
 /// Widgets whose data source is not built yet: why, so the face can say so.
 fn missing(widget: &str) -> Option<&'static str> {
     Some(match widget {
-        "up_next" | "birthdays" => "Needs the calendar provider (not built yet)",
         "focus_time" | "screen_time" | "screen_time_week" | "categories" | "breaks"
         | "app_time" | "most_used" => "Needs the screen time provider (not built yet)",
         "stopwatch" | "todo" => "Needs its shared object (not built yet)",
-        "lyrics" => "Needs lyrics (not built yet)",
-        "on_this_day" => "Needs photo dates (not built yet)",
-        "devices" => "Needs the devices provider (not built yet)",
-        "temp_fans" => "Needs the sensors provider (not built yet)",
-        "wifi" => "Needs the Wi-Fi provider (not built yet)",
-        "backups" => "Needs the backups provider (not built yet)",
-        "ai_usage" | "dev_servers" | "git" | "github" | "containers" | "endpoints"
-        | "gh_actions" | "gh_contrib" | "commands" | "reviews" => {
+        "git" | "github" | "endpoints" | "gh_actions" | "gh_contrib" | "commands" | "reviews" => {
             "Needs its developer provider (not built yet)"
         }
         _ => return None,
@@ -207,7 +208,10 @@ pub fn face(widget: &str, size: &str, appearance: &str, o: &Options, i: &Inputs)
         None => faces_time::face(widget, size, o, i)
             .or_else(|| faces_day::face(widget, size, o, i))
             .or_else(|| faces_focus::face(widget, size, o, i))
-            .or_else(|| faces_system::face(widget, size, o, i))?,
+            .or_else(|| faces_system::face(widget, size, o, i))
+            .or_else(|| faces_agenda::face(widget, size, o, i))
+            .or_else(|| faces_hardware::face(widget, size, o, i))
+            .or_else(|| faces_dev::face(widget, size, o, i))?,
     };
     if f.title.is_empty() {
         f.title = opt(o, "label").unwrap_or(&def.name).to_string();

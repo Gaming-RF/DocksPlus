@@ -43,6 +43,38 @@ fn inputs() -> Inputs {
         {"pid": 3, "name": "code", "cpu": 3.0, "memory_bytes": 9e8},
         {"pid": 4, "name": "spotify", "cpu": 1.0, "memory_bytes": 3e8}], "top_memory": []}),
     );
+    samples.insert(
+        "devices".into(),
+        json!({"devices": [{"name": "MX Master", "kind": "mouse", "percent": 64.0, "charging": false},
+        {"name": "Buds", "kind": "headset", "percent": 20.0, "charging": true}]}),
+    );
+    samples.insert(
+        "sensors".into(),
+        json!({"temps": [{"label": "CPU", "celsius": 61.5}, {"label": "SSD", "celsius": 44.0}],
+        "fans": [{"label": "Fan 1", "rpm": 1450}]}),
+    );
+    samples.insert(
+        "wifi".into(),
+        json!({"connected": true, "ssid": "Home", "iface": "wlan0", "signal_percent": 72.0, "rate_mbps": 866.7}),
+    );
+    samples.insert(
+        "backups".into(),
+        json!({"tool": "deja_dup", "last_ms": now - 26 * 3_600_000}),
+    );
+    samples.insert(
+        "ai_usage".into(),
+        json!({"tools": [{"id": "claude_code", "name": "Claude Code", "today_tokens": 1_250_000, "today_messages": 120,
+        "window_tokens": 400_000, "last_used_ms": now - 60_000, "model": "claude-x"}]}),
+    );
+    samples.insert(
+        "devservers".into(),
+        json!({"servers": [{"port": 3000, "process": "node", "pid": 10, "url": "http://localhost:3000"}]}),
+    );
+    samples.insert(
+        "docker".into(),
+        json!({"available": true, "containers": [{"name": "db", "image": "postgres", "state": "running", "status": "Up 2 hours"},
+        {"name": "old", "image": "redis", "state": "exited", "status": "Exited (0) 3 days ago"}]}),
+    );
     Inputs {
         now_ms: now,
         offset_min: 60,
@@ -57,6 +89,21 @@ fn inputs() -> Inputs {
             "position_at_ms": now - 10_000, "playing": true, "art_path": "/tmp/art.png"}),
         ),
         photos: vec!["/pics/a.jpg".into(), "/pics/b.jpg".into()],
+        calendar: vec![
+            json!({"id": "a", "title": "Standup", "start_ms": now + 20 * 60_000, "end_ms": now + 35 * 60_000, "all_day": false, "url": null}),
+            json!({"id": "b", "title": "Design review", "start_ms": now + 3 * 3_600_000, "end_ms": now + 4 * 3_600_000, "all_day": false, "url": null}),
+            json!({"id": "c", "title": "Sam's birthday", "start_ms": now + 86_400_000, "end_ms": now + 2 * 86_400_000, "all_day": true, "url": null}),
+        ],
+        lyrics: Some(
+            json!({"track": "The Examples — Night Drive", "state": "found", "synced": true, "lines": [
+            {"at_ms": 0, "text": "Engine hums"}, {"at_ms": 55_000, "text": "City lights"}, {"at_ms": 70_000, "text": "Night drive"}]}),
+        ),
+        // 2 December 2024 and 2025 (local): On This Day shows the newest.
+        photo_dates: vec![
+            ("/pics/2024.jpg".into(), now - 2 * 365 * 86_400_000),
+            ("/pics/2025.jpg".into(), now - 365 * 86_400_000),
+            ("/pics/other.jpg".into(), now - 40 * 86_400_000),
+        ],
     }
 }
 

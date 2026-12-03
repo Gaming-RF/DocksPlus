@@ -1,15 +1,20 @@
 //! dp-providers: read-only data providers (catalog/providers.toml). Each one turns OS readings into a JSON sample.
 
 pub mod ai_usage;
+pub mod backups;
 pub mod battery;
 pub mod cpu;
 pub mod devices;
+pub mod devservers;
 pub mod disk;
+pub mod docker;
 pub mod downloads;
 pub mod memory;
 pub mod net;
 pub mod processes;
 mod rate;
+pub mod sensors;
+pub mod wifi;
 
 use std::time::Duration;
 
@@ -34,6 +39,11 @@ pub const IMPLEMENTED: &[&str] = &[
     "devices",
     "downloads",
     "ai_usage",
+    "sensors",
+    "wifi",
+    "devservers",
+    "docker",
+    "backups",
 ];
 
 pub fn build(id: &str) -> Option<Box<dyn Provider>> {
@@ -46,6 +56,11 @@ pub fn build(id: &str) -> Option<Box<dyn Provider>> {
         "battery" => Box::new(battery::Battery),
         "devices" => Box::new(devices::Devices::default()),
         "ai_usage" => Box::new(ai_usage::AiUsage::default()),
+        "sensors" => Box::new(sensors::Sensors),
+        "wifi" => Box::new(wifi::Wifi::default()),
+        "devservers" => Box::new(devservers::DevServers),
+        "docker" => Box::new(docker::Docker),
+        "backups" => Box::new(backups::Backups),
         "downloads" => Box::new(downloads::Downloads::default()),
         _ => return None,
     })

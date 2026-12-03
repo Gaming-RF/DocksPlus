@@ -396,6 +396,57 @@ export interface AiUsageSample {
     tools: AiTool[];
 }
 
+export interface Temp {
+    label: string;
+    celsius: number;
+}
+
+export interface Fan {
+    label: string;
+    rpm: number;
+}
+
+export interface SensorsSample {
+    temps: Temp[];
+    fans: Fan[];
+}
+
+export interface WifiSample {
+    connected: boolean;
+    ssid: string;
+    iface: string;
+    signal_percent: number | null;
+    rate_mbps: number | null;
+}
+
+export interface DevServer {
+    port: number;
+    process: string;
+    pid: number;
+    url: string;
+}
+
+export interface DevserversSample {
+    servers: DevServer[];
+}
+
+export interface Container {
+    name: string;
+    image: string;
+    state: string;
+    status: string;
+}
+
+export interface DockerSample {
+    available: boolean;
+    containers: Container[];
+}
+
+export interface BackupsSample {
+    tool: string;
+    last_ms: number | null;
+}
+
 export interface Download {
     name: string;
     path: string;
@@ -806,4 +857,9 @@ export interface Events {
     'provider.devices': DevicesSample;
     'provider.downloads': DownloadsSample;
     'provider.ai_usage': AiUsageSample;
+    'provider.sensors': SensorsSample;
+    'provider.wifi': WifiSample;
+    'provider.devservers': DevserversSample;
+    'provider.docker': DockerSample;
+    'provider.backups': BackupsSample;
 }

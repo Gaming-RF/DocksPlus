@@ -15,7 +15,21 @@ use crate::settings::WidgetInstance;
 const MAX_INSTANCES: usize = 40;
 const APPEARANCES: &[&str] = &["auto", "light", "dark", "clear", "tinted"];
 /// Providers a face may read (BatterySample etc. by id).
-const PROVIDERS: &[&str] = &["battery", "cpu", "memory", "disk", "net", "processes"];
+const PROVIDERS: &[&str] = &[
+    "battery",
+    "cpu",
+    "memory",
+    "disk",
+    "net",
+    "processes",
+    "devices",
+    "sensors",
+    "wifi",
+    "backups",
+    "ai_usage",
+    "devservers",
+    "docker",
+];
 
 fn os() -> &'static str {
     if cfg!(target_os = "macos") {
@@ -70,6 +84,17 @@ fn inputs(st: &State, now: i64, offset_min: i64) -> Result<dp_widgets::Inputs, E
         notes: note::list(&st.store.db)?.iter().map(to_json).collect(),
         media: st.media.clone(),
         photos: vec![],
+        calendar: crate::api_calendar::upcoming(&st.calendar, now)
+            .iter()
+            .map(to_json)
+            .collect(),
+        // Only the current track's lyrics (a lyrics widget asks for them, see "widgets.faces").
+        lyrics: st
+            .lyrics
+            .as_ref()
+            .filter(|l| Some(&l.track) == crate::api_lyrics::track_key(st.media.as_ref()).as_ref())
+            .map(to_json),
+        photo_dates: vec![],
     })
 }
 
@@ -94,6 +119,22 @@ fn faces(st: &State, dark: bool, offset_min: i64, now: i64) -> Result<Value, Err
                 .into_iter()
                 .filter(|f| f.kind == "image")
                 .map(|f| f.path)
+                .collect();
+        }
+        if w.widget == "on_this_day" {
+            // Its folder (default: Pictures), newest 2000 pictures with their dates (read-only listing).
+            let dir = dp_widgets::opt(&opts, "path")
+                .map(str::to_string)
+                .unwrap_or_else(|| {
+                    dp_files::places::user_dir("PICTURES", "Pictures")
+                        .to_string_lossy()
+                        .into_owned()
+                });
+            i.photo_dates = folders::recent(&dir, "", 2000)
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|f| f.kind == "image")
+                .map(|f| (f.path, f.modified_ms))
                 .collect();
         }
         if let Some(mut f) = dp_widgets::face(&w.widget, &w.size, appearance, &opts, &i) {
@@ -147,6 +188,15 @@ pub(crate) fn dispatch(
         }
         "widgets.faces" => {
             let a: Faces = parse(args)?;
+            if st
+                .settings
+                .widgets
+                .instances
+                .iter()
+                .any(|w| w.widget == "lyrics")
+            {
+                crate::api_lyrics::dispatch(st, "lyrics.now", Value::Null)?; // fetches once per track
+            }
             Outcome::reply(faces(st, a.dark, a.utc_offset_min, now)?)
         }
         "widgets.add" => {

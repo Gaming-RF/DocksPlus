@@ -1,4 +1,4 @@
-// Calendar feed: reads the next day and a half of events from GNOME's date menu event source and reports them to the core.
+// Calendar feed: reads the next two weeks of events from GNOME's date menu event source and reports them to the core.
 // Uses the range the date menu already loads (the shown month), so it never changes what the calendar asks for.
 
 import GLib from 'gi://GLib';
@@ -7,7 +7,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { CoreClient } from '../../core-client.js';
 import { CalEvent } from '../../gen/api.js';
 
-const AHEAD_MS = 36 * 3600_000;
+const AHEAD_MS = 14 * 86_400_000; // Up Next needs hours, Birthdays a fortnight
 const REFRESH_S = 15 * 60; // the window rolls forward even when nothing changes
 
 interface ShellEvent {
