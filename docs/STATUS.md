@@ -154,7 +154,8 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 - Dock: GNOME has Genie, overflow pages and drag and drop (pin from the app grid, reorder, drag off); file drops onto
   dock icons are impossible on GNOME Wayland. COSMIC dock has running dots and auto-hide (no focus-on-click: a
   click launches, single-instance apps raise themselves). Ubuntu Dock (if on) shows next to ours on GNOME.
-- GNOME island hides with the top bar in full-screen apps; one island on the primary monitor only.
+- GNOME island: in full-screen apps and on other monitors a floating pill shows at the top centre while something is
+  live (timer, music, download); click opens the panel there. Untried on a real multi-monitor / full-screen desktop.
 - COSMIC island sits below the panel (respects its zone), not in it; no little signs on COSMIC yet.
 - Now playing art: local files by default; Settings → Island → "Album art from the web" fetches https art once into
   ~/.cache/dockplus/art (ADR 0007).

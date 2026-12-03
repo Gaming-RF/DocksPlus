@@ -1,4 +1,4 @@
-// Island module: black pill in the top bar centre; hover (200 ms) or click opens the tab panel; never takes the keyboard unasked.
+// Island module: black pill in the top bar centre (floating pills elsewhere); hover or click opens the tab panel; never takes the keyboard unasked.
 
 import GLib from 'gi://GLib';
 import St from 'gi://St';
@@ -8,6 +8,7 @@ import { CoreClient } from '../../core-client.js';
 import { IslandState } from '../../gen/api.js';
 import { CalendarFeed } from './calendar-feed.js';
 import { Compact } from './compact.js';
+import { FloatIslands } from './float-islands.js';
 import { IslandPanel } from './island-panel.js';
 import { startPopups, stopPopups } from './popup-window.js';
 import { Signs } from './signs.js';
@@ -25,6 +26,7 @@ export class IslandModule {
     private readonly signs: Signs;
     private readonly systemSigns: SystemSigns;
     private readonly calendar: CalendarFeed;
+    private readonly floats: FloatIslands;
     private readonly offs: (() => void)[] = [];
     private dwellId = 0;
     private leaveId = 0;
@@ -40,6 +42,7 @@ export class IslandModule {
         this.signs = new Signs(this.compact);
         this.systemSigns = new SystemSigns(this.compact);
         this.calendar = new CalendarFeed(core);
+        this.floats = new FloatIslands(core, (x, y) => this.panel.open(x, y));
         startPopups();
 
         this.pill.connect('notify::hover', () => this.onHover());
@@ -119,6 +122,7 @@ export class IslandModule {
         this.signs.destroy();
         this.systemSigns.destroy();
         this.calendar.destroy();
+        this.floats.destroy();
         stopPicker();
         stopPopups();
         this.panel.destroy();

@@ -59,6 +59,12 @@ export class Compact {
     private tickId = 0;
     private signId = 0;
     private readonly off: () => void;
+    /** Called whenever live activities appear or go (floating pills show only while something is live). */
+    onLive: ((live: boolean) => void) | null = null;
+
+    get live(): boolean {
+        return this.activities.length > 0;
+    }
 
     constructor(private readonly core: CoreClient) {
         this.right.actor.x_align = Clutter.ActorAlign.END;
@@ -93,6 +99,7 @@ export class Compact {
         this.left.set(list[0] ?? null, now);
         this.right.set(list[1] ?? null, now);
         this.actor.style_class = list.length ? 'dp-island-compact dp-island-live' : 'dp-island-compact';
+        this.onLive?.(list.length > 0);
         // Tick once a second only while a running timer is on screen.
         const counting = list.slice(0, 2).some(a => (a.kind === 'timer' || a.kind === 'up_next') && a.ends_at_ms !== null);
         if (counting && !this.tickId) {

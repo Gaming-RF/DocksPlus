@@ -90,7 +90,9 @@ export class IslandPanel implements TabHost {
     }
 
     open(centreX: number, top: number): void {
-        const mon = Main.layoutManager.primaryMonitor!;
+        // The monitor under the pill that opened it (floating pills live on other monitors too).
+        const mons = Main.layoutManager.monitors;
+        const mon = mons.find(m => centreX >= m.x && centreX < m.x + m.width && top >= m.y && top < m.y + m.height) ?? Main.layoutManager.primaryMonitor!;
         const x = Math.min(Math.max(mon.x + 8, centreX - WIDTH / 2), mon.x + mon.width - WIDTH - 8);
         this.actor.set_position(Math.round(x), Math.round(top + 6));
         this.actor.visible = true;
