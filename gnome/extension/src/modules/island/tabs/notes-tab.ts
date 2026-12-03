@@ -52,11 +52,11 @@ export class NotesTab implements Tab {
             if (this.current === id) this.open(this.notes[0] ?? null);
             this.drawList();
         }));
-        core.api.noteList().then(l => {
+        core.api.noteList().then(this.subs.guard(l => {
             this.notes = l;
             this.open(l[0] ?? null);
             this.drawList();
-        }).catch(logError);
+        })).catch(logError);
     }
 
     private put(n: Note): void {
@@ -92,7 +92,7 @@ export class NotesTab implements Tab {
 
     private create(): void {
         this.flush();
-        this.core.api.noteCreate({ body: '' }).then(n => { this.put(n); this.open(n); }).catch(logError);
+        this.core.api.noteCreate({ body: '' }).then(this.subs.guard(n => { this.put(n); this.open(n); })).catch(logError);
     }
 
     private remove(): void {
@@ -118,7 +118,7 @@ export class NotesTab implements Tab {
             this.core.api.noteUpdate({ id: this.current, body }).catch(logError);
         } else if (body.trim()) {
             // Typing with no note open makes one.
-            this.core.api.noteCreate({ body }).then(n => { this.current = n.id; this.put(n); }).catch(logError);
+            this.core.api.noteCreate({ body }).then(this.subs.guard(n => { this.current = n.id; this.put(n); })).catch(logError);
         }
     }
 

@@ -103,6 +103,20 @@ echo "island: meeting in 5 min is a live activity with a Join link"
 "$BIN/dockplus" call shelf.add "{\"paths\":[\"$E2E_ROOT/README.md\"]}" | grep -q README.md || fail "shelf.add"
 "$BIN/dockplus" call colour.add '{"hex":"#3a7"}' | grep -q '#33aa77' || fail "colour.add"
 echo "island: shelf and colour recents work"
+# Terminal popup (GJS + VTE, outside the shell): the island pins its window under the pill. Skipped without gjs / VTE.
+if command -v gjs >/dev/null && gjs -c "imports.gi.versions.Vte = '3.91'; imports.gi.Vte" 2>/dev/null; then
+    WAYLAND_DISPLAY=$WL gjs -m "$XDG_DATA_HOME/gnome-shell/extensions/$E2E_UUID/popup/dockplus-popup.js" terminal >"$E2E_T/popup.log" 2>&1 &
+    POP=$!
+    i=0
+    until grep -q "DockPlus popup: placed io.github.gaming_rf.DockPlus.Terminal" "$E2E_T/shell.log"; do
+        i=$((i + 1)); [ $i -gt 20 ] && { cat "$E2E_T/popup.log"; fail "terminal popup was not placed under the island"; }
+        sleep 0.5
+    done
+    kill $POP 2>/dev/null || true
+    echo "island: terminal popup placed under the pill"
+else
+    echo "island: SKIP terminal popup (no gjs or VTE for GTK 4)"
+fi
 grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after phase 3 checks"
 
 # Phase 4 Dock (on by default): first run puts the GNOME favourites into the core's dock (apps_seeded).

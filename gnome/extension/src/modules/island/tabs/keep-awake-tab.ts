@@ -22,13 +22,13 @@ export class KeepAwakeTab implements Tab {
             style_class: 'dp-island-awake-button', can_focus: false, accessible_name: 'Keep awake', x_align: Clutter.ActorAlign.CENTER,
             child: new St.Icon({ icon_name: ICONS.keep_awake, style_class: 'dp-island-awake-icon' }),
         });
-        this.button.connect('clicked', () => core.api.awakeSet({ on: !this.on }).then(s => this.show(s)).catch(logError));
+        this.button.connect('clicked', () => core.api.awakeSet({ on: !this.on }).then(this.subs.guard(s => this.show(s))).catch(logError));
         this.title.x_align = this.detail.x_align = Clutter.ActorAlign.CENTER;
         this.actor.add_child(this.button);
         this.actor.add_child(this.title);
         this.actor.add_child(this.detail);
         this.subs.add(core.on('awake.state', s => this.show(s)));
-        core.api.awakeState().then(s => this.show(s)).catch(logError);
+        core.api.awakeState().then(this.subs.guard(s => this.show(s))).catch(logError);
         this.show({ on: false, since_ms: null });
     }
 

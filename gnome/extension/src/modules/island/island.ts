@@ -9,6 +9,7 @@ import { IslandState } from '../../gen/api.js';
 import { CalendarFeed } from './calendar-feed.js';
 import { Compact } from './compact.js';
 import { IslandPanel } from './island-panel.js';
+import { startPopups, stopPopups } from './popup-window.js';
 import { Signs } from './signs.js';
 import { SystemSigns } from './signs-system.js';
 import { stopPicker } from './tabs/colour-picker-tab.js';
@@ -39,6 +40,7 @@ export class IslandModule {
         this.signs = new Signs(this.compact);
         this.systemSigns = new SystemSigns(this.compact);
         this.calendar = new CalendarFeed(core);
+        startPopups();
 
         this.pill.connect('notify::hover', () => this.onHover());
         this.pill.connect('clicked', () => (this.panel.isOpen ? this.panel.close() : this.open()));
@@ -118,6 +120,7 @@ export class IslandModule {
         this.systemSigns.destroy();
         this.calendar.destroy();
         stopPicker();
+        stopPopups();
         this.panel.destroy();
         this.compact.destroy();
         this.pill.destroy();

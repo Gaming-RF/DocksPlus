@@ -47,7 +47,7 @@ export class ClipboardTab implements Tab {
 
     private load(): void {
         this.core.api.clipboardList({ query: this.entry.text, filter: 'all', limit: LIMIT })
-            .then(l => this.show(l))
+            .then(this.subs.guard(l => this.show(l)))
             .catch(e => { this.show([]); logError(e); });
     }
 

@@ -101,7 +101,10 @@ fn provider_samples_match_api_types() {
         }
         let v = v.unwrap_or_else(|| panic!("{id} gave no sample"));
         let keys: BTreeSet<String> = v.as_object().unwrap().keys().cloned().collect();
-        let pascal = id[..1].to_uppercase() + &id[1..];
+        let pascal: String = id
+            .split('_')
+            .map(|w| w[..1].to_uppercase() + &w[1..])
+            .collect();
         assert_eq!(keys, type_fields(&api, &format!("{pascal}Sample")), "{id}");
         let ev = &api["event"][format!("provider.{id}").as_str()];
         assert_eq!(

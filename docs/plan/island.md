@@ -52,4 +52,6 @@ Never takes keyboard focus unless a text field is clicked; works on notch, non-n
   connectivity and Do Not Disturb signs. Up Next reads the date menu's loaded range (the shown month), never
   changes it. Lyrics: LRCLIB only when the tab asks, the next line is a one-shot timeout (no polling).
   Shelf: shells can't take drops from apps (Wayland DnD stops at the compositor), so files come from the clipboard.
-- Not yet: Terminal, AI Usage, Mirror tabs; COSMIC versions of the new tabs and signs; macOS.
+- AI Usage reads local logs only (provider `ai_usage`). Terminal and Mirror are a GJS helper process
+  (`gnome/extension/popup/dockplus-popup.js`) the island pins under the pill (`popup-window.ts`).
+- Not yet: COSMIC versions of the new tabs and signs; macOS.

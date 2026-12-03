@@ -24,6 +24,9 @@ await build({
     logLevel: 'warning',
 });
 copyFileSync('metadata.json', 'dist/metadata.json');
+// Terminal / Mirror windows run as their own GJS process (VTE and the camera cannot live in the shell).
+mkdirSync('dist/popup', { recursive: true });
+copyFileSync('popup/dockplus-popup.js', 'dist/popup/dockplus-popup.js');
 writeFileSync('dist/stylesheet.css', readFileSync('src/gen/tokens.css', 'utf8') + '\n' + readFileSync('src/stylesheet.css', 'utf8'));
 const schema = 'org.gnome.shell.extensions.dockplus.gschema.xml';
 const tiles = 'org.gnome.shell.extensions.dockplus.tiles.gschema.xml'; // generated from catalog/tiles-actions.toml

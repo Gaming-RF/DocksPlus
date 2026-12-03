@@ -19,10 +19,18 @@ export interface TabHost {
 /** Collects unsubscribe functions and GLib sources; call `clear()` in destroy(). */
 export class Subs {
     private readonly offs: (() => void)[] = [];
+    private alive = true;
     add(off: () => void): void {
         this.offs.push(off);
     }
+    /** Wraps a reply handler so it does nothing once the tab is gone (replies can land after destroy). */
+    guard<T>(f: (v: T) => void): (v: T) => void {
+        return v => {
+            if (this.alive) f(v);
+        };
+    }
     clear(): void {
+        this.alive = false;
         this.offs.splice(0).forEach(off => off());
     }
 }

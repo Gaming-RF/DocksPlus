@@ -382,6 +382,20 @@ export interface DevicesSample {
     devices: DeviceBattery[];
 }
 
+export interface AiTool {
+    id: string;
+    name: string;
+    today_tokens: number;
+    today_messages: number;
+    window_tokens: number;
+    last_used_ms: number | null;
+    model: string;
+}
+
+export interface AiUsageSample {
+    tools: AiTool[];
+}
+
 export interface Download {
     name: string;
     path: string;
@@ -791,4 +805,5 @@ export interface Events {
     'lyrics.changed': Lyrics;
     'provider.devices': DevicesSample;
     'provider.downloads': DownloadsSample;
+    'provider.ai_usage': AiUsageSample;
 }

@@ -49,7 +49,7 @@ export class ColourPickerTab implements Tab {
         this.actor.add_child(label('Recent', 'dp-island-tab-name'));
         this.actor.add_child(this.grid);
         this.subs.add(core.on('colour.recent', ({ colours }) => this.show(colours)));
-        core.api.colourRecent().then(c => this.show(c)).catch(logError);
+        core.api.colourRecent().then(this.subs.guard(c => this.show(c))).catch(logError);
     }
 
     private show(colours: string[]): void {

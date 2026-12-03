@@ -125,6 +125,7 @@ export class FolderCard implements CardContent {
     readonly actor = new St.BoxLayout({ vertical: true, style_class: 'dp-dock-folder-card' });
     private readonly search = new St.Entry({ hint_text: 'Search…', style_class: 'dp-dock-search', can_focus: true });
     private readonly list = new St.BoxLayout({ vertical: true, style_class: 'dp-dock-file-list' });
+    private gone = false;
 
     constructor(private readonly core: CoreClient, private readonly id: string, private readonly path: string, private readonly done: () => void,
         host: { takeKeyboard(a: Clutter.Actor): void }, withSearch = true) {
@@ -146,8 +147,8 @@ export class FolderCard implements CardContent {
 
     private load(): void {
         this.core.api.folderRecent({ path: this.id, query: this.search.text, limit: CARD_LIMIT })
-            .then(l => this.draw(l))
-            .catch(e => this.draw([], String(e)));
+            .then(l => { if (!this.gone) this.draw(l); })
+            .catch(e => { if (!this.gone) this.draw([], String(e)); });
     }
 
     private draw(list: FileEntry[], error = ''): void {
@@ -177,6 +178,7 @@ export class FolderCard implements CardContent {
     }
 
     destroy(): void {
+        this.gone = true;
         this.actor.destroy();
     }
 }

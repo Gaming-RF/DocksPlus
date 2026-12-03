@@ -41,7 +41,7 @@ export class ShelfTab implements Tab {
         this.actor.add_child(top);
         this.actor.add_child(scroll);
         this.subs.add(core.on('shelf.changed', ({ items }) => this.show(items)));
-        core.api.shelfList().then(l => this.show(l)).catch(logError);
+        core.api.shelfList().then(this.subs.guard(l => this.show(l))).catch(logError);
     }
 
     private show(items: ShelfItem[]): void {

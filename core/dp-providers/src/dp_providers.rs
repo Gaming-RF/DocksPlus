@@ -1,5 +1,6 @@
 //! dp-providers: read-only data providers (catalog/providers.toml). Each one turns OS readings into a JSON sample.
 
+pub mod ai_usage;
 pub mod battery;
 pub mod cpu;
 pub mod devices;
@@ -32,6 +33,7 @@ pub const IMPLEMENTED: &[&str] = &[
     "battery",
     "devices",
     "downloads",
+    "ai_usage",
 ];
 
 pub fn build(id: &str) -> Option<Box<dyn Provider>> {
@@ -43,6 +45,7 @@ pub fn build(id: &str) -> Option<Box<dyn Provider>> {
         "net" => Box::new(net::Net::default()),
         "battery" => Box::new(battery::Battery),
         "devices" => Box::new(devices::Devices::default()),
+        "ai_usage" => Box::new(ai_usage::AiUsage::default()),
         "downloads" => Box::new(downloads::Downloads::default()),
         _ => return None,
     })

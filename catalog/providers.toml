@@ -29,4 +29,5 @@ provider = [
 ]
 
 # AI usage adapters: core/dp-providers/src/ai_usage/<id>.rs. Verify each against the tool's current version.
+# Built: claude_code (checked against Claude Code's logs, 2026-12), codex (written to its documented rollout format).
 ai_adapter = ["claude_code", "codex", "gemini_cli", "opencode", "copilot_cli", "droid"]

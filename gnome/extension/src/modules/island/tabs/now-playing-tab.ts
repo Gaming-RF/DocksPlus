@@ -51,7 +51,7 @@ export class NowPlayingTab implements Tab {
         for (const l of [this.title, this.artist]) l.clutter_text.ellipsize = 3;
 
         this.subs.add(core.on('media.changed', ({ now }) => this.show(now)));
-        core.api.mediaNow().then(n => this.show(n)).catch(logError);
+        core.api.mediaNow().then(this.subs.guard(n => this.show(n))).catch(logError);
         this.show(null);
     }
 

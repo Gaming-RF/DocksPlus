@@ -46,7 +46,7 @@ export class UpNextTab implements Tab {
     }
 
     private load(): void {
-        this.core.api.calendarUpcoming({ limit: 12 }).then(l => { this.events = l; this.draw(); }).catch(logError);
+        this.core.api.calendarUpcoming({ limit: 12 }).then(this.subs.guard(l => { this.events = l; this.draw(); })).catch(logError);
     }
 
     private draw(): void {

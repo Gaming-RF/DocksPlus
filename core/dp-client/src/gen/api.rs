@@ -436,6 +436,22 @@ pub struct DevicesSample {
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AiTool {
+    pub id: String,
+    pub name: String,
+    pub today_tokens: u64,
+    pub today_messages: u32,
+    pub window_tokens: u64,
+    pub last_used_ms: Option<i64>,
+    pub model: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AiUsageSample {
+    pub tools: Vec<AiTool>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Download {
     pub name: String,
     pub path: String,
@@ -984,6 +1000,7 @@ pub enum Event {
     LyricsChanged(Lyrics),
     ProviderDevices(DevicesSample),
     ProviderDownloads(DownloadsSample),
+    ProviderAiUsage(AiUsageSample),
 }
 
 impl Event {
@@ -1027,6 +1044,7 @@ impl Event {
             "lyrics.changed" => serde_json::from_str(payload).ok().map(Event::LyricsChanged),
             "provider.devices" => serde_json::from_str(payload).ok().map(Event::ProviderDevices),
             "provider.downloads" => serde_json::from_str(payload).ok().map(Event::ProviderDownloads),
+            "provider.ai_usage" => serde_json::from_str(payload).ok().map(Event::ProviderAiUsage),
             _ => None,
         }
     }

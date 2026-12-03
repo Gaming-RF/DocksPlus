@@ -14,6 +14,9 @@ Phase 7 gate passes (scroll measured). Phase 8 passes on synthetic spoofs; real 
   Signs: mic / camera / screen-recording dots while in use, connection lost and back, Do Not Disturb changes.
   Core: `shelf.*`, `awake.*`, `colour.*`, `calendar.*`, `lyrics.now`; providers `devices`, `downloads`. e2e builds
   every island tab once in the headless shell (`DOCKPLUS_E2E_TABS`) and checks the meeting activity.
+- Island (GNOME) has all 17 tabs: AI Usage (provider `ai_usage`: Claude Code and Codex local logs, today and the
+  last 5 hours), Terminal and Mirror (a GJS + GTK 4 helper, `popup/dockplus-popup.js`, VTE / GStreamer camera,
+  pinned under the island; needs gjs + gir1.2-vte-3.91, the mirror gstreamer1.0-gtk4). e2e opens the terminal.
 - GNOME Extensions app has a Settings button (`prefs.js` opens DockPlus Settings). Tiles: centre half is
   Ctrl+Alt+Shift+C ("C" alone stays place-centre).
 - DockPlus Settings (`gnome/settings-app`, GTK 4 + libadwaita, GNOME and COSMIC): one window with General (starting
@@ -119,8 +122,8 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 1b. Phase 4 gate on GNOME: dock idle CPU (gnome-shell) with the dock shown; dash back after disable / shell restart.
 2. COSMIC: `just install-cosmic`, log out/in (island autostarts), check pill, hover, tabs, Notes keyboard.
 3. Phase 3 gate: check focus on GNOME (typing in a window while hovering / opening the island never loses keys).
-4. Island tabs still to build: Terminal, AI Usage, Mirror (GNOME); on a real GNOME desktop try Lyrics, Color
-   Picker, Keep Awake (does the screen stay on?), Up Next with a real calendar, and the mic / recording dots.
+4. Island on a real GNOME desktop: Lyrics, Color Picker, Keep Awake (does the screen stay on?), Up Next with a real
+   calendar, mic / recording dots, Terminal typing, Mirror with a webcam (Ubuntu 24.04 lacks gstreamer1.0-gtk4).
 5. Phase 2 gate: real password-manager tests; clipboard open < 80 ms; 10k-item search < 30 ms in release.
 6. COSMIC clipboard: spike `ext-data-control-v1` + `dockplus clipboard open` shortcut.
 7. macOS (needs a Mac): phase 1 build, then menu bar, clipboard and the notch island against the same API.

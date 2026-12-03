@@ -8,8 +8,8 @@ URL:            https://github.com/Gaming-RF/DocksPlus
 Source0:        %{name}-%{version}.tar.gz
 BuildRequires:  cargo rust nodejs npm gtk4-devel libadwaita-devel glib2-devel
 Requires:       gtk4 >= 4.14 libadwaita >= 1.5 dbus
-Recommends:     gnome-shell >= 46
-Suggests:       howdy
+Recommends:     gnome-shell >= 46 gjs vte291-gtk4
+Suggests:       howdy gstreamer1-plugins-rs
 
 %global uuid dockplus@gaming-rf.github.io
 

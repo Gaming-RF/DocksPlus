@@ -33,7 +33,7 @@ export class TimerTab implements Tab {
         this.subs.add(core.on('timer.changed', put));
         this.subs.add(core.on('timer.finished', put));
         this.subs.add(core.on('timer.removed', ({ id }) => { this.timers.delete(id); this.draw(); }));
-        core.api.timerList().then(l => { l.forEach(t => this.timers.set(t.id, t)); this.draw(); }).catch(logError);
+        core.api.timerList().then(this.subs.guard(l => { l.forEach(t => this.timers.set(t.id, t)); this.draw(); })).catch(logError);
         const id = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => { this.draw(); return GLib.SOURCE_CONTINUE; });
         this.subs.add(() => GLib.source_remove(id));
         this.draw();

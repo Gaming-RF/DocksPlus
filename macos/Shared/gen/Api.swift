@@ -384,6 +384,20 @@ public struct DPDevicesSample: Codable, Equatable, Sendable {
     public let devices: [DPDeviceBattery]
 }
 
+public struct DPAiTool: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+    public let name: String
+    public let todayTokens: UInt64
+    public let todayMessages: UInt32
+    public let windowTokens: UInt64
+    public let lastUsedMs: Int64?
+    public let model: String
+}
+
+public struct DPAiUsageSample: Codable, Equatable, Sendable {
+    public let tools: [DPAiTool]
+}
+
 public struct DPDownload: Codable, Equatable, Sendable {
     public let name: String
     public let path: String
@@ -935,6 +949,7 @@ public enum DPEvent: Equatable, Sendable {
     case lyricsChanged(DPLyrics)
     case providerDevices(DPDevicesSample)
     case providerDownloads(DPDownloadsSample)
+    case providerAiUsage(DPAiUsageSample)
 
     /// nil for unknown topics (newer core) so old shells keep working.
     public static func decode(topic: String, payload: String) -> DPEvent? {
@@ -977,6 +992,7 @@ public enum DPEvent: Equatable, Sendable {
         case "lyrics.changed": return (try? dpDecoder.decode(DPLyrics.self, from: d)).map { .lyricsChanged($0) }
         case "provider.devices": return (try? dpDecoder.decode(DPDevicesSample.self, from: d)).map { .providerDevices($0) }
         case "provider.downloads": return (try? dpDecoder.decode(DPDownloadsSample.self, from: d)).map { .providerDownloads($0) }
+        case "provider.ai_usage": return (try? dpDecoder.decode(DPAiUsageSample.self, from: d)).map { .providerAiUsage($0) }
         default: return nil
         }
     }

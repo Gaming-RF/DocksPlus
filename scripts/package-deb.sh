@@ -35,8 +35,8 @@ Architecture: $ARCH
 Maintainer: DockPlus maintainers <noreply@users.noreply.github.com>
 Installed-Size: $SIZE
 Depends: libc6, libgtk-4-1 (>= 4.14), libadwaita-1-0 (>= 1.5), dbus-user-session
-Recommends: gnome-shell (>= 46)
-Suggests: howdy
+Recommends: gnome-shell (>= 46), gjs, gir1.2-vte-3.91
+Suggests: howdy, gir1.2-gstreamer-1.0, gstreamer1.0-gtk4
 Section: gnome
 Priority: optional
 Homepage: https://github.com/Gaming-RF/DocksPlus

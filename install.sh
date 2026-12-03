@@ -91,19 +91,19 @@ install_deps() {
     if have apt-get; then
         pkgs=(build-essential pkg-config curl libgtk-4-dev libadwaita-1-dev)
         [ "$desktop" = cosmic ] && pkgs+=(libxkbcommon-dev libwayland-dev libinput-dev libudev-dev libexpat1-dev libfontconfig-dev libfreetype-dev)
-        [ "$desktop" = gnome ] && pkgs+=(nodejs npm)
+        [ "$desktop" = gnome ] && pkgs+=(nodejs npm gjs gir1.2-vte-3.91)
         say "Installing build packages with apt (sudo)"
         sudo apt-get update && sudo apt-get install -y "${pkgs[@]}"
     elif have dnf; then
         pkgs=(gcc gcc-c++ make pkgconf-pkg-config curl gtk4-devel libadwaita-devel)
         [ "$desktop" = cosmic ] && pkgs+=(libxkbcommon-devel wayland-devel libinput-devel systemd-devel expat-devel fontconfig-devel freetype-devel)
-        [ "$desktop" = gnome ] && pkgs+=(nodejs npm)
+        [ "$desktop" = gnome ] && pkgs+=(nodejs npm gjs vte291-gtk4)
         say "Installing build packages with dnf (sudo)"
         sudo dnf install -y "${pkgs[@]}"
     elif have pacman; then
         pkgs=(base-devel pkgconf curl gtk4 libadwaita)
         [ "$desktop" = cosmic ] && pkgs+=(libxkbcommon wayland libinput systemd-libs expat fontconfig freetype2)
-        [ "$desktop" = gnome ] && pkgs+=(nodejs npm)
+        [ "$desktop" = gnome ] && pkgs+=(nodejs npm gjs vte4)
         say "Installing build packages with pacman (sudo)"
         sudo pacman -S --needed --noconfirm "${pkgs[@]}"
     else

@@ -7,6 +7,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import { CoreClient } from '../../core-client.js';
 import { ICONS, ISLAND_TABS } from '../../gen/catalog.js';
+import { AiUsageTab } from './tabs/ai-usage-tab.js';
 import { BatteryTab } from './tabs/battery-tab.js';
 import { ClipboardTab } from './tabs/clipboard-tab.js';
 import { ColourPickerTab } from './tabs/colour-picker-tab.js';
@@ -17,6 +18,7 @@ import { KeepAwakeTab } from './tabs/keep-awake-tab.js';
 import { LyricsTab } from './tabs/lyrics-tab.js';
 import { NotesTab } from './tabs/notes-tab.js';
 import { NowPlayingTab } from './tabs/now-playing-tab.js';
+import { PopupTab } from './tabs/popup-tab.js';
 import { ShelfTab } from './tabs/shelf-tab.js';
 import { StatsTab } from './tabs/stats-tab.js';
 import { Tab, TabHost } from './tabs/tab.js';
@@ -38,7 +40,10 @@ const BUILT: Record<string, { icon: string; build: (core: CoreClient, host: TabH
     clipboard: { icon: 'clipboard', build: (c, h) => new ClipboardTab(c, h) },
     notes: { icon: 'note', build: (c, h) => new NotesTab(c, h) },
     color_picker: { icon: 'colour', build: (c, h) => new ColourPickerTab(c, h) },
+    terminal: { icon: 'terminal', build: (_c, h) => new PopupTab('terminal', h) },
+    ai_usage: { icon: 'ai_usage', build: c => new AiUsageTab(c) },
     keep_awake: { icon: 'keep_awake', build: c => new KeepAwakeTab(c) },
+    mirror: { icon: 'mirror', build: (_c, h) => new PopupTab('mirror', h) },
     downloads: { icon: 'download', build: (c, h) => new DownloadsTab(c, h) },
     devices: { icon: 'devices', build: c => new DevicesTab(c) },
     stats: { icon: 'cpu', build: c => new StatsTab(c) },

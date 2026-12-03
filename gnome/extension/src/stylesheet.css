@@ -160,6 +160,8 @@
 .dp-island-lyric-now { font-size: 15pt; font-weight: bold; text-align: center; }
 .dp-island-lyric-dim { font-size: 11pt; color: rgba(255, 255, 255, 0.4); text-align: center; }
 .dp-island-lyric-plain { font-size: 10.5pt; color: rgba(255, 255, 255, 0.85); }
+.dp-island-ai { spacing: 12px; }
+.dp-island-ai-tool { spacing: 2px; }
 .dp-island-dots { spacing: 4px; }
 .dp-island-dot { width: 7px; height: 7px; border-radius: 4px; }
 .dp-island-dot-mic { background-color: #ff9f0a; }

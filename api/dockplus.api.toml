@@ -336,6 +336,18 @@ charging = "bool"
 [type.DevicesSample]
 devices = "[DeviceBattery]"
 
+[type.AiTool]
+id = "string"            # catalog/providers.toml ai_adapter id (claude_code, codex…)
+name = "string"
+today_tokens = "u64"     # input + output (+ cache writes); cache reads are not new work
+today_messages = "u32"   # model replies since local midnight
+window_tokens = "u64"    # last 5 hours (Claude's usage window)
+last_used_ms = "?i64"
+model = "string"         # model of the latest reply
+
+[type.AiUsageSample]
+tools = "[AiTool]"       # installed tools only (their log folder exists)
+
 [type.Download]
 name = "string"
 path = "string"
@@ -814,3 +826,6 @@ payload = "DevicesSample"
 
 [event."provider.downloads"]
 payload = "DownloadsSample"
+
+[event."provider.ai_usage"]
+payload = "AiUsageSample"

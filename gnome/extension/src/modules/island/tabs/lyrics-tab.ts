@@ -41,11 +41,11 @@ export class LyricsTab implements Tab {
         this.subs.add(core.on('lyrics.changed', l => this.show(l)));
         this.subs.add(core.on('media.changed', ({ now }) => { this.now = now; this.load(); }));
         this.subs.add(() => this.stopTick());
-        core.api.mediaNow().then(n => { this.now = n; this.load(); }).catch(logError);
+        core.api.mediaNow().then(this.subs.guard(n => { this.now = n; this.load(); })).catch(logError);
     }
 
     private load(): void {
-        this.core.api.lyricsNow().then(l => this.show(l)).catch(logError);
+        this.core.api.lyricsNow().then(this.subs.guard(l => this.show(l))).catch(logError);
     }
 
     private show(l: Lyrics): void {

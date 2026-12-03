@@ -34,7 +34,7 @@ export class HomeTab implements Tab {
         this.subs.add(core.on('provider.battery', b => { this.battery = b; this.drawSide(); }));
         this.subs.add(core.on('island.activities', ({ activities }) => { this.live = activities; this.drawSide(); }));
         core.api.providerWatch({ provider: 'battery', surface: SURFACE, on: true }).catch(logError);
-        core.api.islandActivities().then(a => { this.live = a; this.drawSide(); }).catch(logError);
+        core.api.islandActivities().then(this.subs.guard(a => { this.live = a; this.drawSide(); })).catch(logError);
         const id = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => { this.tick(); return GLib.SOURCE_CONTINUE; });
         this.subs.add(() => GLib.source_remove(id));
         this.tick();
