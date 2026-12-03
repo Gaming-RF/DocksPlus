@@ -9,7 +9,7 @@ trap 'rm -f "$TMP" "$MISSING"' EXIT
 
 purpose() { # first comment/heading line of a file, without the comment marker
     case "$1" in
-        *.json) echo "(data)"; return ;;
+        *.json | *.jsonl) echo "(data)"; return ;;
         *.md) sed -n 's/^# //p' "$1" | head -1; return ;;
         */Cargo.toml) d=$(sed -n 's/^description = "\(.*\)"/\1/p' "$1" | head -1)
             [ -n "$d" ] && { echo "$d"; return; } ;;
@@ -18,6 +18,7 @@ purpose() { # first comment/heading line of a file, without the comment marker
         s|^//! *||p; t
         s|^// *||p; t
         s|^/\* *\(.*\) \*/$|\1|p; t
+        s|^<!-- *\(.*\) -->$|\1|p; t
         s|^# *||p
     }' "$1" | grep -v '^!' | grep -v '^\[' | head -1
 }

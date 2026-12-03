@@ -1,0 +1,13 @@
+[Desktop Entry]
+# COSMIC panel applet entry for the DockPlus "network" menu bar item (catalog/menubar.toml).
+Type=Application
+Name=DockPlus Network
+Comment=Download and upload speed per interface
+Exec=dockplus-cosmic-applet network
+Icon=network-transmit-receive-symbolic
+Terminal=false
+NoDisplay=true
+Categories=COSMIC;
+Keywords=COSMIC;DockPlus;Network;Speed;Bandwidth;
+X-CosmicApplet=true
+X-OverflowPriority=10

@@ -1,0 +1,2 @@
+# Files with translatable strings (gettext domain "dockplus"); scripts/pot.sh rebuilds po/dockplus.pot from these.
+gnome/extension/src/welcome-dialog.ts

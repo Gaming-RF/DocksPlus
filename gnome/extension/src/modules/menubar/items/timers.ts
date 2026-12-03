@@ -20,14 +20,14 @@ export class TimersItem {
     private readonly offs: (() => void)[] = [];
     private tickId = 0;
 
-    constructor(private readonly core: CoreClient) {
+    constructor(private readonly core: CoreClient, position = 0) {
         this.button = new PanelMenu.Button(0.0, 'DockPlus Timers', false);
         const box = new St.BoxLayout({ style_class: 'panel-status-menu-box' });
         box.add_child(new St.Icon({ icon_name: 'alarm-symbolic', style_class: 'system-status-icon' }));
         this.label = new St.Label({ style_class: 'dp-timers-label', y_align: 2 /* Clutter.ActorAlign.CENTER */ });
         box.add_child(this.label);
         this.button.add_child(box);
-        Main.panel.addToStatusArea('dockplus-timers', this.button);
+        Main.panel.addToStatusArea('dockplus-timers', this.button, position, 'right');
 
         const put = (t: Timer) => { this.timers.set(t.id, t); this.refresh(); };
         this.offs.push(
@@ -105,9 +105,9 @@ export class TimersItem {
         for (const t of list) {
             const row = new PopupMenu.PopupMenuItem(rowText(t));
             const act = actionFor(t);
-            row.add_child(iconButton(act.icon, () => act.run(this.core, t)));
+            row.add_child(iconButton(act.icon, act.name, () => act.run(this.core, t)));
             if (t.state !== 'finished')
-                row.add_child(iconButton('window-close-symbolic', () => this.core.api.timerCancel({ id: t.id }).catch(logError)));
+                row.add_child(iconButton('window-close-symbolic', 'Cancel timer', () => this.core.api.timerCancel({ id: t.id }).catch(logError)));
             row.connect('activate', () => act.run(this.core, t));
             menu.addMenuItem(row);
             this.rows.set(t.id, row);
@@ -132,16 +132,17 @@ function rowText(t: Timer): string {
     return `${t.label}  ${left}${t.state === 'paused' ? ' (paused)' : ''}`;
 }
 
-function actionFor(t: Timer): { icon: string; run: (c: CoreClient, t: Timer) => void } {
+function actionFor(t: Timer): { icon: string; name: string; run: (c: CoreClient, t: Timer) => void } {
     switch (t.state) {
-    case 'running': return { icon: 'media-playback-pause-symbolic', run: (c, x) => void c.api.timerPause({ id: x.id }).catch(logError) };
-    case 'paused': return { icon: 'media-playback-start-symbolic', run: (c, x) => void c.api.timerResume({ id: x.id }).catch(logError) };
-    default: return { icon: 'object-select-symbolic', run: (c, x) => void c.api.timerDismiss({ id: x.id }).catch(logError) };
+    case 'running': return { icon: 'media-playback-pause-symbolic', name: 'Pause', run: (c, x) => void c.api.timerPause({ id: x.id }).catch(logError) };
+    case 'paused': return { icon: 'media-playback-start-symbolic', name: 'Resume', run: (c, x) => void c.api.timerResume({ id: x.id }).catch(logError) };
+    default: return { icon: 'object-select-symbolic', name: 'Dismiss', run: (c, x) => void c.api.timerDismiss({ id: x.id }).catch(logError) };
     }
 }
 
-function iconButton(icon: string, onClick: () => void): St.Button {
-    const b = new St.Button({ style_class: 'dp-icon-button', child: new St.Icon({ icon_name: icon, icon_size: 14 }) });
+/** Icon-only button; `name` is what screen readers say. */
+function iconButton(icon: string, name: string, onClick: () => void): St.Button {
+    const b = new St.Button({ style_class: 'dp-icon-button', accessible_name: name, child: new St.Icon({ icon_name: icon, icon_size: 14 }) });
     b.connect('clicked', () => { onClick(); return false; });
     return b;
 }

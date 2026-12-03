@@ -3,7 +3,7 @@
 #   Linux: D-Bus org.dockplus.Core1 at /org/dockplus/Core1 (core/dp-daemon)
 #   macOS: UniFFI Core.call / Core.subscribe (core/dp-ffi)
 # `just gen` writes typed clients from this file into gen/ folders. Bump `version` on breaking change.
-# Types: string, bool, u32, u64, i64, <TypeName>, [<Type>] (list), ?<Type> (optional).
+# Types: string, bool, u32, u64, i64, f64, <TypeName>, [<Type>] (list), ?<Type> (optional).
 
 version = 1
 
@@ -17,6 +17,287 @@ remaining_ms = "u64"     # exact while paused; at start/resume time while runnin
 started_by  = "string"   # surface id that started it
 ring_owner  = "?string"  # set on finish: the one surface that rings
 created_at_ms = "i64"
+
+[type.CpuSample]
+usage = "f64"            # 0-100, all cores
+cores = "[f64]"          # 0-100 per core
+load1 = "f64"
+
+[type.MemorySample]
+total_bytes = "u64"
+used_bytes = "u64"       # total - available
+available_bytes = "u64"
+swap_total_bytes = "u64"
+swap_used_bytes = "u64"
+pressure = "?f64"        # PSI some avg10 (%); null without PSI
+
+[type.Proc]
+pid = "u32"
+name = "string"
+cpu = "f64"              # % of one core
+memory_bytes = "u64"
+
+[type.ProcessesSample]
+top_cpu = "[Proc]"
+top_memory = "[Proc]"
+
+[type.Volume]
+mount = "string"
+device = "string"
+total_bytes = "u64"
+free_bytes = "u64"
+
+[type.DiskSample]
+volumes = "[Volume]"     # "/" first
+read_bps = "u64"
+write_bps = "u64"
+
+[type.NetIface]
+name = "string"
+rx_bps = "u64"
+tx_bps = "u64"
+
+[type.NetSample]
+rx_bps = "u64"
+tx_bps = "u64"
+interfaces = "[NetIface]"
+
+[type.ClipItem]
+id = "string"
+kind = "string"          # text | link | image | file | colour | code
+title = "string"         # first line / file name; masked label for secrets is the shell's job
+text = "string"          # full text ("" for images); secrets included: mask on screen
+files = "[string]"       # absolute paths (kind = file)
+blob = "?string"         # image file path (PNG) on this machine
+width = "u32"            # image size, 0 otherwise
+height = "u32"
+bytes = "u64"            # content size
+source_app = "string"
+copied_at_ms = "i64"     # last copy (a duplicate copy moves it to the top)
+pinboard = "?string"     # Pinboard id when pinned
+secret = "?string"       # otp | card | key | token: mask it; it is forgotten at expires_at_ms
+expires_at_ms = "?i64"
+
+[type.ClipState]
+paused_until_ms = "?i64" # set while capture is paused
+count = "u32"
+
+[type.Pinboard]
+id = "string"
+name = "string"
+colour = "string"        # hex
+symbol = "string"        # logical icon name (catalog/icons.toml)
+
+[type.Transform]
+id = "string"
+name = "string"
+
+[type.ModuleState]
+id = "string"            # catalog/modules.toml
+on = "bool"
+
+[type.BatterySample]
+present = "bool"         # false on desktops (accessory batteries are the devices provider's)
+percent = "f64"
+state = "string"         # charging | discharging | full | not_charging | unknown
+on_ac = "bool"
+time_to_empty_s = "?u64"
+time_to_full_s = "?u64"
+
+[type.NowPlaying]
+player = "string"        # MPRIS bus name (Linux) / bundle id (macOS)
+app = "string"           # player's display name
+title = "string"
+artist = "string"
+album = "string"
+art_path = "?string"     # local image file only (remote art is never fetched)
+length_ms = "u64"        # 0 = unknown (streams)
+position_ms = "u64"      # at position_at_ms; while playing, clients draw position + (now - position_at_ms)
+position_at_ms = "i64"
+playing = "bool"
+can_next = "bool"
+can_prev = "bool"
+can_seek = "bool"
+
+[type.Activity]
+kind = "string"          # timer | now_playing | charging (catalog/island-tabs.toml activity_priority)
+id = "string"            # timer id, player, or "battery"
+title = "string"
+detail = "string"
+icon = "string"          # logical icon (catalog/icons.toml)
+ends_at_ms = "?i64"      # timers: count down to this
+percent = "?f64"         # charging level
+
+[type.IslandState]
+tabs = "[string]"        # shown tabs in catalog order (catalog/island-tabs.toml)
+set = "?string"          # last applied set; null once tabs were changed by hand
+signs = "[string]"       # little signs that are on (mic_camera is always on)
+
+[type.Note]
+id = "string"
+body = "string"          # Markdown
+created_at_ms = "i64"
+updated_at_ms = "i64"
+
+[type.DockItem]
+kind = "string"          # app | widget | folder | separator
+id = "string"            # app: desktop file id; widget: catalog/widgets.toml id; folder: absolute path or "downloads"
+
+[type.DockSettings]
+position = "string"      # bottom | left | right
+size = "u32"             # icon size in px (32-96)
+magnify = "f64"          # 1.0 = off, up to 2.0
+autohide = "bool"
+animation = "string"     # genie | scale | none (app open)
+indicators = "bool"      # running dots
+recents = "bool"         # show recently used apps that are not pinned
+recent_count = "u32"
+overflow = "string"      # pages | stack
+
+[type.DockState]
+items = "[DockItem]"     # in order
+settings = "DockSettings"
+recents = "[string]"     # app ids, newest first (pinned ones included; shells skip them)
+apps_seeded = "bool"     # false until a shell has put the platform's favourite apps in
+starter = "?string"      # last applied starter dock (catalog/presets/<id>.json)
+
+[type.FileEntry]
+name = "string"
+path = "string"
+bytes = "u64"
+modified_ms = "i64"
+kind = "string"          # folder | image | video | audio | document | archive | code | other
+partial = "bool"         # an unfinished download (.part, .crdownload, .download)
+
+[type.TileRect]
+x = "i64"                # global pixels (work areas and windows)
+y = "i64"
+w = "i64"
+h = "i64"
+
+[type.TilePlace]
+action = "string"        # the action actually used (after cycling / snap-area mapping)
+name = "string"          # "Left half", for the glass preview
+rect = "TileRect"
+monitor = "u32"          # index into the monitors that were sent
+
+[type.TileWindow]
+app = "string"           # app id (desktop file id or WM class)
+title = "string"
+rect = "TileRect"
+monitor = "string"       # display key (GNOME: connector + EDID serial)
+work = "TileRect"        # that display's work area then (to scale onto another display)
+
+[type.TileMonitor]
+key = "string"
+work = "TileRect"
+
+[type.TileZone]
+area = "string"          # left | right | top | bottom | top_left | top_right | bottom_left | bottom_right
+rect = "TileRect"        # pointer inside = that area (corners come first)
+
+[type.TileLayout]
+name = "string"
+windows = "[TileWindow]"
+
+[type.TilesState]
+snap = "bool"            # edge / corner drags snap windows
+layouts = "[TileLayout]"
+
+[type.PresetInfo]
+id = "string"            # catalog/presets/<id>.json
+name = "string"
+blurb = "string"
+modules = "[string]"
+
+[type.PresetState]
+first_run = "bool"       # no preset chosen yet: shells show the welcome
+current = "string"       # preset id, "keep" (first run skipped) or "" (first run)
+presets = "[PresetInfo]"
+
+[type.UnlockCheck]
+id = "string"            # howdy | ir_camera | pam_howdy | gate
+name = "string"
+ok = "bool"
+detail = "string"
+
+[type.UnlockState]
+on = "bool"              # modules.unlock (off by default)
+strictness = "string"    # relaxed | standard | strict
+ready = "bool"           # the lock screen may look for a face now
+blocked = "string"       # why not: off | no_matcher | first_password | reboot | failures | password_changed | unknown | setup
+blocked_text = "string"
+checks = "[UnlockCheck]" # Linux: Howdy doctor; empty on macOS
+
+[type.UnlockFrame]
+t_ms = "u64"
+points = "[f64]"         # 11 landmarks (dp_unlock::liveness::LANDMARKS) as x0, y0, x1, y1, ... in image pixels
+ir_face = "?bool"        # face seen in infrared (null = no IR camera)
+moire = "f64"            # 0..1 screen pixel-grid score
+glare = "f64"            # 0..1 even specular glare
+bezel = "bool"           # a screen edge around the face
+
+[type.UnlockStep]
+turn = "string"          # left | right (image coordinates)
+shown_ms = "u64"
+
+[type.UnlockVerdict]
+live = "bool"            # only true may unlock
+verdict = "string"       # live | spoof | unsure
+reason = "string"
+
+[type.WidgetOption]
+key = "string"           # e.g. offset (world clock, minutes from UTC), date (countdown), place (daylight "lat,lon"), folder, note, label
+value = "string"
+
+[type.WidgetInstance]
+id = "string"
+widget = "string"        # catalog/widgets.toml id (a desk widget)
+size = "string"          # S | M | L | XL (one of the widget's sizes)
+monitor = "u32"
+x = "i64"                # top-left, in px from the monitor's top-left
+y = "i64"
+options = "[WidgetOption]"
+
+[type.WidgetsState]
+appearance = "string"    # auto | light | dark | clear | tinted
+instances = "[WidgetInstance]"
+
+[type.WidgetDef]
+id = "string"
+name = "string"
+group = "string"
+sizes = "[string]"
+
+[type.WidgetCell]
+label = "string"
+mark = "u32"             # 0 normal, 1 dim, 2 today/accent, 3 filled
+
+[type.WidgetPalette]
+bg = "string"            # CSS colours
+fg = "string"
+dim = "string"
+accent = "string"
+blur = "bool"            # Clear / Tinted: blur what is behind
+
+[type.WidgetFace]
+id = "string"            # instance id
+widget = "string"
+size = "string"
+kind = "string"          # clock | figure | ring | bars | list | grid | image | text | unavailable
+title = "string"
+value = "string"
+detail = "string"
+progress = "?f64"        # 0-1 (clock: fraction of the day; moon: phase)
+lines = "[string]"
+bars = "[f64]"           # 0-1
+cells = "[WidgetCell]"
+cols = "u32"
+style = "string"         # clock: analog | digital | flip | minimal | numerals | modular | sky | day_night; ring: moon
+image = "?string"        # local file
+live = "bool"            # redraw every 2 s; else every minute
+needs = "[string]"       # providers to watch while shown
+palette = "?WidgetPalette"
 
 [type.Ok]
 ok = "bool"
@@ -49,6 +330,164 @@ doc = "A shell surface reports whether it is on screen; used for ring ownership 
 args = { surface = "string", visible = "bool" }
 returns = "Ok"
 
+[command."provider.watch"]
+doc = "Start (on) or stop watching a provider (catalog/providers.toml) for a surface; samples arrive as provider.<id> events. A surface going invisible drops its watches."
+args = { provider = "string", surface = "string", on = "bool" }
+returns = "Ok"
+
+[command."module.set"]
+doc = "Turn a module on or off. Off = its providers stop and shells remove its UI (they follow module.changed)."
+args = { id = "string", on = "bool" }
+returns = "ModuleState"
+
+[command."menubar.set_items"]
+doc = "Which menu bar items are shown, in order (ids from catalog/menubar.toml). Saved in settings."
+args = { items = "[string]" }
+returns = "[string]"
+
+[command."clipboard.add"]
+doc = "A shell saw a new copy. Returns null when it is not stored (paused, password manager, secret-marked, empty)."
+args = { text = "?string", files = "[string]", image_png_b64 = "?string", types = "[string]", source_app = "string" }
+returns = "?ClipItem"
+
+[command."clipboard.use"]
+doc = "The item was pasted or copied again: moves it to the top."
+args = { id = "string" }
+returns = "ClipItem"
+
+[command."clipboard.pin"]
+doc = "Pin to a pinboard (null unpins). Pinned items survive retention and clear."
+args = { id = "string", pinboard = "?string" }
+returns = "ClipItem"
+
+[command."clipboard.forget"]
+args = { id = "string" }
+returns = "Ok"
+
+[command."clipboard.clear"]
+doc = "Forget unpinned items copied in the last hour, today, or all. Returns how many went."
+args = { range = "string" }  # hour | today | all
+returns = "u32"
+
+[command."clipboard.pause"]
+doc = "Stop capturing until the given time (null resumes)."
+args = { until_ms = "?i64" }
+returns = "ClipState"
+
+[command."pinboard.create"]
+args = { name = "string", colour = "string", symbol = "string" }
+returns = "Pinboard"
+
+[command."pinboard.delete"]
+doc = "Delete a pinboard; its items stay, unpinned."
+args = { id = "string" }
+returns = "Ok"
+
+[command."media.control"]
+doc = "Control the current player. action: play | pause | toggle | next | prev | seek (position_ms)."
+args = { action = "string", position_ms = "?u64" }
+returns = "Ok"
+
+[command."island.set_tabs"]
+doc = "Which island tabs show (ids from catalog/island-tabs.toml); clears the set name."
+args = { tabs = "[string]" }
+returns = "IslandState"
+
+[command."island.apply_set"]
+doc = "Turn a set's tabs on and the rest off (everyday | developer | designer | student | minimal)."
+args = { set = "string" }
+returns = "IslandState"
+
+[command."island.set_sign"]
+doc = "Switch a little sign (catalog/island-tabs.toml sign) on or off; mic_camera cannot be turned off."
+args = { id = "string", on = "bool" }
+returns = "IslandState"
+
+[command."note.create"]
+args = { body = "string" }
+returns = "Note"
+
+[command."note.update"]
+doc = "Save a note's text (shells call it as the user types, debounced)."
+args = { id = "string", body = "string" }
+returns = "Note"
+
+[command."note.delete"]
+args = { id = "string" }
+returns = "Ok"
+
+[command."dock.set_items"]
+doc = "Replace the dock's items (order kept, duplicates dropped). Marks apps as seeded."
+args = { items = "[DockItem]" }
+returns = "DockState"
+
+[command."dock.set"]
+doc = "Change dock settings (values are clamped to their ranges)."
+args = { settings = "DockSettings" }
+returns = "DockState"
+
+[command."dock.apply_starter"]
+doc = "Replace the dock's widget tiles with a starter dock's (catalog/presets); apps and folders stay."
+args = { starter = "string" }
+returns = "DockState"
+
+[command."dock.app_opened"]
+doc = "A shell launched or focused an app: it moves to the front of recents."
+args = { app = "string" }
+returns = "Ok"
+
+[command."tiles.set"]
+doc = "Tiles settings (snap areas on/off)."
+args = { snap = "bool" }
+returns = "TilesState"
+
+[command."tiles.save_layout"]
+doc = "Save (or replace, by name) a layout: where each open window is."
+args = { layout = "TileLayout" }
+returns = "TilesState"
+
+[command."tiles.capture_layout"]
+doc = "Ask the shell to save where every window is now as a layout (it answers with tiles.save_layout)."
+args = { name = "string" }
+returns = "Ok"
+
+[command."tiles.restore_layout"]
+doc = "Ask the shell to put windows back as a saved layout (it reads tiles.layout_places). Closed apps are skipped."
+args = { name = "string" }
+returns = "Ok"
+
+[command."tiles.delete_layout"]
+args = { name = "string" }
+returns = "TilesState"
+
+[command."widgets.add"]
+doc = "Put a desktop widget on a monitor (the same widget may be added many times)."
+args = { widget = "string", size = "string", monitor = "u32", x = "i64", y = "i64" }
+returns = "WidgetInstance"
+
+[command."widgets.update"]
+doc = "Move, resize or change an instance's options (matched by id)."
+args = { instance = "WidgetInstance" }
+returns = "WidgetsState"
+
+[command."widgets.remove"]
+args = { id = "string" }
+returns = "WidgetsState"
+
+[command."widgets.set_appearance"]
+args = { appearance = "string" }
+returns = "WidgetsState"
+
+[command."preset.apply"]
+doc = "Apply a persona preset (modules, dock tiles, island set, menu bar; never face unlock). id keep = finish first run, change nothing."
+args = { id = "string" }
+returns = "PresetState"
+
+[command."unlock.set"]
+doc = "Face unlock strictness. On/off is module.set unlock (off by default); the password is never handled here."
+args = { strictness = "string" }
+returns = "UnlockState"
+
 # ---- queries ----
 
 [query."timer.list"]
@@ -58,6 +497,113 @@ returns = "[Timer]"
 [query."core.version"]
 args = {}
 returns = "u32"
+
+[query."module.list"]
+args = {}
+returns = "[ModuleState]"
+
+[query."menubar.items"]
+args = {}
+returns = "[string]"
+
+[query."clipboard.list"]
+doc = "Newest first, or best match first when query is set. filter: all | pinned | text | link | image | file | colour | code."
+args = { query = "string", filter = "string", limit = "u32" }
+returns = "[ClipItem]"
+
+[query."clipboard.state"]
+args = {}
+returns = "ClipState"
+
+[query."clipboard.transforms"]
+doc = "Transforms (catalog/clipboard.toml) that apply to the item, in menu order."
+args = { id = "string" }
+returns = "[Transform]"
+
+[query."clipboard.transform"]
+doc = "The item's text after a transform; the caller pastes it or saves it with clipboard.add."
+args = { id = "string", transform = "string" }
+returns = "string"
+
+[query."pinboard.list"]
+args = {}
+returns = "[Pinboard]"
+
+[query."media.now"]
+doc = "What the current player plays; null when no player has a track."
+args = {}
+returns = "?NowPlaying"
+
+[query."island.state"]
+args = {}
+returns = "IslandState"
+
+[query."island.activities"]
+doc = "Live activities, highest priority first; the compact island shows the first two."
+args = {}
+returns = "[Activity]"
+
+[query."note.list"]
+doc = "Most recently edited first."
+args = {}
+returns = "[Note]"
+
+[query."dock.state"]
+args = {}
+returns = "DockState"
+
+[query."folder.recent"]
+doc = "Newest entries of a folder (read-only, not recursive), optionally filtered by a name search. path \"downloads\" = the XDG download folder."
+args = { path = "string", query = "string", limit = "u32" }
+returns = "[FileEntry]"
+
+[query."tiles.place"]
+doc = "Where a window goes for an action (catalog/tiles-actions.toml), or for a snap area (left, top_right…) when area is set. previous = the last action on this window (repeats cycle). Null when it does not apply."
+args = { action = "string", area = "?string", window = "TileRect", monitors = "[TileRect]", monitor = "u32", pre_snap = "?TileRect", previous = "?string" }
+returns = "?TilePlace"
+
+[query."tiles.zones"]
+doc = "Snap areas of one display, for edge and corner drags (corners first)."
+args = { work = "TileRect", screen = "TileRect" }
+returns = "[TileZone]"
+
+[query."tiles.layout_places"]
+doc = "Where each window of a saved layout goes on the displays there are now (missing displays: scaled onto the first)."
+args = { name = "string", monitors = "[TileMonitor]" }
+returns = "[TileWindow]"
+
+[query."tiles.state"]
+args = {}
+returns = "TilesState"
+
+[query."widgets.state"]
+args = {}
+returns = "WidgetsState"
+
+[query."widgets.gallery"]
+doc = "Desktop widgets this platform can show, in catalog order."
+args = {}
+returns = "[WidgetDef]"
+
+[query."widgets.faces"]
+doc = "What every placed widget shows now. dark = the system is in dark mode (for appearance auto); utc_offset_min = local time zone."
+args = { dark = "bool", utc_offset_min = "i64" }
+returns = "[WidgetFace]"
+
+[query."preset.state"]
+doc = "First run done? Current preset and the list to choose from."
+args = {}
+returns = "PresetState"
+
+[query."unlock.state"]
+doc = "Face unlock: on, strictness, whether the lock screen may look now (from the PAM gate's status) and the Howdy doctor."
+args = {}
+returns = "UnlockState"
+
+[query."unlock.liveness"]
+doc = "Liveness verdict for a run of landmark frames (macOS matcher; spoofs fail closed). steps = head-turn prompts shown."
+args = { frames = "[UnlockFrame]", strictness = "string", steps = "[UnlockStep]" }
+returns = "UnlockVerdict"
 
 # ---- events (pushed to every shell) ----
 
@@ -70,3 +616,85 @@ payload = { id = "string" }
 [event."timer.finished"]
 doc = "Only the surface named in ring_owner plays a sound; others show it silently."
 payload = "Timer"
+
+[event."provider.cpu"]
+payload = "CpuSample"
+
+[event."provider.memory"]
+payload = "MemorySample"
+
+[event."provider.processes"]
+payload = "ProcessesSample"
+
+[event."provider.disk"]
+payload = "DiskSample"
+
+[event."provider.net"]
+payload = "NetSample"
+
+[event."module.changed"]
+payload = "ModuleState"
+
+[event."menubar.items"]
+payload = { items = "[string]" }
+
+[event."clipboard.added"]
+doc = "New item, or an existing one copied again (it moved to the top)."
+payload = "ClipItem"
+
+[event."clipboard.changed"]
+payload = "ClipItem"
+
+[event."clipboard.removed"]
+payload = { id = "string" }
+
+[event."clipboard.cleared"]
+payload = { count = "u32" }
+
+[event."clipboard.state"]
+payload = "ClipState"
+
+[event."pinboard.changed"]
+payload = "Pinboard"
+
+[event."pinboard.removed"]
+payload = { id = "string" }
+
+[event."provider.battery"]
+payload = "BatterySample"
+
+[event."media.changed"]
+payload = { now = "?NowPlaying" }
+
+[event."island.state"]
+payload = "IslandState"
+
+[event."island.activities"]
+payload = { activities = "[Activity]" }
+
+[event."note.changed"]
+payload = "Note"
+
+[event."note.removed"]
+payload = { id = "string" }
+
+[event."dock.state"]
+payload = "DockState"
+
+[event."tiles.state"]
+payload = "TilesState"
+
+[event."tiles.capture"]
+payload = { name = "string" }
+
+[event."tiles.restore"]
+payload = { name = "string" }
+
+[event."widgets.state"]
+payload = "WidgetsState"
+
+[event."unlock.state"]
+payload = "UnlockState"
+
+[event."preset.state"]
+payload = "PresetState"

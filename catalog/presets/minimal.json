@@ -1,7 +1,15 @@
 {
   "id": "minimal",
-  "modules": ["island"],
+  "name": "Minimal",
+  "blurb": "Just the island, with music, timers and battery.",
+  "modules": [
+    "island"
+  ],
   "dock": [],
   "island_set": "minimal",
-  "menubar": ["now_playing", "timers", "battery"]
+  "menubar": [
+    "now_playing",
+    "timers",
+    "battery"
+  ]
 }

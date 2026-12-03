@@ -1,28 +1,125 @@
 # Status
 
-**Phase 1 — Foundation** (started 2026-12-02). Gate: a CLI timer appears and counts in the GNOME top bar,
-the COSMIC panel and a Mac test window; Unlock spike verdict written.
+**Phase 9 — Polish + release** (started 2026-12-02). Gate: clean install → working setup in under 2 minutes:
+`just clean-install` passes in ~6 s on the machine side (package → empty home → first run → preset → timer, dock,
+island, Files). The human side (log in, enable the extension, one click in the welcome) is still to be timed.
+Phase 7 gate passes (scroll measured). Phase 8 passes on synthetic spoofs; real props are open (see Next).
 
-## Done
-- Repo layout, catalogs (counts tested), plan split per module, agent docs, `just` recipes, file map.
-- `dp-core`: SQLite (WAL, migrations), event bus, timers (start/pause/resume/cancel/dismiss), scheduler
-  (sleeps to next deadline), ring ownership, settings TOML. 15 tests.
-- `dockplusd` (D-Bus `org.dockplus.Core1`), `dockplus` CLI, D-Bus activation + systemd user unit.
-- `dp-codegen`: typed TS + Swift clients and tokens; `dp-ffi` UniFFI Swift bindings generated.
-- GNOME extension: Timers top-bar item (countdown, menu with pause/resume/cancel, presets, ring).
-  `just e2e` passes in headless gnome-shell 46.
-- COSMIC (added 2026-12-02): `dp-client` (generated Rust D-Bus client) + Timers panel applet (libcosmic,
-  pinned rev). `just cosmic-smoke` passes: the applet boots under a headless compositor and claims its timer.
-- macOS: XcodeGen project, CoreStore, MenuBarExtra Timers + test window — **written, not compiled**.
+## Done (phase 9)
+- `./install.sh`: one-command install from a checkout on any Linux PC (detects GNOME / COSMIC; `--deps` installs
+  build packages via apt / dnf / pacman; `--cosmic-shell`, `--no-files`, `--uninstall [--purge]`). Run here on COSMIC.
+- Presets + first run: `preset.state` / `preset.apply` (modules, dock tiles, island set, menu bar; never face
+  unlock; `keep` = skip). GNOME welcome dialog on first run (closes when chosen anywhere); `dockplus preset`.
+- Accessibility: names on icon-only buttons (timer actions, island, Downloads files, welcome choices; dock and
+  island tabs had them); Reduce Animation turns dock magnification off (ease() already honours it).
+- l10n scaffold: `po/` (POTFILES, LINGUAS, dockplus.pot), `scripts/pot.sh`, gettext domain in metadata.json,
+  build.mjs compiles `po/*.po` into the extension. Welcome dialog strings are translatable; the rest is to do.
+- Packaging: `.deb` (built + checked here, 4.6 MB), rpm spec, Flathub manifest + AppStream metainfo (validated)
+  for Files, EGO zip, macOS signing / notarisation / Sparkle script + Sparkle in project.yml. `docs/release.md`.
+- CI `release` job: builds the packages and runs the clean-install gate. e2e checks first run.
+
+## Done (phase 8)
+- Gate: fails closed on every tested spoof (printed photo, phone screen, replayed video): pass on synthetic spoofs
+  (`cargo test -p dp-unlock --test spoofs`); off by default. Real spoofs on a real IR camera still to be tried.
+- `dp-unlock` (new crate): policy (off by default; off after reboot / 3 failures / password change), liveness
+  (flat-picture homography test, screen cues, IR, 3-turn challenge without IR), Howdy doctor, PAM gate binary.
+- Linux design (ADR 0006): Howdy matches, `dockplus-unlock-gate` in front of it on lock-screen services only,
+  IR camera required; manual install steps in `packaging/linux/pam/README.md` (never edits PAM itself).
+- API `unlock.state` / `unlock.set` / `unlock.liveness`; CLI `dockplus unlock` (doctor); GNOME runs in
+  `unlock-dialog`, stops every other module while locked, shows a status pill.
+
+## Done (phase 7)
+- `dp-files` (new crate, ADR 0005: the app links it, no daemon hop): listing + natural sort, folder sizes (hard links
+  once, cached), search index, Large Files, Duplicates (BLAKE3), batch rename planner, XDG trash, op queue where
+  copy / move / rename / trash / new folder are undoable (log survives restarts) and delete needs `confirmed`.
+- Gate tests: 10,000 entries list + sort; every op walked through undo or confirm; never overwrites.
+- `gnome/files-app` (gtk4-rs + libadwaita, GNOME and COSMIC): `dockplus-files`, sidebar, live folder sizes, search
+  everywhere, Ctrl+K palette from `catalog/files-commands.toml`, batch rename preview, Undo toasts, delete confirm.
+  `just files-smoke` (CI): 10,000 items shown in ~110 ms on GTK's headless Broadway backend, no GTK criticals;
+  scrolling all 10,000 rows: 0-1 of ~1,900 frames over 16.7 ms (avg ~6 ms work per frame). Gate: pass.
+
+## Done (phase 6)
+- `dp-widgets` (new crate): faces for all 56 desk widgets (33 with real data, 23 name the provider they need);
+  calendar maths, moon phase, sunrise/sunset without a date library; `catalog/words.toml` (word of the day).
+- Gate: snapshot test over every widget × size × appearance (125 widget-sizes × 4 looks) + palette contrast checks.
+- API: `widgets.add` / `update` / `remove` / `set_appearance` / `state` / `gallery` / `faces`; instances in settings.
+- GNOME: desktop cards under windows, "Add Widget" + "Widget Look" in the desktop menu, drag, size / remove menu.
+- COSMIC: `dockplus-cosmic-shell widgets` (Bottom-layer surface per widget, autostart entry).
+- e2e and cosmic smoke place widgets and check their providers get watched.
+
+## Done (phase 5)
+- `dp-tiles` (new crate): all 42 actions, cycles, display moves, snap zones; unit tests run every action on the
+  gate's 3 arrangements (single, laptop + offset big screen, landscape + portrait) and check halves/thirds never gap.
+- API: `tiles.place`, `tiles.zones`, `tiles.state` / `set`, layouts (`save` / `delete` / `capture` / `restore` /
+  `layout_places`, scaled onto missing displays). Codegen also writes the GNOME shortcut schema from the catalog.
+- GNOME Tiles (off by default; `dockplus call module.set '{"id":"tiles","on":true}'`): shortcuts, cycling, restore,
+  drag snaps with a glass preview, layouts via `dockplus call tiles.capture_layout '{"name":"desk"}'`.
+  Takes over mutter edge tiling + clashing shortcuts and gives them back on disable (e2e checks both ways).
+- COSMIC: still out of v1 (no protocol to move other apps' windows).
+
+## Done (phase 4)
+- API: `dock.state` / `set_items` / `set` / `apply_starter` / `app_opened`, `folder.recent`; types DockItem,
+  DockSettings, DockState, FileEntry. Starter docks are the `catalog/presets` dock lists.
+- GNOME dock: pinned apps (first run = GNOME favourites), running dots, recents, magnification, auto-hide,
+  right-click menu, Downloads tile + card, 8 widget tiles (click = quick job, hold = card). Overview dash hidden
+  while on, restored on disable (shell state only, so a crash or kill restores it too).
+- COSMIC dock: `dockplus-cosmic-shell dock` with apps from .desktop files (first run = COSMIC dock favourites;
+  12 of 13 on this machine resolve), Downloads card, 7 tiles. Never changes COSMIC's own dock settings.
+- e2e checks the GNOME dock seeded apps; cosmic smoke boots the dock. Perf unchanged (daemon ~0%, ~10 MB).
+
+## Done (phase 3)
+- API: battery provider, now playing (`media.now`, `media.control`, `media.changed`), live activities
+  (`island.activities`), island tabs / sets / signs, notes (`note.*`).
+- Core: `activities.rs` picks live activities by catalog priority and re-sends only on change; island settings;
+  Note object. `dp-media` (new): MPRIS over D-Bus signals, no polling; ignores the playerctld mirror; local art only.
+  Verified end to end against a fake MPRIS player on a private bus (detect, activity, play/pause, seek, player gone).
+- dp-providers: `battery` from /sys/class/power_supply (accessory batteries like a mouse are skipped).
+- GNOME: island pill in the top bar centre; hover 200 ms or click opens a black panel that grows out of it;
+  tabs Home, Now Playing, Timer, Battery, Notes, Stats (built on open, gone on close); compact shows two live
+  activities; signs: volume/brightness (replaces the OSD while on), Caps Lock. Typechecked + bundled; not run in a shell.
+- COSMIC: `dockplus-cosmic-shell island` (Overlay layer surface, autostart entry); tabs Home, Now Playing, Timer,
+  Notes. Builds, clippy clean; not yet seen on a COSMIC desktop.
+- Keyboard rule: only Notes, only after a click in its text (GNOME pushModal released by Esc / click outside / close;
+  COSMIC on-demand interactivity, back to none on close).
+- e2e (CI) checks the island watches battery and a timer becomes a live activity; cosmic smoke boots the island.
+- Perf: daemon with defaults + media listener = ~0% of one core, 9.7 MB.
+
+## Done (phase 2, gate checks open)
+MenuBar items (overview, cpu, memory, disk, network, timers) on GNOME + COSMIC; Clipboard on GNOME (capture,
+password-manager guard, secrets, search, transforms, pins); daemon drops a client's watches when it leaves the bus.
 
 ## Next
-1. On a Mac: `just mac`, fix build errors, check that the timer counts in the menu bar (gate half 2).
-2. Unlock spike on macOS 26: can a helper draw at `CGShieldingWindowLevel` and type into the lock screen? Write `docs/adr/0004-mac-unlock.md`.
-3. COSMIC: run `just install-cosmic` in a COSMIC session/VM, add the applet to the panel, confirm countdown + popup.
-4. CI: GitHub Actions for Linux (lint, test, e2e) is in `.github/workflows/ci.yml`; add a macOS job after step 1.
+0b. Release: time a real first install on a clean Ubuntu VM (log in, enable, pick a preset); try the rpm on Fedora;
+    run `scripts/release-mac.sh` on a Mac (untested); flatpak-builder the Files manifest (untested here).
+0a. Unlock: on a laptop with an IR camera + Howdy, follow packaging/linux/pam/README.md; try a photo and a phone.
+0. Files: `just install-files`, try rename / trash / Ctrl+Z on a real desktop (scrolling is measured in CI).
+1. CI: run `just e2e` and `just cosmic-smoke`; fix what the real shells show.
+1a. COSMIC: turn off COSMIC's dock (Settings > Desktop > Dock), `just install-cosmic`, log in again; check the dock.
+1d. Phase 6 on GNOME: right-click the desktop > Add Widget; drag, resize, Widget Look; check idle CPU with 6 widgets.
+1c. Phase 5 gate on GNOME: try every shortcut on 1, 2 and rotated displays; disable / kill the shell, check
+    edge tiling and Ctrl+Alt+arrow workspace keys are back.
+1b. Phase 4 gate on GNOME: dock idle CPU (gnome-shell) with the dock shown; dash back after disable / shell restart.
+2. COSMIC: `just install-cosmic`, log out/in (island autostarts), check pill, hover, tabs, Notes keyboard.
+3. Phase 3 gate: check focus on GNOME (typing in a window while hovering / opening the island never loses keys).
+4. Island tabs still to build: Lyrics, Up Next, Shelf, Clipboard, Terminal, AI Usage, Color Picker, Keep Awake,
+   Mirror, Downloads, Devices; activities: download, headphones, meeting; signs: mic/camera, connectivity,
+   screen recording, focus.
+5. Phase 2 gate: real password-manager tests; clipboard open < 80 ms; 10k-item search < 30 ms in release.
+6. COSMIC clipboard: spike `ext-data-control-v1` + `dockplus clipboard open` shortcut.
+7. macOS (needs a Mac): phase 1 build, then menu bar, clipboard and the notch island against the same API.
 
 ## Known gaps
-- Tile keys: the plan gave "C" to both centre-half and place-centre; centre-half is unassigned (catalog/tiles-actions.toml).
-- Preset contents are a first guess from the plan; review them in phase 9.
+- Widgets: 23 of 56 wait for providers; no gallery app or options UI (`dockplus call widgets.update`); COSMIC widgets
+  only on the active output and moved via the CLI; analog clocks are digital on COSMIC.
+- Tiles: no size picker, Todo mode, modifier drags or layout shortcuts yet; a crash leaves GNOME tiling off until
+  Tiles is next enabled or disabled (originals are kept in our settings).
+- Dock: no Genie, no settings UI (CLI: `dockplus call dock.set ...`), no overflow, no drag and drop; COSMIC dock has
+  no running dots or auto-hide yet; Ubuntu Dock (if on) shows next to ours on GNOME.
+- GNOME island hides with the top bar in full-screen apps; one island on the primary monitor only.
+- COSMIC island sits below the panel (respects its zone), not in it; no little signs on COSMIC yet.
+- Now playing art: local files only (players that give https art show a music icon; no network calls).
+- GNOME double-tap Super flashes the overview before the clipboard shows.
+- Clipboard keeps plain text only; no settings UI yet (use the CLI: `dockplus call island.apply_set '{"set":"developer"}'`).
+- Tile keys: "C" was given to both centre-half and place-centre; centre-half is unassigned (catalog/tiles-actions.toml).
 - COSMIC Tiles is out of v1 (no protocol to move other clients' windows); see docs/plan/cosmic.md.
-- No perf-budget CI job yet (phase 2, with the first providers).
+- Dev box (Pop!_OS COSMIC) has no `just`, Node or gnome-shell: run recipe commands directly; e2e runs in CI.

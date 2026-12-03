@@ -1,6 +1,7 @@
-// Bundles src/extension.ts -> dist/ and assembles a loadable extension folder (metadata + stylesheet).
+// Bundles src/extension.ts -> dist/ and assembles a loadable extension folder (metadata, stylesheet, compiled schemas, translations).
 import { build } from 'esbuild';
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 mkdirSync('dist', { recursive: true });
 await build({
@@ -14,4 +15,17 @@ await build({
 });
 copyFileSync('metadata.json', 'dist/metadata.json');
 writeFileSync('dist/stylesheet.css', readFileSync('src/gen/tokens.css', 'utf8') + '\n' + readFileSync('src/stylesheet.css', 'utf8'));
+const schema = 'org.gnome.shell.extensions.dockplus.gschema.xml';
+const tiles = 'org.gnome.shell.extensions.dockplus.tiles.gschema.xml'; // generated from catalog/tiles-actions.toml
+mkdirSync('dist/schemas', { recursive: true });
+copyFileSync(`schemas/${schema}`, `dist/schemas/${schema}`);
+copyFileSync(`src/gen/${tiles}`, `dist/schemas/${tiles}`);
+execFileSync('glib-compile-schemas', ['dist/schemas']);
+// Translations: ../../po/<lang>.po -> dist/locale/<lang>/LC_MESSAGES/dockplus.mo (gettext-domain in metadata.json).
+const po = '../../po';
+for (const f of existsSync(po) ? readdirSync(po).filter(n => n.endsWith('.po')) : []) {
+    const dir = `dist/locale/${f.slice(0, -3)}/LC_MESSAGES`;
+    mkdirSync(dir, { recursive: true });
+    execFileSync('msgfmt', ['-o', `${dir}/dockplus.mo`, `${po}/${f}`]);
+}
 console.log('built dist/');

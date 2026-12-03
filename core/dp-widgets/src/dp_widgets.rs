@@ -1,0 +1,236 @@
+//! dp-widgets: what each desktop widget shows (a Face: kind, text, bars, cells, palette) from plain inputs. Shells only draw faces.
+
+mod faces_day;
+mod faces_focus;
+mod faces_system;
+mod faces_time;
+pub mod time;
+
+use std::sync::OnceLock;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+/// A desktop widget from catalog/widgets.toml (entries with "desk").
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Def {
+    pub id: String,
+    pub name: String,
+    pub group: String,
+    #[serde(default)]
+    pub sizes: Vec<String>,
+    #[serde(default)]
+    pub surfaces: Vec<String>,
+    #[serde(default)]
+    pub os: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct Catalog {
+    widget: Vec<Def>,
+}
+
+/// Desktop widgets for an os ("linux" | "mac").
+pub fn desk(os: &str) -> Vec<&'static Def> {
+    static C: OnceLock<Catalog> = OnceLock::new();
+    let c = C.get_or_init(|| {
+        toml::from_str(include_str!("../../../catalog/widgets.toml")).expect("widgets.toml")
+    });
+    c.widget
+        .iter()
+        .filter(|w| {
+            w.surfaces.iter().any(|s| s == "desk")
+                && (w.os.is_empty() || w.os.iter().any(|o| o == os))
+        })
+        .collect()
+}
+
+pub const APPEARANCES: &[&str] = &["light", "dark", "clear", "tinted"];
+
+/// Matches `type.WidgetPalette`; colours are CSS strings.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Palette {
+    pub bg: String,
+    pub fg: String,
+    pub dim: String,
+    pub accent: String,
+    /// Clear / Tinted: blur what is behind (shells that cannot blur draw bg as is).
+    pub blur: bool,
+}
+
+pub fn palette(appearance: &str) -> Palette {
+    let p = |bg: &str, fg: &str, dim: &str, accent: &str, blur| Palette {
+        bg: bg.into(),
+        fg: fg.into(),
+        dim: dim.into(),
+        accent: accent.into(),
+        blur,
+    };
+    match appearance {
+        "light" => p(
+            "rgba(246,246,248,0.94)",
+            "#1c1c1e",
+            "#5f5f66",
+            "#0a63d1",
+            false,
+        ),
+        "clear" => p(
+            "rgba(20,20,24,0.30)",
+            "#ffffff",
+            "rgba(255,255,255,0.78)",
+            "#ffffff",
+            true,
+        ),
+        "tinted" => p(
+            "rgba(10,70,160,0.55)",
+            "#ffffff",
+            "rgba(255,255,255,0.80)",
+            "#9fd0ff",
+            true,
+        ),
+        _ => p(
+            "rgba(30,30,32,0.92)",
+            "#f5f5f7",
+            "#a1a1a8",
+            "#0A84FF",
+            false,
+        ),
+    }
+}
+
+/// One cell of a grid (calendar day, year dot). mark: 0 normal, 1 dim, 2 today/accent, 3 filled.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Cell {
+    pub label: String,
+    pub mark: u32,
+}
+
+/// Matches `type.WidgetFace` (id is the instance's, filled in by the core).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct Face {
+    pub id: String,
+    pub widget: String,
+    pub size: String,
+    /// clock | figure | ring | bars | list | grid | image | text | unavailable
+    pub kind: String,
+    pub title: String,
+    pub value: String,
+    pub detail: String,
+    pub progress: Option<f64>,
+    pub lines: Vec<String>,
+    pub bars: Vec<f64>,
+    pub cells: Vec<Cell>,
+    pub cols: u32,
+    /// clock: analog | digital | flip | minimal | numerals | modular | sky | day_night
+    pub style: String,
+    /// Local file to show (photo frame).
+    pub image: Option<String>,
+    /// Redraw every couple of seconds (live data); else once a minute.
+    pub live: bool,
+    /// Providers the shell must watch for this face.
+    pub needs: Vec<String>,
+    pub palette: Option<Palette>,
+}
+
+/// Everything a face may read. Samples are the API's JSON (BatterySample, CpuSample…).
+#[derive(Debug, Clone, Default)]
+pub struct Inputs {
+    pub now_ms: i64,
+    pub offset_min: i64,
+    pub samples: std::collections::BTreeMap<String, Value>,
+    pub timers: Vec<Value>,
+    pub notes: Vec<Value>,
+    pub media: Option<Value>,
+    /// Image files of a photo frame's folder (the core lists them).
+    pub photos: Vec<String>,
+}
+
+impl Inputs {
+    pub fn sample(&self, id: &str) -> Option<&Value> {
+        self.samples.get(id)
+    }
+}
+
+/// Instance options (city offset, countdown date, folder…).
+pub type Options = [(String, String)];
+
+pub fn opt<'a>(o: &'a Options, key: &str) -> Option<&'a str> {
+    o.iter()
+        .find(|(k, _)| k == key)
+        .map(|(_, v)| v.as_str())
+        .filter(|v| !v.is_empty())
+}
+
+/// How many rows / bars a size has room for.
+pub fn rows(size: &str) -> usize {
+    match size {
+        "S" => 3,
+        "M" => 4,
+        "L" => 9,
+        _ => 12,
+    }
+}
+
+/// Widgets whose data source is not built yet: why, so the face can say so.
+fn missing(widget: &str) -> Option<&'static str> {
+    Some(match widget {
+        "up_next" | "birthdays" => "Needs the calendar provider (not built yet)",
+        "focus_time" | "screen_time" | "screen_time_week" | "categories" | "breaks"
+        | "app_time" | "most_used" => "Needs the screen time provider (not built yet)",
+        "stopwatch" | "todo" => "Needs its shared object (not built yet)",
+        "lyrics" => "Needs lyrics (not built yet)",
+        "on_this_day" => "Needs photo dates (not built yet)",
+        "devices" => "Needs the devices provider (not built yet)",
+        "temp_fans" => "Needs the sensors provider (not built yet)",
+        "wifi" => "Needs the Wi-Fi provider (not built yet)",
+        "backups" => "Needs the backups provider (not built yet)",
+        "ai_usage" | "dev_servers" | "git" | "github" | "containers" | "endpoints"
+        | "gh_actions" | "gh_contrib" | "commands" | "reviews" => {
+            "Needs its developer provider (not built yet)"
+        }
+        _ => return None,
+    })
+}
+
+/// The face of one widget instance. Unknown widgets give None.
+pub fn face(widget: &str, size: &str, appearance: &str, o: &Options, i: &Inputs) -> Option<Face> {
+    let def = desk("linux")
+        .into_iter()
+        .chain(desk("mac"))
+        .find(|d| d.id == widget)?;
+    let mut f = match missing(widget) {
+        Some(why) => Face {
+            kind: "unavailable".into(),
+            detail: why.into(),
+            ..Face::default()
+        },
+        None => faces_time::face(widget, size, o, i)
+            .or_else(|| faces_day::face(widget, size, o, i))
+            .or_else(|| faces_focus::face(widget, size, o, i))
+            .or_else(|| faces_system::face(widget, size, o, i))?,
+    };
+    if f.title.is_empty() {
+        f.title = opt(o, "label").unwrap_or(&def.name).to_string();
+    }
+    f.widget = widget.into();
+    f.size = size.into();
+    f.palette = Some(palette(appearance));
+    Some(f)
+}
+
+pub(crate) fn pct(v: f64) -> String {
+    format!("{:.0}%", v)
+}
+
+pub(crate) fn bytes(b: f64) -> String {
+    match b {
+        b if b >= 1e12 => format!("{:.1} TB", b / 1e12),
+        b if b >= 1e9 => format!("{:.0} GB", b / 1e9),
+        b if b >= 1e6 => format!("{:.0} MB", b / 1e6),
+        b => format!("{:.0} kB", b / 1e3),
+    }
+}
+
+pub(crate) fn rate(bps: f64) -> String {
+    format!("{}/s", bytes(bps))
+}

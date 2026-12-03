@@ -31,3 +31,17 @@ Layouts keyed by CGDisplay UUID set; auto-restore on `didChangeScreenParametersN
 Every action correct on 3 display arrangements; built-in tiling restored on quit.
 
 **COSMIC:** not in v1 (cosmic-comp tiling; no window-move protocol). See `cosmic.md`.
+
+## Status (phase 5, started 2026-12-02)
+- Core: `dp-tiles` computes all 42 actions, cycles (left half -> two thirds -> one third), next/previous display
+  (keeps the share), snap zones and landscape/portrait snap maps; tested on the gate's 3 display arrangements.
+  API `tiles.place`, `tiles.zones`, layouts (`tiles.capture_layout` / `restore_layout` / `layout_places`).
+- GNOME: every action on Ctrl+Alt + catalog key (generated GSettings schema); repeat cycles; "restore" goes back to
+  the pre-snap size; edge/corner drags show a glass preview naming the target, Ctrl held skips; layouts saved and
+  restored by app (+ title), closed apps skipped. While on: mutter edge-tiling off and GNOME shortcuts that clash
+  (Ctrl+Alt+arrows = workspaces) removed; originals saved in our settings first and put back on disable (or at the
+  next enable after a crash). Typechecked + bundled; not yet run in a real shell (e2e checks the takeover/restore).
+- Not yet: size picker (mod+Space), Todo mode, modifier-drag move/resize, drag-away restores old size, layout
+  shortcuts + auto-restore on display plug-in, settings UI, Glide/Jump animation, macOS.
+- Display key on GNOME is size@position (no connector name in the shell's JS API), not connector + EDID.
+- Ubuntu binds Ctrl+Alt+T to the terminal (media keys, not freed): "last two thirds" may not fire there.

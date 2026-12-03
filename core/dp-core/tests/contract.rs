@@ -77,3 +77,51 @@ fn catalog_ids_unique() {
         assert_eq!(set.len(), ids.len(), "duplicate id in {rel}");
     }
 }
+
+fn type_fields(api: &toml::Value, name: &str) -> BTreeSet<String> {
+    api["type"][name]
+        .as_table()
+        .unwrap()
+        .keys()
+        .cloned()
+        .collect()
+}
+
+/// Each provider's sample has exactly the fields of `type.<Id>Sample`, and every provider event is declared.
+#[cfg(target_os = "linux")]
+#[test]
+fn provider_samples_match_api_types() {
+    let api = load("api/dockplus.api.toml");
+    for id in dp_providers::IMPLEMENTED {
+        let mut p = dp_providers::build(id).unwrap();
+        let mut v = p.sample();
+        if v.is_none() {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            v = p.sample();
+        }
+        let v = v.unwrap_or_else(|| panic!("{id} gave no sample"));
+        let keys: BTreeSet<String> = v.as_object().unwrap().keys().cloned().collect();
+        let pascal = id[..1].to_uppercase() + &id[1..];
+        assert_eq!(keys, type_fields(&api, &format!("{pascal}Sample")), "{id}");
+        let ev = &api["event"][format!("provider.{id}").as_str()];
+        assert_eq!(
+            ev["payload"].as_str(),
+            Some(format!("{pascal}Sample").as_str())
+        );
+    }
+}
+
+#[test]
+fn clip_item_matches_api_type() {
+    let mut s = dp_core::settings::Settings::default();
+    s.modules.insert("clipboard".into(), true);
+    let c = dp_core::Core::in_memory_with(s).unwrap();
+    let args = r#"{"text":"hi","files":[],"image_png_b64":null,"types":[],"source_app":"x"}"#;
+    let v: serde_json::Value =
+        serde_json::from_str(&c.call("clipboard.add", args).unwrap()).unwrap();
+    let keys: BTreeSet<String> = v.as_object().unwrap().keys().cloned().collect();
+    assert_eq!(
+        keys,
+        type_fields(&load("api/dockplus.api.toml"), "ClipItem")
+    );
+}

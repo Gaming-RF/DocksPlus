@@ -55,3 +55,7 @@ action = [
 
 # Repeating an action cycles through these.
 cycle = { left_half = ["left_half", "first_two_thirds", "first_third"], right_half = ["right_half", "last_two_thirds", "last_third"] }
+
+# Snap areas: dragging a window to an edge or corner snaps it to this action (any action id).
+snap_landscape = { left = "left_half", right = "right_half", top = "maximise", bottom = "bottom_half", top_left = "top_left", top_right = "top_right", bottom_left = "bottom_left", bottom_right = "bottom_right" }
+snap_portrait  = { left = "left_half", right = "right_half", top = "top_half", bottom = "bottom_half", top_left = "top_left", top_right = "top_right", bottom_left = "bottom_left", bottom_right = "bottom_right" }

@@ -34,3 +34,14 @@ Widget list: `catalog/widgets.toml` (entries with `dock` in `surfaces`).
 System dock always restored after quit, crash and kill; idle CPU < 0.5%.
 
 **COSMIC:** layer-shell dock; see `cosmic.md`.
+
+## Status (phase 4, started 2026-12-02)
+- Core: items, settings, starter docks (= presets), recents, folder listing.
+- GNOME: dock with struts (or auto-hide with an edge strip), pinned apps seeded from GNOME favourites, running dots,
+  running + recent unpinned apps after a separator, cosine magnification, right-click pin / new window / quit,
+  launch hop ("scale"), Downloads tile (FileMonitor, ring while downloading, hop when done, card by day with search),
+  tiles Clock, Timer, Now Playing, Battery, Note, Activity, Storage, Network (click = quick job, hold 350 ms = card).
+  Overview dash hidden while on. Not run in a real shell yet.
+- COSMIC: same items and tiles except Note; apps from .desktop files; first run takes COSMIC's dock favourites.
+- Not yet: Genie, settings UI with live preview, overflow pages / stack, drag and drop, the other 39 tiles,
+  running indicators on COSMIC, auto-hide on COSMIC, Ubuntu Dock detection on GNOME, macOS.

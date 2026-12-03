@@ -6,3 +6,4 @@ node_modules/
 *.xcworkspace/
 DerivedData/
 .DS_Store
+dist-pkg/

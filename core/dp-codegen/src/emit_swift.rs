@@ -19,6 +19,7 @@ fn ty(t: &str) -> String {
         "u32" => "UInt32".into(),
         "u64" => "UInt64".into(),
         "i64" => "Int64".into(),
+        "f64" => "Double".into(),
         named => format!("DP{named}"),
     }
 }

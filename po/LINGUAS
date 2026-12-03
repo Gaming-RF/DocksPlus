@@ -1,0 +1,1 @@
+# Languages with a po/<lang>.po file, one per line (none yet). Add one: msginit -i po/dockplus.pot -l de -o po/de.po

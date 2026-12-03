@@ -32,4 +32,11 @@ each DockPlus surface is its own libcosmic (iced, Rust) client of `dockplusd`, u
 
 ## Status
 Phase 1: Timers applet built; `just cosmic-smoke` boots it under a headless compositor and checks its
-D-Bus link. Not yet run inside a real cosmic-panel (needs a COSMIC session or VM).
+D-Bus link. Phase 2: Overview, CPU, Memory, Disk, Network applets (`dockplus-cosmic-applet <id>`, one .desktop
+each). Not yet run inside a real cosmic-panel. Clipboard on COSMIC still needs the data-control spike.
+Phase 3: Island = `dockplus-cosmic-shell island`, an Overlay layer surface anchored top-centre (below the panel),
+autostarted; builds and links to the core in the smoke test (gnome-shell has no layer-shell), not yet seen on COSMIC.
+Phase 4: Dock = `dockplus-cosmic-shell dock` (Top layer, exclusive zone); first run takes COSMIC's dock favourites.
+No running indicators yet (needs the toplevel-info spike); the user turns COSMIC's own dock off.
+Phase 6: Widgets = `dockplus-cosmic-shell widgets`, one Bottom-layer surface per instance on the active output;
+add / move via the CLI (no desktop menu hook); analog clocks drawn as digital time, rings as circular bars.

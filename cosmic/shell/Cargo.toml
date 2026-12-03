@@ -1,0 +1,19 @@
+[package]
+name = "dp-cosmic-shell"
+description = "COSMIC shell surfaces for DockPlus (phase 3: the Island) as layer-shell surfaces, via dockplusd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "dockplus-cosmic-shell"
+path = "src/main_shell.rs"
+
+[dependencies]
+dp-client.workspace = true
+libcosmic.workspace = true
+futures-util = "0.3"
+serde = "1"
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+tokio = { version = "1", features = ["time", "macros"] }

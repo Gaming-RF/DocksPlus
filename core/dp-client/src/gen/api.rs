@@ -18,6 +18,373 @@ pub struct Timer {
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CpuSample {
+    pub usage: f64,
+    pub cores: Vec<f64>,
+    pub load1: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct MemorySample {
+    pub total_bytes: u64,
+    pub used_bytes: u64,
+    pub available_bytes: u64,
+    pub swap_total_bytes: u64,
+    pub swap_used_bytes: u64,
+    pub pressure: Option<f64>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Proc {
+    pub pid: u32,
+    pub name: String,
+    pub cpu: f64,
+    pub memory_bytes: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ProcessesSample {
+    pub top_cpu: Vec<Proc>,
+    pub top_memory: Vec<Proc>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Volume {
+    pub mount: String,
+    pub device: String,
+    pub total_bytes: u64,
+    pub free_bytes: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DiskSample {
+    pub volumes: Vec<Volume>,
+    pub read_bps: u64,
+    pub write_bps: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct NetIface {
+    pub name: String,
+    pub rx_bps: u64,
+    pub tx_bps: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct NetSample {
+    pub rx_bps: u64,
+    pub tx_bps: u64,
+    pub interfaces: Vec<NetIface>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ClipItem {
+    pub id: String,
+    pub kind: String,
+    pub title: String,
+    pub text: String,
+    pub files: Vec<String>,
+    pub blob: Option<String>,
+    pub width: u32,
+    pub height: u32,
+    pub bytes: u64,
+    pub source_app: String,
+    pub copied_at_ms: i64,
+    pub pinboard: Option<String>,
+    pub secret: Option<String>,
+    pub expires_at_ms: Option<i64>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ClipState {
+    pub paused_until_ms: Option<i64>,
+    pub count: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Pinboard {
+    pub id: String,
+    pub name: String,
+    pub colour: String,
+    pub symbol: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Transform {
+    pub id: String,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ModuleState {
+    pub id: String,
+    pub on: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct BatterySample {
+    pub present: bool,
+    pub percent: f64,
+    pub state: String,
+    pub on_ac: bool,
+    pub time_to_empty_s: Option<u64>,
+    pub time_to_full_s: Option<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct NowPlaying {
+    pub player: String,
+    pub app: String,
+    pub title: String,
+    pub artist: String,
+    pub album: String,
+    pub art_path: Option<String>,
+    pub length_ms: u64,
+    pub position_ms: u64,
+    pub position_at_ms: i64,
+    pub playing: bool,
+    pub can_next: bool,
+    pub can_prev: bool,
+    pub can_seek: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Activity {
+    pub kind: String,
+    pub id: String,
+    pub title: String,
+    pub detail: String,
+    pub icon: String,
+    pub ends_at_ms: Option<i64>,
+    pub percent: Option<f64>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct IslandState {
+    pub tabs: Vec<String>,
+    pub set: Option<String>,
+    pub signs: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Note {
+    pub id: String,
+    pub body: String,
+    pub created_at_ms: i64,
+    pub updated_at_ms: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DockItem {
+    pub kind: String,
+    pub id: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DockSettings {
+    pub position: String,
+    pub size: u32,
+    pub magnify: f64,
+    pub autohide: bool,
+    pub animation: String,
+    pub indicators: bool,
+    pub recents: bool,
+    pub recent_count: u32,
+    pub overflow: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DockState {
+    pub items: Vec<DockItem>,
+    pub settings: DockSettings,
+    pub recents: Vec<String>,
+    pub apps_seeded: bool,
+    pub starter: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct FileEntry {
+    pub name: String,
+    pub path: String,
+    pub bytes: u64,
+    pub modified_ms: i64,
+    pub kind: String,
+    pub partial: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct TileRect {
+    pub x: i64,
+    pub y: i64,
+    pub w: i64,
+    pub h: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct TilePlace {
+    pub action: String,
+    pub name: String,
+    pub rect: TileRect,
+    pub monitor: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct TileWindow {
+    pub app: String,
+    pub title: String,
+    pub rect: TileRect,
+    pub monitor: String,
+    pub work: TileRect,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct TileMonitor {
+    pub key: String,
+    pub work: TileRect,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct TileZone {
+    pub area: String,
+    pub rect: TileRect,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct TileLayout {
+    pub name: String,
+    pub windows: Vec<TileWindow>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct TilesState {
+    pub snap: bool,
+    pub layouts: Vec<TileLayout>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PresetInfo {
+    pub id: String,
+    pub name: String,
+    pub blurb: String,
+    pub modules: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PresetState {
+    pub first_run: bool,
+    pub current: String,
+    pub presets: Vec<PresetInfo>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct UnlockCheck {
+    pub id: String,
+    pub name: String,
+    pub ok: bool,
+    pub detail: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct UnlockState {
+    pub on: bool,
+    pub strictness: String,
+    pub ready: bool,
+    pub blocked: String,
+    pub blocked_text: String,
+    pub checks: Vec<UnlockCheck>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct UnlockFrame {
+    pub t_ms: u64,
+    pub points: Vec<f64>,
+    pub ir_face: Option<bool>,
+    pub moire: f64,
+    pub glare: f64,
+    pub bezel: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct UnlockStep {
+    pub turn: String,
+    pub shown_ms: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct UnlockVerdict {
+    pub live: bool,
+    pub verdict: String,
+    pub reason: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct WidgetOption {
+    pub key: String,
+    pub value: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct WidgetInstance {
+    pub id: String,
+    pub widget: String,
+    pub size: String,
+    pub monitor: u32,
+    pub x: i64,
+    pub y: i64,
+    pub options: Vec<WidgetOption>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct WidgetsState {
+    pub appearance: String,
+    pub instances: Vec<WidgetInstance>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct WidgetDef {
+    pub id: String,
+    pub name: String,
+    pub group: String,
+    pub sizes: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct WidgetCell {
+    pub label: String,
+    pub mark: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct WidgetPalette {
+    pub bg: String,
+    pub fg: String,
+    pub dim: String,
+    pub accent: String,
+    pub blur: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct WidgetFace {
+    pub id: String,
+    pub widget: String,
+    pub size: String,
+    pub kind: String,
+    pub title: String,
+    pub value: String,
+    pub detail: String,
+    pub progress: Option<f64>,
+    pub lines: Vec<String>,
+    pub bars: Vec<f64>,
+    pub cells: Vec<WidgetCell>,
+    pub cols: u32,
+    pub style: String,
+    pub image: Option<String>,
+    pub live: bool,
+    pub needs: Vec<String>,
+    pub palette: Option<WidgetPalette>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Ok {
     pub ok: bool,
 }
@@ -27,39 +394,413 @@ pub struct TimerRemovedPayload {
     pub id: String,
 }
 
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct MenubarItemsPayload {
+    pub items: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ClipboardRemovedPayload {
+    pub id: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ClipboardClearedPayload {
+    pub count: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PinboardRemovedPayload {
+    pub id: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct MediaChangedPayload {
+    pub now: Option<NowPlaying>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct IslandActivitiesPayload {
+    pub activities: Vec<Activity>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct NoteRemovedPayload {
+    pub id: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct TilesCapturePayload {
+    pub name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct TilesRestorePayload {
+    pub name: String,
+}
+
 impl Client {
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn timer_start(&self, label: &str, duration_ms: u64, surface: &str) -> Result<Timer, Error> {
         self.call_typed("timer.start", serde_json::json!({ "label": label, "duration_ms": duration_ms, "surface": surface })).await
     }
 
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn timer_pause(&self, id: &str) -> Result<Timer, Error> {
         self.call_typed("timer.pause", serde_json::json!({ "id": id })).await
     }
 
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn timer_resume(&self, id: &str) -> Result<Timer, Error> {
         self.call_typed("timer.resume", serde_json::json!({ "id": id })).await
     }
 
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn timer_cancel(&self, id: &str) -> Result<Ok, Error> {
         self.call_typed("timer.cancel", serde_json::json!({ "id": id })).await
     }
 
     /// Remove a finished timer.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn timer_dismiss(&self, id: &str) -> Result<Ok, Error> {
         self.call_typed("timer.dismiss", serde_json::json!({ "id": id })).await
     }
 
     /// A shell surface reports whether it is on screen; used for ring ownership and provider subscriptions.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn surface_visible(&self, surface: &str, visible: bool) -> Result<Ok, Error> {
         self.call_typed("surface.visible", serde_json::json!({ "surface": surface, "visible": visible })).await
     }
 
+    /// Start (on) or stop watching a provider (catalog/providers.toml) for a surface; samples arrive as provider.<id> events. A surface going invisible drops its watches.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn provider_watch(&self, provider: &str, surface: &str, on: bool) -> Result<Ok, Error> {
+        self.call_typed("provider.watch", serde_json::json!({ "provider": provider, "surface": surface, "on": on })).await
+    }
+
+    /// Turn a module on or off. Off = its providers stop and shells remove its UI (they follow module.changed).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn module_set(&self, id: &str, on: bool) -> Result<ModuleState, Error> {
+        self.call_typed("module.set", serde_json::json!({ "id": id, "on": on })).await
+    }
+
+    /// Which menu bar items are shown, in order (ids from catalog/menubar.toml). Saved in settings.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn menubar_set_items(&self, items: Vec<String>) -> Result<Vec<String>, Error> {
+        self.call_typed("menubar.set_items", serde_json::json!({ "items": items })).await
+    }
+
+    /// A shell saw a new copy. Returns null when it is not stored (paused, password manager, secret-marked, empty).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn clipboard_add(&self, text: Option<String>, files: Vec<String>, image_png_b64: Option<String>, types: Vec<String>, source_app: &str) -> Result<Option<ClipItem>, Error> {
+        self.call_typed("clipboard.add", serde_json::json!({ "text": text, "files": files, "image_png_b64": image_png_b64, "types": types, "source_app": source_app })).await
+    }
+
+    /// The item was pasted or copied again: moves it to the top.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn clipboard_use(&self, id: &str) -> Result<ClipItem, Error> {
+        self.call_typed("clipboard.use", serde_json::json!({ "id": id })).await
+    }
+
+    /// Pin to a pinboard (null unpins). Pinned items survive retention and clear.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn clipboard_pin(&self, id: &str, pinboard: Option<String>) -> Result<ClipItem, Error> {
+        self.call_typed("clipboard.pin", serde_json::json!({ "id": id, "pinboard": pinboard })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn clipboard_forget(&self, id: &str) -> Result<Ok, Error> {
+        self.call_typed("clipboard.forget", serde_json::json!({ "id": id })).await
+    }
+
+    /// Forget unpinned items copied in the last hour, today, or all. Returns how many went.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn clipboard_clear(&self, range: &str) -> Result<u32, Error> {
+        self.call_typed("clipboard.clear", serde_json::json!({ "range": range })).await
+    }
+
+    /// Stop capturing until the given time (null resumes).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn clipboard_pause(&self, until_ms: Option<i64>) -> Result<ClipState, Error> {
+        self.call_typed("clipboard.pause", serde_json::json!({ "until_ms": until_ms })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn pinboard_create(&self, name: &str, colour: &str, symbol: &str) -> Result<Pinboard, Error> {
+        self.call_typed("pinboard.create", serde_json::json!({ "name": name, "colour": colour, "symbol": symbol })).await
+    }
+
+    /// Delete a pinboard; its items stay, unpinned.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn pinboard_delete(&self, id: &str) -> Result<Ok, Error> {
+        self.call_typed("pinboard.delete", serde_json::json!({ "id": id })).await
+    }
+
+    /// Control the current player. action: play | pause | toggle | next | prev | seek (position_ms).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn media_control(&self, action: &str, position_ms: Option<u64>) -> Result<Ok, Error> {
+        self.call_typed("media.control", serde_json::json!({ "action": action, "position_ms": position_ms })).await
+    }
+
+    /// Which island tabs show (ids from catalog/island-tabs.toml); clears the set name.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn island_set_tabs(&self, tabs: Vec<String>) -> Result<IslandState, Error> {
+        self.call_typed("island.set_tabs", serde_json::json!({ "tabs": tabs })).await
+    }
+
+    /// Turn a set's tabs on and the rest off (everyday | developer | designer | student | minimal).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn island_apply_set(&self, set: &str) -> Result<IslandState, Error> {
+        self.call_typed("island.apply_set", serde_json::json!({ "set": set })).await
+    }
+
+    /// Switch a little sign (catalog/island-tabs.toml sign) on or off; mic_camera cannot be turned off.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn island_set_sign(&self, id: &str, on: bool) -> Result<IslandState, Error> {
+        self.call_typed("island.set_sign", serde_json::json!({ "id": id, "on": on })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn note_create(&self, body: &str) -> Result<Note, Error> {
+        self.call_typed("note.create", serde_json::json!({ "body": body })).await
+    }
+
+    /// Save a note's text (shells call it as the user types, debounced).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn note_update(&self, id: &str, body: &str) -> Result<Note, Error> {
+        self.call_typed("note.update", serde_json::json!({ "id": id, "body": body })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn note_delete(&self, id: &str) -> Result<Ok, Error> {
+        self.call_typed("note.delete", serde_json::json!({ "id": id })).await
+    }
+
+    /// Replace the dock's items (order kept, duplicates dropped). Marks apps as seeded.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn dock_set_items(&self, items: Vec<DockItem>) -> Result<DockState, Error> {
+        self.call_typed("dock.set_items", serde_json::json!({ "items": items })).await
+    }
+
+    /// Change dock settings (values are clamped to their ranges).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn dock_set(&self, settings: DockSettings) -> Result<DockState, Error> {
+        self.call_typed("dock.set", serde_json::json!({ "settings": settings })).await
+    }
+
+    /// Replace the dock's widget tiles with a starter dock's (catalog/presets); apps and folders stay.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn dock_apply_starter(&self, starter: &str) -> Result<DockState, Error> {
+        self.call_typed("dock.apply_starter", serde_json::json!({ "starter": starter })).await
+    }
+
+    /// A shell launched or focused an app: it moves to the front of recents.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn dock_app_opened(&self, app: &str) -> Result<Ok, Error> {
+        self.call_typed("dock.app_opened", serde_json::json!({ "app": app })).await
+    }
+
+    /// Tiles settings (snap areas on/off).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn tiles_set(&self, snap: bool) -> Result<TilesState, Error> {
+        self.call_typed("tiles.set", serde_json::json!({ "snap": snap })).await
+    }
+
+    /// Save (or replace, by name) a layout: where each open window is.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn tiles_save_layout(&self, layout: TileLayout) -> Result<TilesState, Error> {
+        self.call_typed("tiles.save_layout", serde_json::json!({ "layout": layout })).await
+    }
+
+    /// Ask the shell to save where every window is now as a layout (it answers with tiles.save_layout).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn tiles_capture_layout(&self, name: &str) -> Result<Ok, Error> {
+        self.call_typed("tiles.capture_layout", serde_json::json!({ "name": name })).await
+    }
+
+    /// Ask the shell to put windows back as a saved layout (it reads tiles.layout_places). Closed apps are skipped.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn tiles_restore_layout(&self, name: &str) -> Result<Ok, Error> {
+        self.call_typed("tiles.restore_layout", serde_json::json!({ "name": name })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn tiles_delete_layout(&self, name: &str) -> Result<TilesState, Error> {
+        self.call_typed("tiles.delete_layout", serde_json::json!({ "name": name })).await
+    }
+
+    /// Put a desktop widget on a monitor (the same widget may be added many times).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn widgets_add(&self, widget: &str, size: &str, monitor: u32, x: i64, y: i64) -> Result<WidgetInstance, Error> {
+        self.call_typed("widgets.add", serde_json::json!({ "widget": widget, "size": size, "monitor": monitor, "x": x, "y": y })).await
+    }
+
+    /// Move, resize or change an instance's options (matched by id).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn widgets_update(&self, instance: WidgetInstance) -> Result<WidgetsState, Error> {
+        self.call_typed("widgets.update", serde_json::json!({ "instance": instance })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn widgets_remove(&self, id: &str) -> Result<WidgetsState, Error> {
+        self.call_typed("widgets.remove", serde_json::json!({ "id": id })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn widgets_set_appearance(&self, appearance: &str) -> Result<WidgetsState, Error> {
+        self.call_typed("widgets.set_appearance", serde_json::json!({ "appearance": appearance })).await
+    }
+
+    /// Apply a persona preset (modules, dock tiles, island set, menu bar; never face unlock). id keep = finish first run, change nothing.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn preset_apply(&self, id: &str) -> Result<PresetState, Error> {
+        self.call_typed("preset.apply", serde_json::json!({ "id": id })).await
+    }
+
+    /// Face unlock strictness. On/off is module.set unlock (off by default); the password is never handled here.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn unlock_set(&self, strictness: &str) -> Result<UnlockState, Error> {
+        self.call_typed("unlock.set", serde_json::json!({ "strictness": strictness })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn timer_list(&self) -> Result<Vec<Timer>, Error> {
         self.call_typed("timer.list", serde_json::json!({  })).await
     }
 
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn core_version(&self) -> Result<u32, Error> {
         self.call_typed("core.version", serde_json::json!({  })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn module_list(&self) -> Result<Vec<ModuleState>, Error> {
+        self.call_typed("module.list", serde_json::json!({  })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn menubar_items(&self) -> Result<Vec<String>, Error> {
+        self.call_typed("menubar.items", serde_json::json!({  })).await
+    }
+
+    /// Newest first, or best match first when query is set. filter: all | pinned | text | link | image | file | colour | code.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn clipboard_list(&self, query: &str, filter: &str, limit: u32) -> Result<Vec<ClipItem>, Error> {
+        self.call_typed("clipboard.list", serde_json::json!({ "query": query, "filter": filter, "limit": limit })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn clipboard_state(&self) -> Result<ClipState, Error> {
+        self.call_typed("clipboard.state", serde_json::json!({  })).await
+    }
+
+    /// Transforms (catalog/clipboard.toml) that apply to the item, in menu order.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn clipboard_transforms(&self, id: &str) -> Result<Vec<Transform>, Error> {
+        self.call_typed("clipboard.transforms", serde_json::json!({ "id": id })).await
+    }
+
+    /// The item's text after a transform; the caller pastes it or saves it with clipboard.add.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn clipboard_transform(&self, id: &str, transform: &str) -> Result<String, Error> {
+        self.call_typed("clipboard.transform", serde_json::json!({ "id": id, "transform": transform })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn pinboard_list(&self) -> Result<Vec<Pinboard>, Error> {
+        self.call_typed("pinboard.list", serde_json::json!({  })).await
+    }
+
+    /// What the current player plays; null when no player has a track.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn media_now(&self) -> Result<Option<NowPlaying>, Error> {
+        self.call_typed("media.now", serde_json::json!({  })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn island_state(&self) -> Result<IslandState, Error> {
+        self.call_typed("island.state", serde_json::json!({  })).await
+    }
+
+    /// Live activities, highest priority first; the compact island shows the first two.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn island_activities(&self) -> Result<Vec<Activity>, Error> {
+        self.call_typed("island.activities", serde_json::json!({  })).await
+    }
+
+    /// Most recently edited first.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn note_list(&self) -> Result<Vec<Note>, Error> {
+        self.call_typed("note.list", serde_json::json!({  })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn dock_state(&self) -> Result<DockState, Error> {
+        self.call_typed("dock.state", serde_json::json!({  })).await
+    }
+
+    /// Newest entries of a folder (read-only, not recursive), optionally filtered by a name search. path "downloads" = the XDG download folder.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn folder_recent(&self, path: &str, query: &str, limit: u32) -> Result<Vec<FileEntry>, Error> {
+        self.call_typed("folder.recent", serde_json::json!({ "path": path, "query": query, "limit": limit })).await
+    }
+
+    /// Where a window goes for an action (catalog/tiles-actions.toml), or for a snap area (left, top_right…) when area is set. previous = the last action on this window (repeats cycle). Null when it does not apply.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn tiles_place(&self, action: &str, area: Option<String>, window: TileRect, monitors: Vec<TileRect>, monitor: u32, pre_snap: Option<TileRect>, previous: Option<String>) -> Result<Option<TilePlace>, Error> {
+        self.call_typed("tiles.place", serde_json::json!({ "action": action, "area": area, "window": window, "monitors": monitors, "monitor": monitor, "pre_snap": pre_snap, "previous": previous })).await
+    }
+
+    /// Snap areas of one display, for edge and corner drags (corners first).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn tiles_zones(&self, work: TileRect, screen: TileRect) -> Result<Vec<TileZone>, Error> {
+        self.call_typed("tiles.zones", serde_json::json!({ "work": work, "screen": screen })).await
+    }
+
+    /// Where each window of a saved layout goes on the displays there are now (missing displays: scaled onto the first).
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn tiles_layout_places(&self, name: &str, monitors: Vec<TileMonitor>) -> Result<Vec<TileWindow>, Error> {
+        self.call_typed("tiles.layout_places", serde_json::json!({ "name": name, "monitors": monitors })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn tiles_state(&self) -> Result<TilesState, Error> {
+        self.call_typed("tiles.state", serde_json::json!({  })).await
+    }
+
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn widgets_state(&self) -> Result<WidgetsState, Error> {
+        self.call_typed("widgets.state", serde_json::json!({  })).await
+    }
+
+    /// Desktop widgets this platform can show, in catalog order.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn widgets_gallery(&self) -> Result<Vec<WidgetDef>, Error> {
+        self.call_typed("widgets.gallery", serde_json::json!({  })).await
+    }
+
+    /// What every placed widget shows now. dark = the system is in dark mode (for appearance auto); utc_offset_min = local time zone.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn widgets_faces(&self, dark: bool, utc_offset_min: i64) -> Result<Vec<WidgetFace>, Error> {
+        self.call_typed("widgets.faces", serde_json::json!({ "dark": dark, "utc_offset_min": utc_offset_min })).await
+    }
+
+    /// First run done? Current preset and the list to choose from.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn preset_state(&self) -> Result<PresetState, Error> {
+        self.call_typed("preset.state", serde_json::json!({  })).await
+    }
+
+    /// Face unlock: on, strictness, whether the lock screen may look now (from the PAM gate's status) and the Howdy doctor.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn unlock_state(&self) -> Result<UnlockState, Error> {
+        self.call_typed("unlock.state", serde_json::json!({  })).await
+    }
+
+    /// Liveness verdict for a run of landmark frames (macOS matcher; spoofs fail closed). steps = head-turn prompts shown.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn unlock_liveness(&self, frames: Vec<UnlockFrame>, strictness: &str, steps: Vec<UnlockStep>) -> Result<UnlockVerdict, Error> {
+        self.call_typed("unlock.liveness", serde_json::json!({ "frames": frames, "strictness": strictness, "steps": steps })).await
     }
 }
 
@@ -69,6 +810,34 @@ pub enum Event {
     TimerRemoved(TimerRemovedPayload),
     /// Only the surface named in ring_owner plays a sound; others show it silently.
     TimerFinished(Timer),
+    ProviderCpu(CpuSample),
+    ProviderMemory(MemorySample),
+    ProviderProcesses(ProcessesSample),
+    ProviderDisk(DiskSample),
+    ProviderNet(NetSample),
+    ModuleChanged(ModuleState),
+    MenubarItems(MenubarItemsPayload),
+    /// New item, or an existing one copied again (it moved to the top).
+    ClipboardAdded(ClipItem),
+    ClipboardChanged(ClipItem),
+    ClipboardRemoved(ClipboardRemovedPayload),
+    ClipboardCleared(ClipboardClearedPayload),
+    ClipboardState(ClipState),
+    PinboardChanged(Pinboard),
+    PinboardRemoved(PinboardRemovedPayload),
+    ProviderBattery(BatterySample),
+    MediaChanged(MediaChangedPayload),
+    IslandState(IslandState),
+    IslandActivities(IslandActivitiesPayload),
+    NoteChanged(Note),
+    NoteRemoved(NoteRemovedPayload),
+    DockState(DockState),
+    TilesState(TilesState),
+    TilesCapture(TilesCapturePayload),
+    TilesRestore(TilesRestorePayload),
+    WidgetsState(WidgetsState),
+    UnlockState(UnlockState),
+    PresetState(PresetState),
 }
 
 impl Event {
@@ -78,6 +847,33 @@ impl Event {
             "timer.changed" => serde_json::from_str(payload).ok().map(Event::TimerChanged),
             "timer.removed" => serde_json::from_str(payload).ok().map(Event::TimerRemoved),
             "timer.finished" => serde_json::from_str(payload).ok().map(Event::TimerFinished),
+            "provider.cpu" => serde_json::from_str(payload).ok().map(Event::ProviderCpu),
+            "provider.memory" => serde_json::from_str(payload).ok().map(Event::ProviderMemory),
+            "provider.processes" => serde_json::from_str(payload).ok().map(Event::ProviderProcesses),
+            "provider.disk" => serde_json::from_str(payload).ok().map(Event::ProviderDisk),
+            "provider.net" => serde_json::from_str(payload).ok().map(Event::ProviderNet),
+            "module.changed" => serde_json::from_str(payload).ok().map(Event::ModuleChanged),
+            "menubar.items" => serde_json::from_str(payload).ok().map(Event::MenubarItems),
+            "clipboard.added" => serde_json::from_str(payload).ok().map(Event::ClipboardAdded),
+            "clipboard.changed" => serde_json::from_str(payload).ok().map(Event::ClipboardChanged),
+            "clipboard.removed" => serde_json::from_str(payload).ok().map(Event::ClipboardRemoved),
+            "clipboard.cleared" => serde_json::from_str(payload).ok().map(Event::ClipboardCleared),
+            "clipboard.state" => serde_json::from_str(payload).ok().map(Event::ClipboardState),
+            "pinboard.changed" => serde_json::from_str(payload).ok().map(Event::PinboardChanged),
+            "pinboard.removed" => serde_json::from_str(payload).ok().map(Event::PinboardRemoved),
+            "provider.battery" => serde_json::from_str(payload).ok().map(Event::ProviderBattery),
+            "media.changed" => serde_json::from_str(payload).ok().map(Event::MediaChanged),
+            "island.state" => serde_json::from_str(payload).ok().map(Event::IslandState),
+            "island.activities" => serde_json::from_str(payload).ok().map(Event::IslandActivities),
+            "note.changed" => serde_json::from_str(payload).ok().map(Event::NoteChanged),
+            "note.removed" => serde_json::from_str(payload).ok().map(Event::NoteRemoved),
+            "dock.state" => serde_json::from_str(payload).ok().map(Event::DockState),
+            "tiles.state" => serde_json::from_str(payload).ok().map(Event::TilesState),
+            "tiles.capture" => serde_json::from_str(payload).ok().map(Event::TilesCapture),
+            "tiles.restore" => serde_json::from_str(payload).ok().map(Event::TilesRestore),
+            "widgets.state" => serde_json::from_str(payload).ok().map(Event::WidgetsState),
+            "unlock.state" => serde_json::from_str(payload).ok().map(Event::UnlockState),
+            "preset.state" => serde_json::from_str(payload).ok().map(Event::PresetState),
             _ => None,
         }
     }

@@ -10,7 +10,7 @@ use cosmic::widget::{self, button, icon, text, Column, Row};
 use cosmic::Element;
 use dp_client::{timer_format, Event, Timer};
 
-use crate::core_link::{self, CoreMsg, Link, SURFACE};
+use crate::core_link::{self, CoreMsg, Link, Plan, SURFACE};
 
 const APP_ID: &str = "io.github.gaming_rf.DockPlus.Timers";
 const PRESETS_MIN: [u64; 3] = [1, 5, 25];
@@ -146,7 +146,12 @@ impl cosmic::Application for TimersApplet {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        let mut subs = vec![core_link::subscription().map(Message::Core)];
+        let plan = Plan {
+            timers: true,
+            watch: &[],
+            watch_surface: SURFACE,
+        };
+        let mut subs = vec![core_link::subscription(plan).map(Message::Core)];
         // Tick once a second only while something is counting.
         if self.timers.iter().any(|t| t.state == "running") {
             subs.push(cosmic::iced::time::every(Duration::from_secs(1)).map(|_| Message::Tick));
@@ -167,7 +172,7 @@ impl cosmic::Application for TimersApplet {
                 self.timers.clear();
                 self.error = Some(why);
             }
-            Message::Core(CoreMsg::Event(ev)) => match ev {
+            Message::Core(CoreMsg::Event(ev)) => match *ev {
                 Event::TimerChanged(t) => self.upsert(t),
                 Event::TimerRemoved(p) => self.timers.retain(|t| t.id != p.id),
                 Event::TimerFinished(t) => {
@@ -177,6 +182,7 @@ impl cosmic::Application for TimersApplet {
                     }
                     self.upsert(t);
                 }
+                _ => {}
             },
             Message::Tick => {}
             Message::PopupClosed(id) => {

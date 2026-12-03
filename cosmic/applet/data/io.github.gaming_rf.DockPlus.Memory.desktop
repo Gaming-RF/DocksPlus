@@ -1,0 +1,13 @@
+[Desktop Entry]
+# COSMIC panel applet entry for the DockPlus "memory" menu bar item (catalog/menubar.toml).
+Type=Application
+Name=DockPlus Memory
+Comment=Memory use, swap, pressure and top processes
+Exec=dockplus-cosmic-applet memory
+Icon=media-flash-symbolic
+Terminal=false
+NoDisplay=true
+Categories=COSMIC;
+Keywords=COSMIC;DockPlus;Memory;RAM;Swap;
+X-CosmicApplet=true
+X-OverflowPriority=10

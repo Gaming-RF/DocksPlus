@@ -1,18 +1,48 @@
-//! API dispatch: method name + JSON args -> JSON reply + events. Mirrors api/dockplus.api.toml.
+//! API dispatch: method name + JSON args -> JSON reply + events. Routes to api_*.rs; mirrors api/dockplus.api.toml.
 
 use serde::de::DeserializeOwned;
-use serde::Deserialize;
 use serde_json::{json, Value};
 
 use crate::core::State;
 use crate::error::Error;
-use crate::objects::timer::{self, Timer, TimerState};
+use crate::{
+    api_clipboard, api_dock, api_island, api_preset, api_settings, api_tiles, api_timer,
+    api_unlock, api_widgets,
+};
+
+/// (topic, payload) pairs to emit after the state lock is released.
+pub(crate) type Events = Vec<(&'static str, Value)>;
 
 pub(crate) struct Outcome {
     pub reply: Value,
-    pub events: Vec<(&'static str, Value)>,
-    /// Timers changed: wake the scheduler to recompute its next deadline.
+    pub events: Events,
+    /// Timers or secret expiries changed: wake the scheduler to recompute its next deadline.
     pub reschedule: bool,
+    /// Provider watches changed: wake the hub.
+    pub wake_hub: bool,
+}
+
+impl Outcome {
+    pub fn reply(reply: Value) -> Self {
+        Outcome {
+            reply,
+            events: vec![],
+            reschedule: false,
+            wake_hub: false,
+        }
+    }
+
+    pub fn with(reply: Value, events: Events) -> Self {
+        Outcome {
+            events,
+            ..Outcome::reply(reply)
+        }
+    }
+
+    pub fn rescheduling(mut self) -> Self {
+        self.reschedule = true;
+        self
+    }
 }
 
 /// Every method dispatch() handles; a test checks this equals the api file.
@@ -22,41 +52,76 @@ pub const METHODS: &[&str] = &[
     "timer.resume",
     "timer.cancel",
     "timer.dismiss",
-    "surface.visible",
     "timer.list",
+    "surface.visible",
     "core.version",
+    "provider.watch",
+    "module.set",
+    "module.list",
+    "menubar.set_items",
+    "menubar.items",
+    "clipboard.add",
+    "clipboard.use",
+    "clipboard.pin",
+    "clipboard.forget",
+    "clipboard.clear",
+    "clipboard.pause",
+    "clipboard.list",
+    "clipboard.state",
+    "clipboard.transforms",
+    "clipboard.transform",
+    "pinboard.create",
+    "pinboard.delete",
+    "pinboard.list",
+    "media.control",
+    "media.now",
+    "island.set_tabs",
+    "island.apply_set",
+    "island.set_sign",
+    "island.state",
+    "island.activities",
+    "note.create",
+    "note.update",
+    "note.delete",
+    "note.list",
+    "dock.set_items",
+    "dock.set",
+    "dock.apply_starter",
+    "dock.app_opened",
+    "dock.state",
+    "folder.recent",
+    "tiles.set",
+    "tiles.save_layout",
+    "tiles.capture_layout",
+    "tiles.restore_layout",
+    "tiles.delete_layout",
+    "tiles.zones",
+    "tiles.layout_places",
+    "tiles.place",
+    "tiles.state",
+    "widgets.add",
+    "widgets.update",
+    "widgets.remove",
+    "widgets.set_appearance",
+    "widgets.state",
+    "widgets.gallery",
+    "widgets.faces",
+    "unlock.set",
+    "preset.state",
+    "preset.apply",
+    "unlock.state",
+    "unlock.liveness",
 ];
 
-#[derive(Deserialize)]
-struct Start {
-    label: String,
-    duration_ms: u64,
-    surface: String,
-}
-#[derive(Deserialize)]
-struct Id {
-    id: String,
-}
-#[derive(Deserialize)]
-struct Visible {
-    surface: String,
-    visible: bool,
-}
-
-fn parse<T: DeserializeOwned>(v: Value) -> Result<T, Error> {
+pub(crate) fn parse<T: DeserializeOwned>(v: Value) -> Result<T, Error> {
     serde_json::from_value(v).map_err(|e| Error::BadArgs(e.to_string()))
 }
 
-fn changed(t: &Timer) -> Outcome {
-    let v = serde_json::to_value(t).unwrap_or_default();
-    Outcome {
-        reply: v.clone(),
-        events: vec![("timer.changed", v)],
-        reschedule: true,
-    }
+pub(crate) fn to_json<T: serde::Serialize>(v: &T) -> Value {
+    serde_json::to_value(v).unwrap_or_default()
 }
 
-fn ok() -> Value {
+pub(crate) fn ok() -> Value {
     json!({ "ok": true })
 }
 
@@ -66,64 +131,19 @@ pub(crate) fn dispatch(
     args: Value,
     now: i64,
 ) -> Result<Outcome, Error> {
-    let db_out = match method {
-        "timer.start" => {
-            let a: Start = parse(args)?;
-            if a.duration_ms == 0 {
-                return Err(Error::BadArgs("duration_ms must be > 0".into()));
-            }
-            let t = Timer::start(st.new_id("t", now), a.label, a.duration_ms, a.surface, now);
-            timer::save(&st.store.db, &t)?;
-            changed(&t)
+    let area = method.split('.').next().unwrap_or("");
+    match area {
+        "timer" => api_timer::dispatch(st, method, args, now),
+        "clipboard" | "pinboard" => api_clipboard::dispatch(st, method, args, now),
+        "island" | "note" | "media" => api_island::dispatch(st, method, args, now),
+        "dock" | "folder" => api_dock::dispatch(st, method, args),
+        "tiles" => api_tiles::dispatch(st, method, args),
+        "widgets" => api_widgets::dispatch(st, method, args, now),
+        "unlock" => api_unlock::dispatch(st, method, args),
+        "preset" => api_preset::dispatch_preset(st, method, args, now),
+        "surface" | "core" | "provider" | "module" | "menubar" => {
+            api_settings::dispatch(st, method, args)
         }
-        "timer.pause" | "timer.resume" => {
-            let a: Id = parse(args)?;
-            let mut t = timer::get(&st.store.db, &a.id)?;
-            if method == "timer.pause" {
-                t.pause(now)?
-            } else {
-                t.resume(now)?
-            }
-            timer::save(&st.store.db, &t)?;
-            changed(&t)
-        }
-        "timer.cancel" | "timer.dismiss" => {
-            let a: Id = parse(args)?;
-            if method == "timer.dismiss"
-                && timer::get(&st.store.db, &a.id)?.state != TimerState::Finished
-            {
-                return Err(Error::InvalidState(format!(
-                    "timer {} has not finished",
-                    a.id
-                )));
-            }
-            timer::delete(&st.store.db, &a.id)?;
-            Outcome {
-                reply: ok(),
-                events: vec![("timer.removed", json!({ "id": a.id }))],
-                reschedule: true,
-            }
-        }
-        "surface.visible" => {
-            let a: Visible = parse(args)?;
-            st.surfaces.set_visible(&a.surface, a.visible);
-            Outcome {
-                reply: ok(),
-                events: vec![],
-                reschedule: false,
-            }
-        }
-        "timer.list" => Outcome {
-            reply: serde_json::to_value(timer::list(&st.store.db)?)?,
-            events: vec![],
-            reschedule: false,
-        },
-        "core.version" => Outcome {
-            reply: json!(crate::API_VERSION),
-            events: vec![],
-            reschedule: false,
-        },
-        other => return Err(Error::UnknownMethod(other.to_string())),
-    };
-    Ok(db_out)
+        _ => Err(Error::UnknownMethod(method.to_string())),
+    }
 }

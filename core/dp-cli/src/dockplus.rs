@@ -1,5 +1,8 @@
-//! dockplus CLI: `dockplus timer start 5m Tea`, `timer list`, `watch`, raw `call`. Talks to dockplusd.
+//! dockplus CLI: timers, modules, presets, menu bar items, clipboard, unlock doctor, provider samples, `watch`, raw `call`. Talks to dockplusd.
 
+mod cli_print;
+
+use cli_print::{now_ms, print_clip, print_presets, print_timer, print_unlock};
 use serde_json::{json, Value};
 
 #[zbus::proxy(
@@ -16,6 +19,14 @@ trait Core1 {
 const USAGE: &str = "usage:
   dockplus timer start <duration> [label]   duration: 90s, 5m, 1h30m, 25 (= seconds)
   dockplus timer list|pause <id>|resume <id>|cancel <id>|dismiss <id>
+  dockplus module list|on <id>|off <id>
+  dockplus menubar items [id...]            show, or set, the menu bar items in order
+  dockplus clipboard list [query]           newest first, or best match
+  dockplus clipboard add [text]             text, or stdin when omitted
+  dockplus clipboard forget <id>|clear hour|today|all|pause <minutes>|resume
+  dockplus provider <id> [count]            print samples (cpu, memory, processes, disk, net)
+  dockplus preset [list|<id>|keep]          persona presets (first run), or apply one
+  dockplus unlock [doctor|strictness <relaxed|standard|strict>]   face unlock state + Howdy checks
   dockplus watch                            print core events
   dockplus call <method> [json]             raw API call";
 
@@ -45,29 +56,6 @@ fn parse_duration(s: &str) -> Option<u64> {
         };
     }
     (num.is_empty() && total > 0).then_some(total)
-}
-
-fn fmt_ms(ms: i64) -> String {
-    let s = ms.max(0) / 1000;
-    format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60)
-}
-
-fn print_timer(t: &Value) {
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_millis() as i64;
-    let left = match t["ends_at_ms"].as_i64() {
-        Some(end) => end - now,
-        None => t["remaining_ms"].as_i64().unwrap_or(0),
-    };
-    println!(
-        "{}  {:<8} {}  {}",
-        t["id"].as_str().unwrap_or("?"),
-        t["state"].as_str().unwrap_or("?"),
-        fmt_ms(left),
-        t["label"].as_str().unwrap_or("")
-    );
 }
 
 fn run(args: &[String]) -> Result<(), String> {
@@ -107,6 +95,107 @@ fn run(args: &[String]) -> Result<(), String> {
         }
         ["timer", verb @ ("cancel" | "dismiss"), id] => {
             call(&format!("timer.{verb}"), json!({"id": id}))?;
+        }
+        ["module", "list"] => {
+            for m in call("module.list", json!({}))?
+                .as_array()
+                .into_iter()
+                .flatten()
+            {
+                let on = if m["on"] == true { "on " } else { "off" };
+                println!("{on}  {}", m["id"].as_str().unwrap_or("?"));
+            }
+        }
+        ["module", verb @ ("on" | "off"), id] => {
+            call("module.set", json!({"id": id, "on": *verb == "on"}))?;
+        }
+        ["menubar", "items"] => println!("{}", call("menubar.items", json!({}))?),
+        ["menubar", "items", ids @ ..] => {
+            println!("{}", call("menubar.set_items", json!({ "items": ids }))?)
+        }
+        ["clipboard", "list", query @ ..] => {
+            let q = json!({"query": query.join(" "), "filter": "all", "limit": 50});
+            for c in call("clipboard.list", q)?.as_array().into_iter().flatten() {
+                print_clip(c);
+            }
+        }
+        ["clipboard", "add", text @ ..] => {
+            let text = if text.is_empty() {
+                std::io::read_to_string(std::io::stdin()).map_err(|e| e.to_string())?
+            } else {
+                text.join(" ")
+            };
+            let args = json!({"text": text, "files": [], "image_png_b64": null, "types": ["text/plain"], "source_app": "dockplus-cli"});
+            match call("clipboard.add", args)? {
+                Value::Null => println!("not stored (module off, paused, or secret source)"),
+                c => print_clip(&c),
+            }
+        }
+        ["clipboard", "forget", id] => {
+            call("clipboard.forget", json!({"id": id}))?;
+        }
+        ["clipboard", "clear", range @ ("hour" | "today" | "all")] => {
+            println!(
+                "{} forgotten",
+                call("clipboard.clear", json!({"range": range}))?
+            )
+        }
+        ["clipboard", "pause", minutes] => {
+            let m: i64 = minutes
+                .parse()
+                .map_err(|_| format!("bad minutes: {minutes}"))?;
+            println!(
+                "{}",
+                call(
+                    "clipboard.pause",
+                    json!({"until_ms": now_ms() + m * 60_000})
+                )?
+            );
+        }
+        ["clipboard", "resume"] => {
+            println!("{}", call("clipboard.pause", json!({"until_ms": null}))?)
+        }
+        ["provider", id, count @ ..] => {
+            let n: usize = count.first().and_then(|c| c.parse().ok()).unwrap_or(1);
+            let topic = format!("provider.{id}");
+            let events = p.receive_event().map_err(|e| e.to_string())?;
+            call(
+                "provider.watch",
+                json!({"provider": id, "surface": "cli", "on": true}),
+            )?;
+            let mut seen = 0;
+            for sig in events {
+                match sig.args() {
+                    Ok(a) if a.topic == topic => {
+                        println!("{}", a.payload);
+                        seen += 1;
+                        if seen >= n {
+                            break;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            call(
+                "provider.watch",
+                json!({"provider": id, "surface": "cli", "on": false}),
+            )?;
+        }
+        ["unlock", rest @ ..] => {
+            let s = match rest {
+                [] | ["doctor"] => call("unlock.state", json!({}))?,
+                ["strictness", level] => call("unlock.set", json!({ "strictness": level }))?,
+                _ => return Err(USAGE.to_string()),
+            };
+            print_unlock(&s);
+        }
+        ["preset"] | ["preset", "list"] => {
+            let s = call("preset.state", json!({}))?;
+            print_presets(&s);
+        }
+        ["preset", id] => {
+            let s = call("preset.apply", json!({ "id": id }))?;
+            print_presets(&s);
         }
         ["call", method, rest @ ..] => {
             let v: Value =

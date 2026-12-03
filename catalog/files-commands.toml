@@ -1,0 +1,28 @@
+# Files commands: the Ctrl+K palette lists these; accel = GTK accelerator (Linux; macOS maps Ctrl to Cmd).
+# id is the GAction name (win.<id>) in gnome/files-app.
+
+command = [
+  { id = "open",          name = "Open",                    accel = "Return" },
+  { id = "go-up",         name = "Enclosing Folder",        accel = "<Alt>Up" },
+  { id = "back",          name = "Back",                    accel = "<Alt>Left" },
+  { id = "forward",       name = "Forward",                 accel = "<Alt>Right" },
+  { id = "home",          name = "Go Home",                 accel = "<Alt>Home" },
+  { id = "search",        name = "Search Everywhere",       accel = "<Control>f" },
+  { id = "palette",       name = "Command Palette",         accel = "<Control>k" },
+  { id = "new-folder",    name = "New Folder",              accel = "<Control><Shift>n" },
+  { id = "rename",        name = "Rename…",                 accel = "F2" },
+  { id = "copy",          name = "Copy",                    accel = "<Control>c" },
+  { id = "cut",           name = "Cut",                     accel = "<Control>x" },
+  { id = "paste",         name = "Paste",                   accel = "<Control>v" },
+  { id = "trash",         name = "Move to Trash",           accel = "Delete" },
+  { id = "delete",        name = "Delete Permanently…",     accel = "<Shift>Delete" },
+  { id = "undo",          name = "Undo",                    accel = "<Control>z" },
+  { id = "select-all",    name = "Select All",              accel = "<Control>a" },
+  { id = "show-hidden",   name = "Show Hidden Files",       accel = "<Control>h" },
+  { id = "reload",        name = "Reload",                  accel = "F5" },
+  { id = "copy-path",     name = "Copy Path",               accel = "<Control><Shift>c" },
+  { id = "open-terminal", name = "Open in Terminal",        accel = "" },
+  { id = "large-files",   name = "Find Large Files",        accel = "" },
+  { id = "duplicates",    name = "Find Duplicates",         accel = "" },
+  { id = "new-window",    name = "New Window",              accel = "<Control>n" },
+]

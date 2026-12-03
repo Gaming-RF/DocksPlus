@@ -1,5 +1,6 @@
 //! dp-codegen: `just gen` writes every gen/ file; `--check` fails if any is stale (CI).
 
+mod emit_catalog;
 mod emit_rust;
 mod emit_swift;
 mod emit_ts;
@@ -25,6 +26,14 @@ fn outputs(root: &Path) -> Vec<(PathBuf, String)> {
         (ts.join("api.ts"), emit_ts::api(&api)),
         (ts.join("tokens.ts"), emit_ts::tokens(&tokens)),
         (ts.join("tokens.css"), emit_ts::css(&tokens)),
+        (
+            ts.join("catalog.ts"),
+            emit_catalog::ts(root) + &emit_catalog::tiles_ts(root),
+        ),
+        (
+            ts.join("org.gnome.shell.extensions.dockplus.tiles.gschema.xml"),
+            emit_catalog::tiles_schema(root),
+        ),
         (swift.join("Api.swift"), emit_swift::api(&api)),
         (
             root.join("core/dp-client/src/gen/api.rs"),

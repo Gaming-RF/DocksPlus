@@ -1,0 +1,16 @@
+[package]
+name = "dp-media"
+description = "Now playing for DockPlus on Linux: MPRIS players, event-driven, with controls"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+path = "src/dp_media.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+zbus.workspace = true
+tokio = { workspace = true, features = ["time"] }
+futures-util = "0.3"

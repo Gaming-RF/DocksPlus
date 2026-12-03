@@ -1,0 +1,13 @@
+[Desktop Entry]
+# COSMIC panel applet entry for the DockPlus "disk" menu bar item (catalog/menubar.toml).
+Type=Application
+Name=DockPlus Disk
+Comment=Free space per drive and read/write speed
+Exec=dockplus-cosmic-applet disk
+Icon=drive-harddisk-symbolic
+Terminal=false
+NoDisplay=true
+Categories=COSMIC;
+Keywords=COSMIC;DockPlus;Disk;Storage;Drive;
+X-CosmicApplet=true
+X-OverflowPriority=10

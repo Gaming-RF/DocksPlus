@@ -1,0 +1,226 @@
+//! Phase 6 gate: every desktop widget × size × appearance has a face, matching tests/snapshots/faces.jsonl.
+//! Rewrite the snapshot after an intended change: `UPDATE_SNAPSHOTS=1 cargo test -p dp-widgets`.
+
+use std::collections::BTreeMap;
+
+use dp_widgets::{desk, face, palette, rows, Face, Inputs, APPEARANCES};
+use serde_json::json;
+
+/// Wednesday 2 December 2026, 13:30 local (UTC+1), with sample data for every provider.
+fn inputs() -> Inputs {
+    let now = 1_796_214_600_000;
+    let mut samples = BTreeMap::new();
+    samples.insert(
+        "cpu".into(),
+        json!({"usage": 23.5, "cores": [10.0, 40.0, 20.0, 24.0], "load1": 0.82}),
+    );
+    samples.insert(
+        "memory".into(),
+        json!({"total_bytes": 16e9, "used_bytes": 9.5e9, "available_bytes": 6.5e9,
+        "swap_total_bytes": 2e9, "swap_used_bytes": 0, "pressure": 0.4}),
+    );
+    samples.insert(
+        "disk".into(),
+        json!({"volumes": [
+        {"mount": "/", "device": "nvme0n1p2", "total_bytes": 512e9, "free_bytes": 200e9},
+        {"mount": "/home", "device": "sda1", "total_bytes": 2e12, "free_bytes": 0.1e12}],
+        "read_bps": 1.2e6, "write_bps": 300e3}),
+    );
+    samples.insert(
+        "net".into(),
+        json!({"rx_bps": 2.5e6, "tx_bps": 120e3, "interfaces": []}),
+    );
+    samples.insert(
+        "battery".into(),
+        json!({"present": true, "percent": 76.0, "state": "discharging", "on_ac": false,
+        "time_to_empty_s": 11_400, "time_to_full_s": null}),
+    );
+    samples.insert(
+        "processes".into(),
+        json!({"top_cpu": [
+        {"pid": 1, "name": "firefox", "cpu": 31.0, "memory_bytes": 1e9},
+        {"pid": 2, "name": "gnome-shell", "cpu": 7.5, "memory_bytes": 4e8},
+        {"pid": 3, "name": "code", "cpu": 3.0, "memory_bytes": 9e8},
+        {"pid": 4, "name": "spotify", "cpu": 1.0, "memory_bytes": 3e8}], "top_memory": []}),
+    );
+    Inputs {
+        now_ms: now,
+        offset_min: 60,
+        samples,
+        timers: vec![
+            json!({"id": "t1", "label": "Tea", "duration_ms": 300_000, "state": "running",
+            "ends_at_ms": now + 125_000, "remaining_ms": 125_000}),
+        ],
+        notes: vec![json!({"id": "n1", "body": "Groceries\nmilk\neggs\n\nbread"})],
+        media: Some(
+            json!({"title": "Night Drive", "artist": "The Examples", "length_ms": 200_000, "position_ms": 50_000,
+            "position_at_ms": now - 10_000, "playing": true, "art_path": "/tmp/art.png"}),
+        ),
+        photos: vec!["/pics/a.jpg".into(), "/pics/b.jpg".into()],
+    }
+}
+
+const KINDS: &[&str] = &[
+    "clock",
+    "figure",
+    "ring",
+    "bars",
+    "list",
+    "grid",
+    "image",
+    "text",
+    "unavailable",
+];
+
+fn options(widget: &str) -> Vec<(String, String)> {
+    let o = |k: &str, v: &str| vec![(k.to_string(), v.to_string())];
+    match widget {
+        "countdown" => o("date", "2026-12-25"),
+        "daylight" => o("place", "51.5,-0.13"),
+        "photo_frame" => o("folder", "/pics"),
+        _ => vec![],
+    }
+}
+
+/// sRGB relative luminance of "#rrggbb" or "rgba(r,g,b,a)" laid over a backdrop luminance.
+fn lum(c: &str, backdrop: f64) -> f64 {
+    let (rgb, a): ([f64; 3], f64) = if let Some(h) = c.strip_prefix('#') {
+        let v = |i: usize| u8::from_str_radix(&h[i..i + 2], 16).unwrap() as f64 / 255.0;
+        ([v(0), v(2), v(4)], 1.0)
+    } else {
+        let n: Vec<f64> = c
+            .trim_start_matches("rgba(")
+            .trim_end_matches(')')
+            .split(',')
+            .map(|x| x.trim().parse().unwrap())
+            .collect();
+        ([n[0] / 255.0, n[1] / 255.0, n[2] / 255.0], n[3])
+    };
+    let lin = |v: f64| {
+        if v <= 0.03928 {
+            v / 12.92
+        } else {
+            ((v + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    let l = 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+    l * a + backdrop * (1.0 - a)
+}
+
+fn contrast(a: f64, b: f64) -> f64 {
+    (a.max(b) + 0.05) / (a.min(b) + 0.05)
+}
+
+/// JSON with keys sorted at every level, whatever serde_json features the workspace turns on.
+fn canonical(v: &serde_json::Value) -> String {
+    match v {
+        serde_json::Value::Object(m) => {
+            let sorted: BTreeMap<&String, String> =
+                m.iter().map(|(k, v)| (k, canonical(v))).collect();
+            let body: Vec<String> = sorted
+                .iter()
+                .map(|(k, v)| format!("{}:{v}", serde_json::to_string(k).unwrap()))
+                .collect();
+            format!("{{{}}}", body.join(","))
+        }
+        serde_json::Value::Array(a) => format!(
+            "[{}]",
+            a.iter().map(canonical).collect::<Vec<_>>().join(",")
+        ),
+        other => other.to_string(),
+    }
+}
+
+#[test]
+fn every_widget_size_and_appearance() {
+    let i = inputs();
+    let mut ids: Vec<&str> = desk("linux")
+        .iter()
+        .chain(desk("mac").iter())
+        .map(|d| d.id.as_str())
+        .collect();
+    ids.sort();
+    ids.dedup();
+    assert_eq!(ids.len(), 56, "catalog says 56 desk widgets");
+    let mut lines = vec![];
+    let mut defs = desk("mac");
+    defs.extend(desk("linux").into_iter().filter(|d| !d.os.is_empty()));
+    for d in defs {
+        let o = options(&d.id);
+        for size in &d.sizes {
+            let mut base: Option<Face> = None;
+            for app in APPEARANCES {
+                let f = face(&d.id, size, app, &o, &i)
+                    .unwrap_or_else(|| panic!("{} has no face", d.id));
+                assert!(KINDS.contains(&f.kind.as_str()), "{} kind {}", d.id, f.kind);
+                assert!(!f.title.is_empty(), "{} {size} title", d.id);
+                assert!(
+                    f.lines.len() <= rows(size),
+                    "{} {size}: {} lines",
+                    d.id,
+                    f.lines.len()
+                );
+                assert!(
+                    f.progress.is_none_or(|p| (0.0..=1.0).contains(&p)),
+                    "{} progress",
+                    d.id
+                );
+                assert!(
+                    f.bars.iter().all(|b| (0.0..=1.0).contains(b)),
+                    "{} bars",
+                    d.id
+                );
+                assert_eq!(f.palette.as_ref(), Some(&palette(app)));
+                let mut bare = f.clone();
+                bare.palette = None;
+                match &base {
+                    None => base = Some(bare),
+                    Some(b) => assert_eq!(
+                        &bare, b,
+                        "{} {size}: only the palette may change with {app}",
+                        d.id
+                    ),
+                }
+            }
+            let mut v = serde_json::to_value(base.unwrap()).unwrap();
+            v.as_object_mut().unwrap().remove("palette");
+            lines.push(canonical(&v));
+        }
+    }
+    let body = lines.join("\n") + "\n";
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/snapshots/faces.jsonl");
+    if std::env::var_os("UPDATE_SNAPSHOTS").is_some() {
+        std::fs::write(path, &body).unwrap();
+    }
+    let want = std::fs::read_to_string(path).unwrap_or_default();
+    for (n, (got, want)) in body.lines().zip(want.lines()).enumerate() {
+        assert_eq!(
+            got,
+            want,
+            "snapshot line {} differs (UPDATE_SNAPSHOTS=1 to accept)",
+            n + 1
+        );
+    }
+    assert_eq!(
+        body.lines().count(),
+        want.lines().count(),
+        "snapshot length (UPDATE_SNAPSHOTS=1 to accept)"
+    );
+}
+
+#[test]
+fn palettes_are_readable() {
+    // Opaque appearances: text vs card. Clear / Tinted: over a mid-grey wallpaper (they blur it).
+    for app in APPEARANCES {
+        let p = palette(app);
+        let backdrop = 0.2;
+        let bg = lum(&p.bg, backdrop);
+        assert!(contrast(lum(&p.fg, bg), bg) >= 4.5, "{app} fg");
+        assert!(contrast(lum(&p.dim, bg), bg) >= 3.0, "{app} dim");
+    }
+}
+
+#[test]
+fn unknown_widgets_have_no_face() {
+    assert!(face("nope", "S", "dark", &[], &inputs()).is_none());
+}

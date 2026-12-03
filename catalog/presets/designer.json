@@ -1,7 +1,22 @@
 {
   "id": "designer",
-  "modules": ["dock", "island", "menubar", "clipboard"],
-  "dock": ["color_picker", "mirror", "shelf", "clipboard"],
+  "name": "Designer",
+  "blurb": "Colour picker, mirror, shelf and clipboard history.",
+  "modules": [
+    "dock",
+    "island",
+    "menubar",
+    "clipboard"
+  ],
+  "dock": [
+    "color_picker",
+    "mirror",
+    "shelf",
+    "clipboard"
+  ],
   "island_set": "designer",
-  "menubar": ["colours", "shelf"]
+  "menubar": [
+    "colours",
+    "shelf"
+  ]
 }

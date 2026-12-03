@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream metadata for DockPlus Files (Flathub, GNOME Software). Check with: appstreamcli validate -->
+<component type="desktop-application">
+  <id>io.github.gaming_rf.DockPlus.Files</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <name>DockPlus Files</name>
+  <summary>Fast, keyboard-first file manager with real folder sizes</summary>
+  <description>
+    <p>DockPlus Files opens big folders instantly and shows how much space every folder really takes.</p>
+    <ul>
+      <li>Search everything in your home folder as you type</li>
+      <li>Command palette (Ctrl+K) for every action</li>
+      <li>Rename many files at once with a live preview</li>
+      <li>Undo for copy, move, rename, trash and new folders</li>
+      <li>Find large files and duplicates</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.gaming_rf.DockPlus.Files.desktop</launchable>
+  <url type="homepage">https://github.com/Gaming-RF/DocksPlus</url>
+  <url type="bugtracker">https://github.com/Gaming-RF/DocksPlus/issues</url>
+  <developer id="io.github.gaming_rf">
+    <name>DockPlus maintainers</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <provides>
+    <binary>dockplus-files</binary>
+  </provides>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <releases>
+    <release version="0.1.0" date="2026-12-02">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

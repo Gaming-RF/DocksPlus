@@ -2,7 +2,16 @@
   "uuid": "dockplus@gaming-rf.github.io",
   "name": "DockPlus",
   "description": "Dock, island, widgets, menu bar items, tiling and clipboard in one. Needs the dockplusd daemon.",
-  "shell-version": ["46", "47", "48"],
-  "session-modes": ["user"],
-  "url": "https://github.com/Gaming-RF/DocksPlus"
+  "shell-version": [
+    "46",
+    "47",
+    "48"
+  ],
+  "session-modes": [
+    "user",
+    "unlock-dialog"
+  ],
+  "url": "https://github.com/Gaming-RF/DocksPlus",
+  "settings-schema": "org.gnome.shell.extensions.dockplus",
+  "gettext-domain": "dockplus"
 }

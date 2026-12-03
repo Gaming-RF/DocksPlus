@@ -2,6 +2,9 @@
 # Starts the COSMIC applet outside COSMIC (headless gnome-shell as the Wayland compositor, private D-Bus,
 # fresh dockplusd), starts a timer from the CLI, and checks the applet registered its surface with the core.
 # Proves the applet boots and its D-Bus link works; drawing inside cosmic-panel needs a real COSMIC session.
+# Phase 3: also boots dockplus-cosmic-shell (Island). gnome-shell has no layer-shell, so this only proves it starts
+# and links to the core (it watches the battery provider as cosmic-island); drawing needs COSMIC.
+# Phase 4: same for the Dock (seeds its apps on first link). Phase 6: Widgets (watches what its faces need).
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 T=$(mktemp -d)
@@ -22,5 +25,22 @@ dbus-run-session -- sh -eu -c '
   sleep 2.5
   OWNER=$("$BIN/dockplus" call timer.list | grep -o "ring_owner\":\"[a-z-]*" || true)
   echo "applet alive; Ping $OWNER"
-  echo "$OWNER" | grep -q cosmic-panel && echo "COSMIC SMOKE PASS" || { echo "COSMIC SMOKE FAIL"; tail -20 "$E2E_T/applet.log"; exit 1; }
+  echo "$OWNER" | grep -q cosmic-panel || { echo "COSMIC SMOKE FAIL"; tail -20 "$E2E_T/applet.log"; exit 1; }
+  WAYLAND_DISPLAY="$WL" RUST_LOG=warn "$E2E_ROOT/cosmic/target/debug/dockplus-cosmic-shell" island </dev/null >"$E2E_T/island.log" 2>&1 & I=$!
+  trap "kill \$I \$A \$S \$D 2>/dev/null; wait 2>/dev/null" EXIT
+  timeout 13 "$BIN/dockplus" watch 2>/dev/null | grep -m1 -q "^provider.battery " || { echo "COSMIC SMOKE FAIL: island did not link"; tail -20 "$E2E_T/island.log"; exit 1; }
+  echo "island linked (battery watched)"
+  # Phase 4: the dock seeds its apps (from COSMIC favourites, none here) on first link.
+  WAYLAND_DISPLAY="$WL" RUST_LOG=warn "$E2E_ROOT/cosmic/target/debug/dockplus-cosmic-shell" dock </dev/null >"$E2E_T/dock.log" 2>&1 & K=$!
+  trap "kill \$K \$I \$A \$S \$D 2>/dev/null; wait 2>/dev/null" EXIT
+  sleep 4
+  "$BIN/dockplus" call dock.state | grep -q "\"apps_seeded\":true" || { echo "COSMIC SMOKE FAIL: dock did not link"; tail -20 "$E2E_T/dock.log"; exit 1; }
+  echo "dock linked (apps seeded)"
+  # Phase 6: a placed Top Apps widget makes the widgets surface fetch faces and watch processes.
+  "$BIN/dockplus" call widgets.add '{"widget":"top_apps","size":"M","monitor":0,"x":40,"y":60}' >/dev/null
+  WAYLAND_DISPLAY="$WL" RUST_LOG=warn "$E2E_ROOT/cosmic/target/debug/dockplus-cosmic-shell" widgets </dev/null >"$E2E_T/widgets.log" 2>&1 & G=$!
+  trap "kill \$G \$K \$I \$A \$S \$D 2>/dev/null; wait 2>/dev/null" EXIT
+  timeout 10 "$BIN/dockplus" watch 2>/dev/null | grep -m1 -q '^provider.processes ' || { echo "COSMIC SMOKE FAIL: widgets did not link"; tail -20 "$E2E_T/widgets.log"; exit 1; }
+  echo "widgets linked (processes watched)"
+  echo "COSMIC SMOKE PASS"
 '

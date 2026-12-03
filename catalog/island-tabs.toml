@@ -23,3 +23,13 @@ tab = [
 
 # Live activity priority, highest first; the first two live ones show in compact state.
 activity_priority = ["timer", "now_playing", "up_next", "download", "headphones", "charging"]
+
+# Little signs: brief notices in the island. always = cannot be switched off.
+sign = [
+  { id = "volume",           name = "Volume and brightness" },
+  { id = "caps_lock",        name = "Caps Lock" },
+  { id = "mic_camera",       name = "Microphone and camera in use", always = true },
+  { id = "connectivity",     name = "Connection lost and back" },
+  { id = "screen_recording", name = "Screen recording" },
+  { id = "focus",            name = "Do Not Disturb changes" },
+]

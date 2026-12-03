@@ -19,6 +19,7 @@ fn ty(t: &str) -> String {
         "u32" => "u32".into(),
         "u64" => "u64".into(),
         "i64" => "i64".into(),
+        "f64" => "f64".into(),
         named => named.into(),
     }
 }
@@ -81,7 +82,7 @@ pub fn api(a: &Api) -> String {
             .collect();
         writeln!(
             o,
-            "    pub async fn {fn_name}(&self{params}) -> Result<{}, Error> {{\n        self.call_typed(\"{}\", serde_json::json!({{ {} }})).await\n    }}",
+            "    #[allow(clippy::too_many_arguments)] // one argument per API arg\n    pub async fn {fn_name}(&self{params}) -> Result<{}, Error> {{\n        self.call_typed(\"{}\", serde_json::json!({{ {} }})).await\n    }}",
             ty(&m.returns),
             m.name,
             fields.join(", ")

@@ -1,0 +1,19 @@
+# DockPlus Files for GNOME/COSMIC: gtk4-rs + libadwaita shell over core/dp-files (own workspace: GTK is heavy).
+[package]
+name = "dockplus-files"
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+
+[[bin]]
+name = "dockplus-files"
+path = "src/main_files.rs"
+
+[dependencies]
+gtk = { package = "gtk4", version = "0.9", features = ["v4_14"] }
+adw = { package = "libadwaita", version = "0.7", features = ["v1_5"] }
+dp-files = { path = "../../core/dp-files" }
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+
+[workspace]

@@ -16,7 +16,7 @@ fn ty(t: &str) -> String {
     match t {
         "string" => "string".into(),
         "bool" => "boolean".into(),
-        "u32" | "u64" | "i64" => "number".into(),
+        "u32" | "u64" | "i64" | "f64" => "number".into(),
         named => named.into(),
     }
 }

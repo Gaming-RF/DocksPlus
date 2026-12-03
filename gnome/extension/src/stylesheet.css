@@ -11,3 +11,212 @@
 .dp-icon-button:hover {
     background-color: rgba(255, 255, 255, 0.1);
 }
+
+/* MenuBar system items: fixed-width tabular figures so the bar never jitters. */
+.dp-stat { spacing: 4px; }
+.dp-stat-label {
+    font-feature-settings: "tnum";
+    min-width: 2.4em;
+}
+.dp-net-label { min-width: 7.2em; }
+.dp-figure { font-feature-settings: "tnum"; }
+.dp-graph { min-width: 28px; margin: 6px 0; }
+.dp-levels { min-width: 18px; margin: 7px 0; }
+.dp-bar-row { spacing: 3px; min-width: 240px; }
+
+/* Clipboard window: floating glass panel. */
+.dp-clip {
+    background-color: rgba(28, 28, 32, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 18px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    padding: 14px;
+    spacing: 10px;
+    color: #f2f2f4;
+}
+.dp-clip-search {
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 13pt;
+}
+.dp-clip-pills { spacing: 6px; }
+.dp-clip-pill {
+    border-radius: 999px;
+    padding: 3px 11px;
+    background-color: rgba(255, 255, 255, 0.06);
+    font-size: 9.5pt;
+}
+.dp-clip-pill:hover { background-color: rgba(255, 255, 255, 0.12); }
+.dp-clip-pill:checked { background-color: rgba(255, 255, 255, 0.22); }
+.dp-clip-count { color: rgba(255, 255, 255, 0.55); font-size: 9pt; }
+.dp-clip-body { spacing: 12px; height: 380px; }
+.dp-clip-scroll { width: 400px; }
+.dp-clip-list { spacing: 2px; }
+.dp-clip-group {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 8.5pt;
+    font-weight: bold;
+    padding: 8px 8px 2px;
+}
+.dp-clip-row { border-radius: 10px; padding: 6px 8px; }
+.dp-clip-row:hover { background-color: rgba(255, 255, 255, 0.06); }
+.dp-clip-row:selected { background-color: rgba(255, 255, 255, 0.14); }
+.dp-clip-row-box { spacing: 10px; }
+.dp-clip-kind { color: rgba(255, 255, 255, 0.7); }
+.dp-clip-title { font-size: 10.5pt; }
+.dp-clip-meta { color: rgba(255, 255, 255, 0.5); font-size: 8.5pt; }
+.dp-clip-badge {
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 8pt;
+    font-feature-settings: "tnum";
+}
+.dp-clip-preview {
+    background-color: rgba(255, 255, 255, 0.04);
+    border-radius: 12px;
+    padding: 12px;
+    spacing: 8px;
+}
+.dp-clip-preview-text { font-size: 10pt; }
+.dp-clip-code { font-family: monospace; font-size: 9.5pt; }
+.dp-clip-swatch { width: 96px; height: 56px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.2); }
+.dp-clip-image { border-radius: 8px; }
+.dp-clip-transform { padding: 4px 8px; border-radius: 8px; }
+.dp-clip-transform:selected { background-color: rgba(255, 255, 255, 0.14); }
+.dp-clip-hints { color: rgba(255, 255, 255, 0.4); font-size: 8.5pt; }
+
+/* Island: solid black (design.md), pill in the top bar centre, panel grows out of it. */
+.dp-island { background-color: #000; border-radius: 999px; padding: 0 10px; margin: 3px 6px; min-width: 56px; height: 22px; }
+.dp-island:hover { background-color: #0d0d0d; }
+.dp-island-compact { spacing: 10px; }
+.dp-island-live { min-width: 150px; }
+.dp-island-slot, .dp-island-sign { spacing: 6px; }
+.dp-island-icon { icon-size: 14px; color: #fff; }
+.dp-island-text { color: #fff; font-size: 9.5pt; font-feature-settings: "tnum"; max-width: 11em; }
+.dp-island-level { background-color: rgba(255, 255, 255, 0.22); border-radius: 3px; height: 5px; width: 80px; }
+.dp-island-level-big { height: 10px; border-radius: 5px; width: auto; }
+.dp-island-level-fill { background-color: #fff; border-radius: 3px; height: 100%; }
+.dp-island-level-big .dp-island-level-fill { border-radius: 5px; height: 10px; }
+.dp-island-panel { background-color: #000; border-radius: 26px; padding: 12px 16px 16px; color: #fff; spacing: 10px; height: 250px; }
+.dp-island-tabs { spacing: 4px; }
+.dp-island-tab { border-radius: 999px; padding: 6px; }
+.dp-island-tab:hover { background-color: rgba(255, 255, 255, 0.1); }
+.dp-island-tab:checked { background-color: rgba(255, 255, 255, 0.2); }
+.dp-island-tab-icon { icon-size: 16px; color: #fff; }
+.dp-island-tab-name { color: rgba(255, 255, 255, 0.55); font-size: 9pt; }
+.dp-island-muted { color: rgba(255, 255, 255, 0.45); font-size: 9.5pt; }
+.dp-island-row { spacing: 8px; padding: 3px 0; }
+.dp-island-row-icon { icon-size: 16px; color: #fff; }
+.dp-island-row-title { font-size: 10.5pt; }
+.dp-island-row-detail { color: rgba(255, 255, 255, 0.6); font-size: 10pt; font-feature-settings: "tnum"; }
+.dp-island-list { spacing: 2px; }
+.dp-island-button { border-radius: 999px; padding: 6px; }
+.dp-island-button:hover { background-color: rgba(255, 255, 255, 0.14); }
+.dp-island-button-icon { icon-size: 16px; color: #fff; }
+.dp-island-chip { border-radius: 999px; padding: 4px 12px; background-color: rgba(255, 255, 255, 0.1); color: #fff; font-size: 9.5pt; }
+.dp-island-chip:hover { background-color: rgba(255, 255, 255, 0.2); }
+.dp-island-presets { spacing: 6px; padding-top: 6px; }
+.dp-island-home { spacing: 28px; }
+.dp-island-home-clock { spacing: 2px; }
+.dp-island-home-side { spacing: 4px; padding-top: 8px; }
+.dp-island-time { font-size: 30pt; font-weight: 300; font-feature-settings: "tnum"; }
+.dp-island-date { color: rgba(255, 255, 255, 0.6); font-size: 10pt; }
+.dp-island-week { spacing: 6px; padding-top: 10px; }
+.dp-island-day { border-radius: 10px; padding: 4px 6px; min-width: 22px; }
+.dp-island-today { background-color: #fff; color: #000; }
+.dp-island-day-name { font-size: 8pt; text-align: center; }
+.dp-island-day-num { font-size: 10.5pt; text-align: center; font-weight: bold; }
+.dp-island-media { spacing: 16px; }
+.dp-island-art { border-radius: 14px; color: rgba(255, 255, 255, 0.5); }
+.dp-island-media-info { spacing: 4px; }
+.dp-island-media-title { font-size: 13pt; font-weight: bold; }
+.dp-island-media-artist { color: rgba(255, 255, 255, 0.6); font-size: 10pt; }
+.dp-island-media-times { spacing: 8px; padding-top: 10px; }
+.dp-island-media-time { color: rgba(255, 255, 255, 0.55); font-size: 8.5pt; font-feature-settings: "tnum"; }
+.dp-island-scrub { background-color: rgba(255, 255, 255, 0.2); border-radius: 3px; height: 5px; margin-top: 6px; }
+.dp-island-scrub-fill { background-color: #fff; border-radius: 3px; height: 5px; }
+.dp-island-media-buttons { spacing: 18px; padding-top: 6px; }
+.dp-island-timer-left { font-size: 13pt; font-feature-settings: "tnum"; }
+.dp-island-notes { spacing: 12px; }
+.dp-island-note-side { spacing: 6px; width: 170px; }
+.dp-island-note-item { border-radius: 10px; padding: 5px 8px; }
+.dp-island-note-item:hover { background-color: rgba(255, 255, 255, 0.08); }
+.dp-island-note-item:checked { background-color: rgba(255, 255, 255, 0.16); }
+.dp-island-note-title { font-size: 10pt; }
+.dp-island-note-editor { background-color: rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 10px; color: #fff; border: none; }
+.dp-island-stats { spacing: 14px; }
+.dp-island-stat { spacing: 2px; }
+.dp-island-stat-name { color: rgba(255, 255, 255, 0.6); font-size: 9pt; }
+.dp-island-stat-value { font-size: 15pt; font-feature-settings: "tnum"; }
+.dp-island-stat-detail { color: rgba(255, 255, 255, 0.5); font-size: 8.5pt; font-feature-settings: "tnum"; }
+
+/* Dock: translucent glass bar; tiles share the app icon box; cards grow out of their tile. */
+.dp-dock { background-color: rgba(30, 30, 34, 0.72); border-radius: 22px; padding: 6px 8px; border: 1px solid rgba(255, 255, 255, 0.12); }
+.dp-dock-left, .dp-dock-right { padding: 8px 6px; }
+.dp-dock-row { spacing: 6px; }
+.dp-dock-item { border-radius: 14px; padding: 2px; }
+.dp-dock-item:hover { background-color: rgba(255, 255, 255, 0.08); }
+.dp-dock-app-box { spacing: 2px; }
+.dp-dock-dots { spacing: 3px; height: 4px; }
+.dp-dock-dot { width: 4px; height: 4px; border-radius: 2px; background-color: rgba(255, 255, 255, 0.85); }
+.dp-dock-sep { width: 1px; margin: 6px 4px; background-color: rgba(255, 255, 255, 0.2); }
+.dp-dock-sep-h { width: auto; height: 1px; margin: 4px 6px; }
+.dp-dock-tile { background-color: rgba(255, 255, 255, 0.1); }
+.dp-dock-tile-face { spacing: 1px; }
+.dp-dock-tile-icon { color: #fff; }
+.dp-dock-tile-text { color: #fff; font-size: 8.5pt; font-feature-settings: "tnum"; }
+.dp-dock-tile-big { color: #fff; font-size: 12pt; font-weight: bold; font-feature-settings: "tnum"; }
+.dp-dock-ring { border: 3px solid rgba(120, 180, 255, 0.95); border-radius: 999px; margin: 3px; }
+.dp-dock-card { background-color: rgba(28, 28, 32, 0.92); border-radius: 22px; padding: 14px 16px; color: #fff; spacing: 10px; border: 1px solid rgba(255, 255, 255, 0.12); }
+.dp-dock-card-title { font-weight: bold; font-size: 11pt; }
+.dp-dock-card-row { spacing: 8px; }
+.dp-dock-chip { border-radius: 999px; padding: 4px 12px; background-color: rgba(255, 255, 255, 0.1); color: #fff; font-size: 9.5pt; }
+.dp-dock-search { border-radius: 12px; padding: 6px 10px; }
+.dp-dock-folder-card { spacing: 8px; }
+.dp-dock-file-scroll { height: 320px; }
+.dp-dock-file-list { spacing: 2px; }
+.dp-dock-day { color: rgba(255, 255, 255, 0.5); font-size: 8.5pt; padding: 6px 2px 2px; }
+.dp-dock-file { border-radius: 10px; padding: 4px 6px; }
+.dp-dock-file:hover { background-color: rgba(255, 255, 255, 0.08); }
+.dp-dock-file-row { spacing: 10px; }
+.dp-dock-file-name { font-size: 10pt; }
+.dp-dock-file-meta { color: rgba(255, 255, 255, 0.5); font-size: 8.5pt; }
+
+/* ---- Tiles: glass snap preview ---- */
+.dp-tiles-preview {
+    background-color: rgba(120, 160, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 16px;
+}
+.dp-tiles-preview-label {
+    color: white;
+    font-weight: bold;
+    font-size: 15pt;
+    background-color: rgba(20, 20, 24, 0.75);
+    border-radius: 12px;
+    padding: 8px 16px;
+}
+
+/* ---- Widgets: desktop cards (colours come from the core's palette, inline) ---- */
+.dp-widget { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }
+.dp-widget-title { font-size: 11pt; font-weight: bold; }
+.dp-widget-value { font-size: 17pt; font-weight: bold; }
+.dp-widget-big { font-size: 22pt; font-weight: bold; }
+.dp-widget-huge { font-size: 40pt; font-weight: 300; }
+.dp-widget-flip { font-size: 40pt; font-weight: bold; font-family: monospace; }
+.dp-widget-detail { font-size: 11pt; }
+.dp-widget-line { font-size: 10pt; padding-top: 2px; }
+.dp-widget-cell { font-size: 9pt; padding: 2px 0; min-width: 18px; }
+
+/* Unlock: lock-screen pill */
+.dp-unlock-pill { background-color: rgba(0, 0, 0, 0.55); border-radius: 999px; padding: 8px 16px; spacing: 8px; color: #fff; font-size: 11pt; }
+.dp-unlock-icon { icon-size: 16px; }
+
+/* First run: welcome dialog */
+.dp-welcome { min-width: 420px; }
+.dp-welcome-title { font-size: 16pt; font-weight: bold; text-align: center; }
+.dp-welcome-sub { padding: 4px 0 12px; text-align: center; color: rgba(255, 255, 255, 0.7); }
+.dp-welcome-list { spacing: 6px; }
+.dp-welcome-choice { border-radius: 12px; padding: 10px 14px; background-color: rgba(255, 255, 255, 0.06); text-align: left; }
+.dp-welcome-choice:hover, .dp-welcome-choice:focus { background-color: rgba(255, 255, 255, 0.14); }
+.dp-welcome-name { font-weight: bold; }
+.dp-welcome-blurb { font-size: 9pt; color: rgba(255, 255, 255, 0.7); }

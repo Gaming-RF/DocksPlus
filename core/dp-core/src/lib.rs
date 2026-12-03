@@ -1,20 +1,35 @@
 //! dp-core: crate root; re-exports the public API (Core, Event, Error).
 
+mod activities;
 mod api;
+mod api_clipboard;
+mod api_dock;
+mod api_island;
+mod api_preset;
+mod api_settings;
+mod api_tiles;
+mod api_timer;
+mod api_unlock;
+mod api_widgets;
+mod blobs;
 mod bus;
 mod clock;
 mod core;
 mod error;
+mod folders;
 pub mod objects;
+mod provider_hub;
 mod ring;
 mod scheduler;
 pub mod settings;
+mod settings_modules;
 mod store;
 
+pub use crate::activities::Activity;
 pub use crate::api::METHODS;
 pub use crate::bus::{Event, SubscriptionId};
 pub use crate::clock::now_ms;
-pub use crate::core::Core;
+pub use crate::core::{Core, MediaControl};
 pub use crate::error::Error;
 
 /// API version from api/dockplus.api.toml; bump together.

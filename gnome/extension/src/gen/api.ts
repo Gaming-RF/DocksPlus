@@ -14,6 +14,330 @@ export interface Timer {
     created_at_ms: number;
 }
 
+export interface CpuSample {
+    usage: number;
+    cores: number[];
+    load1: number;
+}
+
+export interface MemorySample {
+    total_bytes: number;
+    used_bytes: number;
+    available_bytes: number;
+    swap_total_bytes: number;
+    swap_used_bytes: number;
+    pressure: number | null;
+}
+
+export interface Proc {
+    pid: number;
+    name: string;
+    cpu: number;
+    memory_bytes: number;
+}
+
+export interface ProcessesSample {
+    top_cpu: Proc[];
+    top_memory: Proc[];
+}
+
+export interface Volume {
+    mount: string;
+    device: string;
+    total_bytes: number;
+    free_bytes: number;
+}
+
+export interface DiskSample {
+    volumes: Volume[];
+    read_bps: number;
+    write_bps: number;
+}
+
+export interface NetIface {
+    name: string;
+    rx_bps: number;
+    tx_bps: number;
+}
+
+export interface NetSample {
+    rx_bps: number;
+    tx_bps: number;
+    interfaces: NetIface[];
+}
+
+export interface ClipItem {
+    id: string;
+    kind: string;
+    title: string;
+    text: string;
+    files: string[];
+    blob: string | null;
+    width: number;
+    height: number;
+    bytes: number;
+    source_app: string;
+    copied_at_ms: number;
+    pinboard: string | null;
+    secret: string | null;
+    expires_at_ms: number | null;
+}
+
+export interface ClipState {
+    paused_until_ms: number | null;
+    count: number;
+}
+
+export interface Pinboard {
+    id: string;
+    name: string;
+    colour: string;
+    symbol: string;
+}
+
+export interface Transform {
+    id: string;
+    name: string;
+}
+
+export interface ModuleState {
+    id: string;
+    on: boolean;
+}
+
+export interface BatterySample {
+    present: boolean;
+    percent: number;
+    state: string;
+    on_ac: boolean;
+    time_to_empty_s: number | null;
+    time_to_full_s: number | null;
+}
+
+export interface NowPlaying {
+    player: string;
+    app: string;
+    title: string;
+    artist: string;
+    album: string;
+    art_path: string | null;
+    length_ms: number;
+    position_ms: number;
+    position_at_ms: number;
+    playing: boolean;
+    can_next: boolean;
+    can_prev: boolean;
+    can_seek: boolean;
+}
+
+export interface Activity {
+    kind: string;
+    id: string;
+    title: string;
+    detail: string;
+    icon: string;
+    ends_at_ms: number | null;
+    percent: number | null;
+}
+
+export interface IslandState {
+    tabs: string[];
+    set: string | null;
+    signs: string[];
+}
+
+export interface Note {
+    id: string;
+    body: string;
+    created_at_ms: number;
+    updated_at_ms: number;
+}
+
+export interface DockItem {
+    kind: string;
+    id: string;
+}
+
+export interface DockSettings {
+    position: string;
+    size: number;
+    magnify: number;
+    autohide: boolean;
+    animation: string;
+    indicators: boolean;
+    recents: boolean;
+    recent_count: number;
+    overflow: string;
+}
+
+export interface DockState {
+    items: DockItem[];
+    settings: DockSettings;
+    recents: string[];
+    apps_seeded: boolean;
+    starter: string | null;
+}
+
+export interface FileEntry {
+    name: string;
+    path: string;
+    bytes: number;
+    modified_ms: number;
+    kind: string;
+    partial: boolean;
+}
+
+export interface TileRect {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+}
+
+export interface TilePlace {
+    action: string;
+    name: string;
+    rect: TileRect;
+    monitor: number;
+}
+
+export interface TileWindow {
+    app: string;
+    title: string;
+    rect: TileRect;
+    monitor: string;
+    work: TileRect;
+}
+
+export interface TileMonitor {
+    key: string;
+    work: TileRect;
+}
+
+export interface TileZone {
+    area: string;
+    rect: TileRect;
+}
+
+export interface TileLayout {
+    name: string;
+    windows: TileWindow[];
+}
+
+export interface TilesState {
+    snap: boolean;
+    layouts: TileLayout[];
+}
+
+export interface PresetInfo {
+    id: string;
+    name: string;
+    blurb: string;
+    modules: string[];
+}
+
+export interface PresetState {
+    first_run: boolean;
+    current: string;
+    presets: PresetInfo[];
+}
+
+export interface UnlockCheck {
+    id: string;
+    name: string;
+    ok: boolean;
+    detail: string;
+}
+
+export interface UnlockState {
+    on: boolean;
+    strictness: string;
+    ready: boolean;
+    blocked: string;
+    blocked_text: string;
+    checks: UnlockCheck[];
+}
+
+export interface UnlockFrame {
+    t_ms: number;
+    points: number[];
+    ir_face: boolean | null;
+    moire: number;
+    glare: number;
+    bezel: boolean;
+}
+
+export interface UnlockStep {
+    turn: string;
+    shown_ms: number;
+}
+
+export interface UnlockVerdict {
+    live: boolean;
+    verdict: string;
+    reason: string;
+}
+
+export interface WidgetOption {
+    key: string;
+    value: string;
+}
+
+export interface WidgetInstance {
+    id: string;
+    widget: string;
+    size: string;
+    monitor: number;
+    x: number;
+    y: number;
+    options: WidgetOption[];
+}
+
+export interface WidgetsState {
+    appearance: string;
+    instances: WidgetInstance[];
+}
+
+export interface WidgetDef {
+    id: string;
+    name: string;
+    group: string;
+    sizes: string[];
+}
+
+export interface WidgetCell {
+    label: string;
+    mark: number;
+}
+
+export interface WidgetPalette {
+    bg: string;
+    fg: string;
+    dim: string;
+    accent: string;
+    blur: boolean;
+}
+
+export interface WidgetFace {
+    id: string;
+    widget: string;
+    size: string;
+    kind: string;
+    title: string;
+    value: string;
+    detail: string;
+    progress: number | null;
+    lines: string[];
+    bars: number[];
+    cells: WidgetCell[];
+    cols: number;
+    style: string;
+    image: string | null;
+    live: boolean;
+    needs: string[];
+    palette: WidgetPalette | null;
+}
+
 export interface Ok {
     ok: boolean;
 }
@@ -50,12 +374,277 @@ export class Api {
         return this.call('surface.visible', args) as Promise<Ok>;
     }
 
+    /** Start (on) or stop watching a provider (catalog/providers.toml) for a surface; samples arrive as provider.<id> events. A surface going invisible drops its watches. */
+    providerWatch(args: { provider: string; surface: string; on: boolean }): Promise<Ok> {
+        return this.call('provider.watch', args) as Promise<Ok>;
+    }
+
+    /** Turn a module on or off. Off = its providers stop and shells remove its UI (they follow module.changed). */
+    moduleSet(args: { id: string; on: boolean }): Promise<ModuleState> {
+        return this.call('module.set', args) as Promise<ModuleState>;
+    }
+
+    /** Which menu bar items are shown, in order (ids from catalog/menubar.toml). Saved in settings. */
+    menubarSetItems(args: { items: string[] }): Promise<string[]> {
+        return this.call('menubar.set_items', args) as Promise<string[]>;
+    }
+
+    /** A shell saw a new copy. Returns null when it is not stored (paused, password manager, secret-marked, empty). */
+    clipboardAdd(args: { text: string | null; files: string[]; image_png_b64: string | null; types: string[]; source_app: string }): Promise<ClipItem | null> {
+        return this.call('clipboard.add', args) as Promise<ClipItem | null>;
+    }
+
+    /** The item was pasted or copied again: moves it to the top. */
+    clipboardUse(args: { id: string }): Promise<ClipItem> {
+        return this.call('clipboard.use', args) as Promise<ClipItem>;
+    }
+
+    /** Pin to a pinboard (null unpins). Pinned items survive retention and clear. */
+    clipboardPin(args: { id: string; pinboard: string | null }): Promise<ClipItem> {
+        return this.call('clipboard.pin', args) as Promise<ClipItem>;
+    }
+
+    clipboardForget(args: { id: string }): Promise<Ok> {
+        return this.call('clipboard.forget', args) as Promise<Ok>;
+    }
+
+    /** Forget unpinned items copied in the last hour, today, or all. Returns how many went. */
+    clipboardClear(args: { range: string }): Promise<number> {
+        return this.call('clipboard.clear', args) as Promise<number>;
+    }
+
+    /** Stop capturing until the given time (null resumes). */
+    clipboardPause(args: { until_ms: number | null }): Promise<ClipState> {
+        return this.call('clipboard.pause', args) as Promise<ClipState>;
+    }
+
+    pinboardCreate(args: { name: string; colour: string; symbol: string }): Promise<Pinboard> {
+        return this.call('pinboard.create', args) as Promise<Pinboard>;
+    }
+
+    /** Delete a pinboard; its items stay, unpinned. */
+    pinboardDelete(args: { id: string }): Promise<Ok> {
+        return this.call('pinboard.delete', args) as Promise<Ok>;
+    }
+
+    /** Control the current player. action: play | pause | toggle | next | prev | seek (position_ms). */
+    mediaControl(args: { action: string; position_ms: number | null }): Promise<Ok> {
+        return this.call('media.control', args) as Promise<Ok>;
+    }
+
+    /** Which island tabs show (ids from catalog/island-tabs.toml); clears the set name. */
+    islandSetTabs(args: { tabs: string[] }): Promise<IslandState> {
+        return this.call('island.set_tabs', args) as Promise<IslandState>;
+    }
+
+    /** Turn a set's tabs on and the rest off (everyday | developer | designer | student | minimal). */
+    islandApplySet(args: { set: string }): Promise<IslandState> {
+        return this.call('island.apply_set', args) as Promise<IslandState>;
+    }
+
+    /** Switch a little sign (catalog/island-tabs.toml sign) on or off; mic_camera cannot be turned off. */
+    islandSetSign(args: { id: string; on: boolean }): Promise<IslandState> {
+        return this.call('island.set_sign', args) as Promise<IslandState>;
+    }
+
+    noteCreate(args: { body: string }): Promise<Note> {
+        return this.call('note.create', args) as Promise<Note>;
+    }
+
+    /** Save a note's text (shells call it as the user types, debounced). */
+    noteUpdate(args: { id: string; body: string }): Promise<Note> {
+        return this.call('note.update', args) as Promise<Note>;
+    }
+
+    noteDelete(args: { id: string }): Promise<Ok> {
+        return this.call('note.delete', args) as Promise<Ok>;
+    }
+
+    /** Replace the dock's items (order kept, duplicates dropped). Marks apps as seeded. */
+    dockSetItems(args: { items: DockItem[] }): Promise<DockState> {
+        return this.call('dock.set_items', args) as Promise<DockState>;
+    }
+
+    /** Change dock settings (values are clamped to their ranges). */
+    dockSet(args: { settings: DockSettings }): Promise<DockState> {
+        return this.call('dock.set', args) as Promise<DockState>;
+    }
+
+    /** Replace the dock's widget tiles with a starter dock's (catalog/presets); apps and folders stay. */
+    dockApplyStarter(args: { starter: string }): Promise<DockState> {
+        return this.call('dock.apply_starter', args) as Promise<DockState>;
+    }
+
+    /** A shell launched or focused an app: it moves to the front of recents. */
+    dockAppOpened(args: { app: string }): Promise<Ok> {
+        return this.call('dock.app_opened', args) as Promise<Ok>;
+    }
+
+    /** Tiles settings (snap areas on/off). */
+    tilesSet(args: { snap: boolean }): Promise<TilesState> {
+        return this.call('tiles.set', args) as Promise<TilesState>;
+    }
+
+    /** Save (or replace, by name) a layout: where each open window is. */
+    tilesSaveLayout(args: { layout: TileLayout }): Promise<TilesState> {
+        return this.call('tiles.save_layout', args) as Promise<TilesState>;
+    }
+
+    /** Ask the shell to save where every window is now as a layout (it answers with tiles.save_layout). */
+    tilesCaptureLayout(args: { name: string }): Promise<Ok> {
+        return this.call('tiles.capture_layout', args) as Promise<Ok>;
+    }
+
+    /** Ask the shell to put windows back as a saved layout (it reads tiles.layout_places). Closed apps are skipped. */
+    tilesRestoreLayout(args: { name: string }): Promise<Ok> {
+        return this.call('tiles.restore_layout', args) as Promise<Ok>;
+    }
+
+    tilesDeleteLayout(args: { name: string }): Promise<TilesState> {
+        return this.call('tiles.delete_layout', args) as Promise<TilesState>;
+    }
+
+    /** Put a desktop widget on a monitor (the same widget may be added many times). */
+    widgetsAdd(args: { widget: string; size: string; monitor: number; x: number; y: number }): Promise<WidgetInstance> {
+        return this.call('widgets.add', args) as Promise<WidgetInstance>;
+    }
+
+    /** Move, resize or change an instance's options (matched by id). */
+    widgetsUpdate(args: { instance: WidgetInstance }): Promise<WidgetsState> {
+        return this.call('widgets.update', args) as Promise<WidgetsState>;
+    }
+
+    widgetsRemove(args: { id: string }): Promise<WidgetsState> {
+        return this.call('widgets.remove', args) as Promise<WidgetsState>;
+    }
+
+    widgetsSetAppearance(args: { appearance: string }): Promise<WidgetsState> {
+        return this.call('widgets.set_appearance', args) as Promise<WidgetsState>;
+    }
+
+    /** Apply a persona preset (modules, dock tiles, island set, menu bar; never face unlock). id keep = finish first run, change nothing. */
+    presetApply(args: { id: string }): Promise<PresetState> {
+        return this.call('preset.apply', args) as Promise<PresetState>;
+    }
+
+    /** Face unlock strictness. On/off is module.set unlock (off by default); the password is never handled here. */
+    unlockSet(args: { strictness: string }): Promise<UnlockState> {
+        return this.call('unlock.set', args) as Promise<UnlockState>;
+    }
+
     timerList(): Promise<Timer[]> {
         return this.call('timer.list', {}) as Promise<Timer[]>;
     }
 
     coreVersion(): Promise<number> {
         return this.call('core.version', {}) as Promise<number>;
+    }
+
+    moduleList(): Promise<ModuleState[]> {
+        return this.call('module.list', {}) as Promise<ModuleState[]>;
+    }
+
+    menubarItems(): Promise<string[]> {
+        return this.call('menubar.items', {}) as Promise<string[]>;
+    }
+
+    /** Newest first, or best match first when query is set. filter: all | pinned | text | link | image | file | colour | code. */
+    clipboardList(args: { query: string; filter: string; limit: number }): Promise<ClipItem[]> {
+        return this.call('clipboard.list', args) as Promise<ClipItem[]>;
+    }
+
+    clipboardState(): Promise<ClipState> {
+        return this.call('clipboard.state', {}) as Promise<ClipState>;
+    }
+
+    /** Transforms (catalog/clipboard.toml) that apply to the item, in menu order. */
+    clipboardTransforms(args: { id: string }): Promise<Transform[]> {
+        return this.call('clipboard.transforms', args) as Promise<Transform[]>;
+    }
+
+    /** The item's text after a transform; the caller pastes it or saves it with clipboard.add. */
+    clipboardTransform(args: { id: string; transform: string }): Promise<string> {
+        return this.call('clipboard.transform', args) as Promise<string>;
+    }
+
+    pinboardList(): Promise<Pinboard[]> {
+        return this.call('pinboard.list', {}) as Promise<Pinboard[]>;
+    }
+
+    /** What the current player plays; null when no player has a track. */
+    mediaNow(): Promise<NowPlaying | null> {
+        return this.call('media.now', {}) as Promise<NowPlaying | null>;
+    }
+
+    islandState(): Promise<IslandState> {
+        return this.call('island.state', {}) as Promise<IslandState>;
+    }
+
+    /** Live activities, highest priority first; the compact island shows the first two. */
+    islandActivities(): Promise<Activity[]> {
+        return this.call('island.activities', {}) as Promise<Activity[]>;
+    }
+
+    /** Most recently edited first. */
+    noteList(): Promise<Note[]> {
+        return this.call('note.list', {}) as Promise<Note[]>;
+    }
+
+    dockState(): Promise<DockState> {
+        return this.call('dock.state', {}) as Promise<DockState>;
+    }
+
+    /** Newest entries of a folder (read-only, not recursive), optionally filtered by a name search. path "downloads" = the XDG download folder. */
+    folderRecent(args: { path: string; query: string; limit: number }): Promise<FileEntry[]> {
+        return this.call('folder.recent', args) as Promise<FileEntry[]>;
+    }
+
+    /** Where a window goes for an action (catalog/tiles-actions.toml), or for a snap area (left, top_right…) when area is set. previous = the last action on this window (repeats cycle). Null when it does not apply. */
+    tilesPlace(args: { action: string; area: string | null; window: TileRect; monitors: TileRect[]; monitor: number; pre_snap: TileRect | null; previous: string | null }): Promise<TilePlace | null> {
+        return this.call('tiles.place', args) as Promise<TilePlace | null>;
+    }
+
+    /** Snap areas of one display, for edge and corner drags (corners first). */
+    tilesZones(args: { work: TileRect; screen: TileRect }): Promise<TileZone[]> {
+        return this.call('tiles.zones', args) as Promise<TileZone[]>;
+    }
+
+    /** Where each window of a saved layout goes on the displays there are now (missing displays: scaled onto the first). */
+    tilesLayoutPlaces(args: { name: string; monitors: TileMonitor[] }): Promise<TileWindow[]> {
+        return this.call('tiles.layout_places', args) as Promise<TileWindow[]>;
+    }
+
+    tilesState(): Promise<TilesState> {
+        return this.call('tiles.state', {}) as Promise<TilesState>;
+    }
+
+    widgetsState(): Promise<WidgetsState> {
+        return this.call('widgets.state', {}) as Promise<WidgetsState>;
+    }
+
+    /** Desktop widgets this platform can show, in catalog order. */
+    widgetsGallery(): Promise<WidgetDef[]> {
+        return this.call('widgets.gallery', {}) as Promise<WidgetDef[]>;
+    }
+
+    /** What every placed widget shows now. dark = the system is in dark mode (for appearance auto); utc_offset_min = local time zone. */
+    widgetsFaces(args: { dark: boolean; utc_offset_min: number }): Promise<WidgetFace[]> {
+        return this.call('widgets.faces', args) as Promise<WidgetFace[]>;
+    }
+
+    /** First run done? Current preset and the list to choose from. */
+    presetState(): Promise<PresetState> {
+        return this.call('preset.state', {}) as Promise<PresetState>;
+    }
+
+    /** Face unlock: on, strictness, whether the lock screen may look now (from the PAM gate's status) and the Howdy doctor. */
+    unlockState(): Promise<UnlockState> {
+        return this.call('unlock.state', {}) as Promise<UnlockState>;
+    }
+
+    /** Liveness verdict for a run of landmark frames (macOS matcher; spoofs fail closed). steps = head-turn prompts shown. */
+    unlockLiveness(args: { frames: UnlockFrame[]; strictness: string; steps: UnlockStep[] }): Promise<UnlockVerdict> {
+        return this.call('unlock.liveness', args) as Promise<UnlockVerdict>;
     }
 }
 
@@ -64,4 +653,31 @@ export interface Events {
     'timer.changed': Timer;
     'timer.removed': { id: string };
     'timer.finished': Timer;
+    'provider.cpu': CpuSample;
+    'provider.memory': MemorySample;
+    'provider.processes': ProcessesSample;
+    'provider.disk': DiskSample;
+    'provider.net': NetSample;
+    'module.changed': ModuleState;
+    'menubar.items': { items: string[] };
+    'clipboard.added': ClipItem;
+    'clipboard.changed': ClipItem;
+    'clipboard.removed': { id: string };
+    'clipboard.cleared': { count: number };
+    'clipboard.state': ClipState;
+    'pinboard.changed': Pinboard;
+    'pinboard.removed': { id: string };
+    'provider.battery': BatterySample;
+    'media.changed': { now: NowPlaying | null };
+    'island.state': IslandState;
+    'island.activities': { activities: Activity[] };
+    'note.changed': Note;
+    'note.removed': { id: string };
+    'dock.state': DockState;
+    'tiles.state': TilesState;
+    'tiles.capture': { name: string };
+    'tiles.restore': { name: string };
+    'widgets.state': WidgetsState;
+    'unlock.state': UnlockState;
+    'preset.state': PresetState;
 }

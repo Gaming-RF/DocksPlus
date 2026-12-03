@@ -8,6 +8,10 @@ settings:
   base:
     SWIFT_VERSION: "5.10"
     MACOSX_DEPLOYMENT_TARGET: "14.0"
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: "2.6.0"
 targets:
   DockPlus:
     type: application
@@ -19,16 +23,23 @@ targets:
     dependencies:
       - framework: build/DockPlusCore.xcframework   # from `just mac-core`
         embed: false
+      - package: Sparkle                            # updates: scripts/release-mac.sh writes the appcast
     info:
       path: build/Info.plist
       properties:
         LSUIElement: true
         CFBundleDisplayName: DockPlus
+        SUFeedURL: https://gaming-rf.github.io/DocksPlus/appcast.xml
+        SUPublicEDKey: REPLACE_WITH_generate_keys_PUBLIC_KEY   # Sparkle bin/generate_keys, once, on the release Mac
+        SUEnableAutomaticChecks: true
     entitlements:
       path: build/DockPlus.entitlements
       properties:
         com.apple.security.application-groups: [$(TeamIdentifierPrefix)io.github.gaming-rf.dockplus]
     settings:
       base:
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "Developer ID Application"
         SWIFT_INCLUDE_PATHS: $(SRCROOT)/Shared/gen
         OTHER_LDFLAGS: -lc++

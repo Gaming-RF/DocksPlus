@@ -1,0 +1,13 @@
+[Desktop Entry]
+# COSMIC panel applet entry for the DockPlus "overview" menu bar item (catalog/menubar.toml).
+Type=Application
+Name=DockPlus Overview
+Comment=CPU, memory and disk at a glance
+Exec=dockplus-cosmic-applet overview
+Icon=view-grid-symbolic
+Terminal=false
+NoDisplay=true
+Categories=COSMIC;
+Keywords=COSMIC;DockPlus;System;Monitor;CPU;Memory;Disk;
+X-CosmicApplet=true
+X-OverflowPriority=10

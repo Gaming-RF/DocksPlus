@@ -34,3 +34,20 @@ declares `session-modes: ["user", "unlock-dialog"]`; never handles the password.
 Fails closed on every tested spoof (printed photo, phone screen, video); off by default.
 
 **COSMIC:** Howdy via PAM only; see `cosmic.md`.
+
+## Status (phase 8, 2026-12-02)
+- `core/dp-unlock`: policy (off by default; off after reboot, 3 failures, password change; every unknown = no),
+  liveness (flat-picture test by homography fit, screen cues, IR, head-turn challenge), Howdy doctor, PAM gate.
+- Gate test (`cargo test -p dp-unlock --test spoofs`): synthetic 3D head through a pinhole camera.
+  Printed photo (waved, or tilted in time with every prompt), phone screen (with and without cues, IR) and a
+  replayed video of the owner all fail closed at every strictness; a real head gets in (IR, or RGB + challenge).
+  A replayed video on a perfect screen in front of a plain camera can only pass by guessing all three turn
+  directions and their moments: 3 of 300 random challenges in the test, and 3 failed looks turn face unlock off.
+- Linux: Howdy matches; `dockplus-unlock-gate` (pam_exec, before Howdy, lock-screen services only) applies the
+  policy and refuses non-IR cameras. Steps: `packaging/linux/pam/README.md`. `dockplus unlock` = doctor.
+- API: `unlock.state` / `unlock.set` (strictness) / `unlock.liveness`; on/off = `module.set unlock`.
+- GNOME: extension runs in `unlock-dialog` too; while locked every module but Unlock is stopped and comes back
+  on unlock; Unlock shows a pill on the lock screen ("Look at the camera" or why not).
+- Not yet: macOS (needs the phase-1 spike: helper, Vision landmarks, Core ML embedding), setup UI (Howdy's
+  `howdy add` for now), "look again" hover, COSMIC greeter pill (cosmic-greeter has no plugin API; PAM works).
+- Synthetic spoofs only: real printed photos / phones / videos against a real IR camera still to be tried.

@@ -1,0 +1,37 @@
+# Flathub manifest for DockPlus Files only (the daemon + extension need the host: .deb/.rpm/EGO).
+# Offline crates: python3 flatpak-cargo-generator.py gnome/files-app/Cargo.lock -o cargo-sources.json
+# Build: flatpak-builder --user --install build packaging/flatpak/io.github.gaming_rf.DockPlus.Files.yml
+id: io.github.gaming_rf.DockPlus.Files
+runtime: org.gnome.Platform
+runtime-version: "47"
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: dockplus-files
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # A file manager works on the user's files: home + removable media, and the host trash.
+  - --filesystem=home
+  - --filesystem=/media
+  - --filesystem=/run/media
+  - --filesystem=xdg-data/Trash
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/dockplus-files/cargo
+modules:
+  - name: dockplus-files
+    buildsystem: simple
+    build-commands:
+      - cargo --offline fetch --manifest-path gnome/files-app/Cargo.toml
+      - cargo --offline build --release --manifest-path gnome/files-app/Cargo.toml
+      - install -Dm755 gnome/files-app/target/release/dockplus-files /app/bin/dockplus-files
+      - install -Dm644 gnome/files-app/data/io.github.gaming_rf.DockPlus.Files.desktop /app/share/applications/io.github.gaming_rf.DockPlus.Files.desktop
+      - install -Dm644 gnome/files-app/data/io.github.gaming_rf.DockPlus.Files.metainfo.xml /app/share/metainfo/io.github.gaming_rf.DockPlus.Files.metainfo.xml
+    sources:
+      - type: dir
+        path: ../..
+      - cargo-sources.json

@@ -1,7 +1,16 @@
 {
   "id": "sysmon",
-  "modules": ["dock"],
-  "dock": ["activity", "network", "storage", "temp_fans"],
+  "name": "System Watch",
+  "blurb": "Activity, network, storage and temperatures in the dock.",
+  "modules": [
+    "dock"
+  ],
+  "dock": [
+    "activity",
+    "network",
+    "storage",
+    "temp_fans"
+  ],
   "island_set": "minimal",
   "menubar": []
 }

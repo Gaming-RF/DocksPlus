@@ -1,17 +1,20 @@
 # Read-only data providers. Code: core/dp-providers/src/<id>.rs. interval in seconds; 0 = event-driven.
-# Providers poll only while at least one visible surface subscribes.
+# Providers poll only while at least one visible surface subscribes (API: provider.watch).
+# phase 2 implements cpu, memory, processes, disk, net on Linux; phase 3 battery (+ media in dp-media); the rest arrive with the modules that use them.
 
 provider = [
-  { id = "cpu",        interval = 2,   mac = "host_processor_info, host_statistics64", linux = "/proc/stat, /proc/meminfo" },
+  { id = "cpu",        interval = 2,   mac = "host_processor_info",                     linux = "/proc/stat, /proc/loadavg" },
+  { id = "memory",     interval = 2,   mac = "host_statistics64",                       linux = "/proc/meminfo, /proc/pressure/memory" },
+  { id = "processes",  interval = 2,   mac = "libproc",                                 linux = "/proc/<pid>/stat" },
   { id = "gpu",        interval = 2,   mac = "IOKit IOAccelerator",                     linux = "/sys/class/drm, nvidia-smi, amdgpu sysfs" },
   { id = "disk",       interval = 5,   mac = "statfs, IOKit block storage",             linux = "statvfs, /proc/diskstats" },
   { id = "net",        interval = 1,   mac = "getifaddrs",                              linux = "/proc/net/dev" },
   { id = "sensors",    interval = 3,   mac = "IOHID (Apple Silicon), SMC (Intel)",      linux = "hwmon sysfs" },
-  { id = "battery",    interval = 30,  mac = "IOKit AppleSmartBattery",                 linux = "UPower D-Bus" },
+  { id = "battery",    interval = 10,  mac = "IOKit AppleSmartBattery",                 linux = "/sys/class/power_supply" },
   { id = "devices",    interval = 60,  mac = "IOBluetooth + ioreg",                     linux = "UPower devices, BlueZ battery" },
   { id = "wifi",       interval = 5,   mac = "CoreWLAN",                                linux = "NetworkManager D-Bus" },
   { id = "vpn_ping",   interval = 5,   mac = "NEVPNManager / scutil; ICMP",             linux = "NetworkManager; ICMP" },
-  { id = "media",      interval = 0,   mac = "MediaRemote adapter, AppleScript fallback; LRCLIB", linux = "MPRIS; LRCLIB" },
+  { id = "media",      interval = 0,   mac = "MediaRemote adapter, AppleScript fallback; LRCLIB", linux = "MPRIS (dp-media, event-driven); LRCLIB" },
   { id = "calendar",   interval = 0,   mac = "EventKit, Contacts",                      linux = "Evolution Data Server" },
   { id = "screentime", interval = 10,  mac = "frontmost app sampling",                  linux = "extension focus events" },
   { id = "ai_usage",   interval = 60,  mac = "per-tool adapters",                       linux = "per-tool adapters" },

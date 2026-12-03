@@ -1,0 +1,142 @@
+// Dock module: glass dock on the primary monitor's edge (struts unless auto-hide); items come from the core's dock.state.
+
+import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
+import St from 'gi://St';
+import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import { CoreClient } from '../../core-client.js';
+import { DockState } from '../../gen/api.js';
+import { DockRow } from './dock-row.js';
+
+export const SURFACE = 'dock';
+const MARGIN = 8;
+const HIDE_DELAY_MS = 700;
+const EDGE_PX = 2;
+
+export class DockModule {
+    private readonly actor: St.Widget;
+    private readonly row: DockRow;
+    private readonly edge: St.Widget;
+    private readonly offs: (() => void)[] = [];
+    private readonly sigs: [{ disconnect(id: number): void }, number][] = [];
+    private state: DockState | null = null;
+    private chromed = false;
+    private hidden = false;
+    private hideId = 0;
+
+    constructor(private readonly core: CoreClient) {
+        this.row = new DockRow(core);
+        this.actor = new St.Widget({ style_class: 'dp-dock', reactive: true, track_hover: true, layout_manager: new Clutter.BinLayout() });
+        this.actor.add_child(this.row.actor);
+        // Thin strip on the edge that brings an auto-hidden dock back.
+        this.edge = new St.Widget({ reactive: true, track_hover: true, visible: false });
+        Main.layoutManager.addTopChrome(this.edge);
+        this.edge.connect('notify::hover', () => { if (this.edge.hover) this.reveal(); });
+        this.actor.connect('notify::hover', () => this.onHover());
+        this.row.actor.connect('notify::allocation', () => this.place());
+
+        // The overview's dash does the same job; it comes back on disable.
+        Main.overview.dash.hide();
+        this.sigs.push([Main.layoutManager, Main.layoutManager.connect('monitors-changed', () => this.place())]);
+        this.offs.push(
+            core.on('dock.state', s => this.apply(s)),
+            core.onPresence(up => {
+                if (!up) return;
+                core.api.surfaceVisible({ surface: SURFACE, visible: true }).catch(logError);
+                core.api.dockState().then(s => this.apply(s)).catch(logError);
+            }),
+        );
+    }
+
+    private apply(s: DockState): void {
+        if (!s.apps_seeded) {
+            // First run: the user's GNOME favourites become the pinned apps, in front of the defaults.
+            const favs = AppFavorites.getAppFavorites().getFavorites().map(a => ({ kind: 'app', id: a.get_id() }));
+            this.core.api.dockSetItems({ items: [...favs, ...s.items] }).catch(logError);
+            return;
+        }
+        this.state = s;
+        this.row.apply(s);
+        this.actor.style_class = `dp-dock dp-dock-${s.settings.position}`;
+        this.setChrome(!s.settings.autohide);
+        this.place();
+        if (!s.settings.autohide) this.reveal();
+    }
+
+    /** Struts only when the dock always shows; an auto-hiding dock floats over windows. */
+    private setChrome(struts: boolean): void {
+        if (this.chromed) Main.layoutManager.removeChrome(this.actor);
+        Main.layoutManager.addChrome(this.actor, { affectsStruts: struts, trackFullscreen: true });
+        this.chromed = true;
+        this.edge.visible = !struts;
+    }
+
+    private place(): void {
+        const mon = Main.layoutManager.primaryMonitor;
+        if (!mon || !this.state) return;
+        const [, natW] = this.actor.get_preferred_width(-1);
+        const [, natH] = this.actor.get_preferred_height(natW);
+        const pos = this.state.settings.position;
+        let x: number, y: number;
+        if (pos === 'bottom') {
+            x = mon.x + (mon.width - natW) / 2;
+            y = mon.y + mon.height - natH - MARGIN;
+            this.edge.set_position(mon.x, mon.y + mon.height - EDGE_PX);
+            this.edge.set_size(mon.width, EDGE_PX);
+        } else {
+            x = pos === 'left' ? mon.x + MARGIN : mon.x + mon.width - natW - MARGIN;
+            y = mon.y + (mon.height - natH) / 2;
+            this.edge.set_position(pos === 'left' ? mon.x : mon.x + mon.width - EDGE_PX, mon.y);
+            this.edge.set_size(EDGE_PX, mon.height);
+        }
+        this.actor.set_position(Math.round(x), Math.round(y));
+        this.actor.set_size(natW, natH);
+        if (this.hidden) this.slide(true);
+    }
+
+    private onHover(): void {
+        if (!this.state?.settings.autohide) return;
+        if (this.actor.hover || this.row.busy) {
+            if (this.hideId) GLib.source_remove(this.hideId);
+            this.hideId = 0;
+        } else if (!this.hideId) {
+            this.hideId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, HIDE_DELAY_MS, () => {
+                this.hideId = 0;
+                if (!this.actor.hover && !this.row.busy) this.slide(true);
+                return GLib.SOURCE_REMOVE;
+            });
+        }
+    }
+
+    private reveal(): void {
+        this.slide(false);
+        this.onHover();
+    }
+
+    private slide(hide: boolean): void {
+        this.hidden = hide;
+        const pos = this.state?.settings.position ?? 'bottom';
+        const d = hide ? (pos === 'bottom' ? this.actor.height : this.actor.width) + MARGIN : 0;
+        const target = pos === 'bottom' ? { translation_x: 0, translation_y: d } : { translation_y: 0, translation_x: pos === 'left' ? -d : d };
+        (this.actor as unknown as { ease(p: object): void }).ease({ ...target, duration: 200, mode: Clutter.AnimationMode.EASE_OUT_QUAD });
+    }
+
+    destroy(): void {
+        if (this.hideId) GLib.source_remove(this.hideId);
+        this.offs.splice(0).forEach(off => off());
+        this.sigs.splice(0).forEach(([o, id]) => o.disconnect(id));
+        if (this.core.up) this.core.api.surfaceVisible({ surface: SURFACE, visible: false }).catch(() => {});
+        Main.overview.dash.show();
+        this.row.destroy();
+        if (this.chromed) Main.layoutManager.removeChrome(this.actor);
+        Main.layoutManager.removeChrome(this.edge);
+        this.edge.destroy();
+        this.actor.destroy();
+    }
+}
+
+export function logError(e: unknown): void {
+    console.error(`DockPlus dock: ${e}`);
+}

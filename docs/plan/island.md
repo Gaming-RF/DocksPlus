@@ -39,3 +39,14 @@ Sets (Everyday, Developer, Designer, Student, Minimal) turn their tabs on and th
 Never takes keyboard focus unless a text field is clicked; works on notch, non-notch, multi-monitor.
 
 **COSMIC:** layer-shell pill; see `cosmic.md`.
+
+## Status (phase 3, started 2026-12-02)
+- Core: live activities (timer, now playing, charging) with the catalog priority; tabs / sets / signs in settings;
+  notes; now playing from MPRIS (`dp-media`, signal-driven) with controls; battery provider (system battery only).
+- GNOME: pill before the clock in the top bar centre (follows the primary monitor's panel); hover 200 ms or click
+  opens the panel; tabs Home, Now Playing, Timer, Battery, Notes, Stats; signs: volume/brightness (OSD replaced
+  while on), Caps Lock. Keyboard: only Notes, only after a click in its text (pushModal; click outside/Esc releases).
+- COSMIC: `dockplus-cosmic-shell island`; tabs Home, Now Playing, Timer, Notes; keyboard on demand only after a click in Notes.
+- Not yet: Lyrics, Up Next, Shelf, Clipboard, Terminal, AI Usage, Color Picker, Keep Awake, Mirror, Downloads,
+  Devices tabs; download / headphones / meeting activities; mic/camera, connectivity, screen-recording, focus signs;
+  macOS; island on full-screen GNOME (the top bar hides); per-monitor islands.

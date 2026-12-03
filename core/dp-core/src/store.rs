@@ -5,10 +5,15 @@ use std::path::Path;
 use rusqlite::Connection;
 
 use crate::error::Error;
-use crate::objects::timer;
+use crate::objects::{clip_item, note, pinboard, timer};
 
 /// Each entry is one migration; append only, never edit a shipped one.
-const MIGRATIONS: &[&str] = &[timer::SCHEMA];
+const MIGRATIONS: &[&str] = &[
+    timer::SCHEMA,
+    clip_item::SCHEMA,
+    pinboard::SCHEMA,
+    note::SCHEMA,
+];
 
 pub struct Store {
     pub(crate) db: Connection,

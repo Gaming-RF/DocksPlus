@@ -1,0 +1,13 @@
+[package]
+name = "dp-tiles"
+description = "Window geometry for DockPlus Tiles: every action, cycles, display moves and snap areas (pure)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+path = "src/dp_tiles.rs"
+
+[dependencies]
+serde.workspace = true
+toml.workspace = true

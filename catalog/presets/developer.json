@@ -1,7 +1,30 @@
 {
   "id": "developer",
-  "modules": ["dock", "island", "menubar", "clipboard"],
-  "dock": ["ai_usage", "git", "github", "containers", "dev_servers", "activity", "clipboard"],
+  "name": "Developer",
+  "blurb": "Git, containers, dev servers and system load at a glance.",
+  "modules": [
+    "dock",
+    "island",
+    "menubar",
+    "clipboard"
+  ],
+  "dock": [
+    "ai_usage",
+    "git",
+    "github",
+    "containers",
+    "dev_servers",
+    "activity",
+    "clipboard"
+  ],
   "island_set": "developer",
-  "menubar": ["overview", "cpu", "memory", "ai_usage", "git", "docker", "dev_servers"]
+  "menubar": [
+    "overview",
+    "cpu",
+    "memory",
+    "ai_usage",
+    "git",
+    "docker",
+    "dev_servers"
+  ]
 }

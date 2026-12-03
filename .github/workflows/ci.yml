@@ -1,4 +1,4 @@
-# CI: Linux lint + tests + headless GNOME e2e, and the COSMIC applet build + smoke, on every push and PR.
+# CI: Linux lint + tests + headless GNOME e2e, the Files app (lint + Broadway smoke), packages + clean-install gate, and COSMIC build + smoke, on every push and PR.
 name: ci
 on: [push, pull_request]
 jobs:
@@ -12,11 +12,43 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: extractions/setup-just@v2
-      - run: sudo apt-get update && sudo apt-get install -y gnome-shell dbus-x11 libglib2.0-bin
+      - run: sudo apt-get update && sudo apt-get install -y gnome-shell dbus-x11 libglib2.0-bin wl-clipboard
       - run: cd gnome/extension && npm ci
       - run: just lint
       - run: just test
       - run: just e2e
+      - run: just perf
+
+  files:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: "rustfmt, clippy" }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: "gnome/files-app -> target" }
+      - uses: extractions/setup-just@v2
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libadwaita-1-dev libgtk-4-bin
+      - run: just files-lint
+      - run: just files-smoke
+
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: ". -> target\ngnome/files-app -> target" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: extractions/setup-just@v2
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libadwaita-1-dev libgtk-4-bin libglib2.0-bin zip appstream desktop-file-utils
+      - run: cd gnome/extension && npm ci
+      - run: appstreamcli validate --no-net gnome/files-app/data/*.metainfo.xml && desktop-file-validate gnome/files-app/data/*.desktop
+      - run: just clean-install
+      - run: just package-ego
+      - uses: actions/upload-artifact@v4
+        with: { name: packages, path: dist-pkg/ }
 
   cosmic:
     runs-on: ubuntu-24.04

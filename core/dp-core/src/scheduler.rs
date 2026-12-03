@@ -1,4 +1,4 @@
-//! Timer scheduler thread: sleeps until the next deadline (no polling), then finishes due timers.
+//! Scheduler thread: sleeps until the next deadline (no polling), then finishes due timers and forgets expired secrets.
 
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
@@ -8,7 +8,7 @@ use crate::clock::now_ms;
 use crate::core::{Shared, State};
 use crate::objects::timer::{self, TimerState};
 
-/// Finishes due timers; returns their events and the next deadline among running timers.
+/// Finishes due timers and drops expired clipboard secrets; returns events and the next deadline.
 pub(crate) fn tick(
     st: &mut State,
     now: i64,
@@ -39,6 +39,15 @@ pub(crate) fn tick(
             }
         }
     }
+    match crate::api_clipboard::expire(st, now) {
+        Ok((gone, expiry)) => {
+            events.extend(gone);
+            if let Some(e) = expiry {
+                next = Some(next.map_or(e, |n| n.min(e)));
+            }
+        }
+        Err(e) => eprintln!("dp-scheduler: clipboard expiry: {e}"),
+    }
     (events, next)
 }
 
@@ -60,5 +69,26 @@ pub(crate) fn run(shared: Arc<Shared>) {
             }
             None => shared.wake.wait(guard).unwrap(),
         };
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::api::dispatch;
+    use serde_json::json;
+
+    #[test]
+    fn secrets_are_forgotten_after_ten_minutes() {
+        let mut st = State::for_test();
+        let args = json!({ "text": "482913", "files": [], "image_png_b64": null, "types": [], "source_app": "x" });
+        let out = dispatch(&mut st, "clipboard.add", args, 1_000).unwrap();
+        assert!(out.reschedule);
+        let (events, next) = tick(&mut st, 2_000);
+        assert!(events.is_empty());
+        assert_eq!(next, Some(1_000 + 600_000));
+        let (events, next) = tick(&mut st, 1_000 + 600_000);
+        assert_eq!(events[0].0, "clipboard.removed");
+        assert_eq!(next, None);
     }
 }

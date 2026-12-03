@@ -6,6 +6,10 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 
 use crate::error::Error;
+pub use crate::settings_modules::{
+    ClipboardSettings, MenuBarSettings, TilesSettings, UnlockSettings, WidgetInstance,
+    WidgetOption, WidgetsSettings,
+};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -21,6 +25,121 @@ pub struct Settings {
     pub modules: BTreeMap<String, bool>,
     pub motion: Motion,
     pub preset: Option<String>,
+    pub menubar: MenuBarSettings,
+    pub clipboard: ClipboardSettings,
+    pub island: IslandSettings,
+    pub dock: DockSettings,
+    pub tiles: TilesSettings,
+    pub widgets: WidgetsSettings,
+    pub unlock: UnlockSettings,
+}
+
+/// One dock entry; matches `type.DockItem` in api/dockplus.api.toml.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DockItem {
+    pub kind: String,
+    pub id: String,
+}
+
+impl DockItem {
+    pub fn new(kind: &str, id: &str) -> Self {
+        DockItem {
+            kind: kind.into(),
+            id: id.into(),
+        }
+    }
+}
+
+/// Look and behaviour; matches `type.DockSettings`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DockPrefs {
+    pub position: String,
+    pub size: u32,
+    pub magnify: f64,
+    pub autohide: bool,
+    pub animation: String,
+    pub indicators: bool,
+    pub recents: bool,
+    pub recent_count: u32,
+    pub overflow: String,
+}
+
+impl Default for DockPrefs {
+    fn default() -> Self {
+        DockPrefs {
+            position: "bottom".into(),
+            size: 48,
+            magnify: 1.5,
+            autohide: false,
+            animation: "scale".into(),
+            indicators: true,
+            recents: true,
+            recent_count: 3,
+            overflow: "pages".into(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DockSettings {
+    pub items: Vec<DockItem>,
+    pub prefs: DockPrefs,
+    /// False until a shell put the platform's favourite apps in (first run).
+    pub apps_seeded: bool,
+    pub starter: Option<String>,
+}
+
+impl Default for DockSettings {
+    fn default() -> Self {
+        // Apps come from the shell on first run; then Downloads and the "everyday" starter tiles.
+        let mut items = vec![
+            DockItem::new("separator", ""),
+            DockItem::new("folder", "downloads"),
+        ];
+        for w in ["clock", "up_next", "now_playing", "timer", "battery"] {
+            items.push(DockItem::new("widget", w));
+        }
+        DockSettings {
+            items,
+            prefs: DockPrefs::default(),
+            apps_seeded: false,
+            starter: Some("everyday".into()),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct IslandSettings {
+    /// Shown tabs (catalog/island-tabs.toml ids); kept in catalog order when read.
+    pub tabs: Vec<String>,
+    /// Last applied set; None after hand changes.
+    pub set: Option<String>,
+    /// Little signs switched off (everything else is on).
+    pub signs_off: Vec<String>,
+}
+
+impl Default for IslandSettings {
+    fn default() -> Self {
+        // = the "everyday" set in catalog/island-tabs.toml (a test checks they match).
+        let tabs = [
+            "home",
+            "now_playing",
+            "lyrics",
+            "timer",
+            "battery",
+            "up_next",
+            "downloads",
+            "devices",
+        ];
+        IslandSettings {
+            tabs: tabs.iter().map(|s| s.to_string()).collect(),
+            set: Some("everyday".into()),
+            signs_off: vec![],
+        }
+    }
 }
 
 impl Default for Settings {
@@ -42,6 +161,13 @@ impl Default for Settings {
             modules,
             motion: Motion::Glide,
             preset: None,
+            menubar: MenuBarSettings::default(),
+            clipboard: ClipboardSettings::default(),
+            island: IslandSettings::default(),
+            dock: DockSettings::default(),
+            tiles: TilesSettings::default(),
+            widgets: WidgetsSettings::default(),
+            unlock: UnlockSettings::default(),
         }
     }
 }

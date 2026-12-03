@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs inside the private D-Bus session started by e2e-gnome.sh (env: E2E_ROOT, E2E_T, E2E_UUID).
+# Runs inside the private D-Bus session started by e2e-gnome.sh (env: E2E_ROOT, E2E_T, E2E_UUID): timers, menubar, clipboard.
 set -eu
 BIN="$E2E_ROOT/target/debug"
 EXT_IFACE=org.gnome.Shell.Extensions
@@ -9,9 +9,13 @@ gsettings set org.gnome.shell welcome-dialog-last-shown-version "999"
 
 "$BIN/dockplusd" </dev/null >/dev/null 2>"$E2E_T/daemon.log" &
 DAEMON=$!
-gnome-shell --headless --virtual-monitor 1280x800 --wayland </dev/null >"$E2E_T/shell.log" 2>&1 &
+export XDG_RUNTIME_DIR="$E2E_T/run"
+mkdir -m 700 -p "$XDG_RUNTIME_DIR"
+WL=dp-e2e
+gnome-shell --headless --virtual-monitor 1280x800 --wayland --wayland-display "$WL" </dev/null >"$E2E_T/shell.log" 2>&1 &
 SHELL_PID=$!
-trap 'kill $SHELL_PID $DAEMON 2>/dev/null; wait 2>/dev/null' EXIT
+WLC=
+trap 'kill $SHELL_PID $DAEMON $WLC 2>/dev/null; wait 2>/dev/null' EXIT
 
 info() {
     gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
@@ -31,6 +35,14 @@ until info | grep -q "'state': <"; do
 done
 sleep 2
 
+# Phase 9 first run: a fresh profile gets the welcome dialog; choosing from the CLI closes it.
+"$BIN/dockplus" preset | grep -q "first run" || fail "first run not offered"
+sleep 1
+"$BIN/dockplus" preset keep >/dev/null || fail "preset keep"
+sleep 1
+grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors around the welcome dialog"
+echo "first run: welcome offered, closed by preset keep"
+
 "$BIN/dockplus" timer start 5m Tea >/dev/null || fail "CLI could not start a timer"
 sleep 1.5
 LIST=$("$BIN/dockplus" timer list)
@@ -49,4 +61,63 @@ sleep 2.5
 OWNER=$("$BIN/dockplus" call timer.list | grep -o '"label":"Ping"[^}]*"ring_owner":"[a-z]*"' | grep -o 'ring_owner":"[a-z]*' || true)
 echo "Ping finished, $OWNER"
 echo "$OWNER" | grep -q menubar || fail "menubar surface not registered (ring owner: $OWNER)"
+
+# Phase 2 MenuBar: the default items (overview, cpu, memory) watch providers; nothing else asks for cpu here.
+timeout 8 "$BIN/dockplus" watch 2>/dev/null | grep -m1 -q '^provider.cpu ' || fail "menubar items did not watch the cpu provider"
+echo "menubar: provider.cpu samples flowing"
+
+# Phase 2 Clipboard: module on -> the extension captures a copy made in the headless shell.
+"$BIN/dockplus" module on clipboard
+sleep 1.5
+WAYLAND_DISPLAY=$WL wl-copy --foreground "dockplus e2e copy" 2>/dev/null &
+WLC=$!
+sleep 1.5
+if [ "$(WAYLAND_DISPLAY=$WL timeout 3 wl-paste -n 2>/dev/null)" = "dockplus e2e copy" ]; then
+    "$BIN/dockplus" clipboard list | grep -q "dockplus e2e copy" || fail "clipboard: shell selection set but core did not capture it"
+    echo "clipboard: copy captured"
+else
+    echo "clipboard: SKIP capture check (wl-copy could not set the headless shell's selection)"
+fi
+grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after phase 2 checks"
+
+# Phase 3 Island (on by default): the pill watches the battery provider (10 s interval) for the charging activity,
+# and a timer becomes a live activity.
+timeout 13 "$BIN/dockplus" watch 2>/dev/null | grep -m1 -q '^provider.battery ' || fail "island did not watch the battery provider"
+echo "island: provider.battery samples flowing"
+"$BIN/dockplus" timer start 2m Island >/dev/null
+"$BIN/dockplus" call island.activities | grep -q '"title":"Island"' || fail "island: timer is not a live activity"
+echo "island: timer is a live activity"
+grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after phase 3 checks"
+
+# Phase 4 Dock (on by default): first run puts the GNOME favourites into the core's dock (apps_seeded).
+"$BIN/dockplus" call dock.state | grep -q '"apps_seeded":true' || fail "dock did not seed its apps"
+echo "dock: apps seeded from GNOME favourites"
+"$BIN/dockplus" call dock.apply_starter '{"starter":"sysmon"}' >/dev/null   # rebuilds tiles: activity, network, storage
+sleep 1
+grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after phase 4 checks"
+
+# Phase 5 Tiles (off by default): on = mutter edge tiling off + Ctrl+Alt+arrows freed; off = both put back.
+gsettings set org.gnome.desktop.wm.keybindings switch-to-workspace-left "['<Super>Page_Up', '<Control><Alt>Left']"
+"$BIN/dockplus" call module.set '{"id":"tiles","on":true}' >/dev/null
+sleep 2
+[ "$(gsettings get org.gnome.mutter edge-tiling)" = "false" ] || fail "tiles did not turn off edge tiling"
+gsettings get org.gnome.desktop.wm.keybindings switch-to-workspace-left | grep -qi "alt" && fail "tiles did not free Ctrl+Alt+Left"
+"$BIN/dockplus" call tiles.zones '{"work":{"x":0,"y":32,"w":1024,"h":736},"screen":{"x":0,"y":0,"w":1024,"h":768}}' | grep -q top_left || fail "tiles.zones"
+"$BIN/dockplus" call module.set '{"id":"tiles","on":false}' >/dev/null
+sleep 2
+[ "$(gsettings get org.gnome.mutter edge-tiling)" = "true" ] || fail "edge tiling not restored"
+gsettings get org.gnome.desktop.wm.keybindings switch-to-workspace-left | grep -q "<Control><Alt>Left" || fail "workspace shortcut not restored"
+echo "tiles: GNOME tiling off while on, restored after"
+grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after phase 5 checks"
+
+# Phase 6 Widgets (off by default): a placed Top Apps widget makes the shell fetch faces and watch processes (nothing else does).
+"$BIN/dockplus" call module.set '{"id":"widgets","on":true}' >/dev/null
+"$BIN/dockplus" call widgets.add '{"widget":"top_apps","size":"M","monitor":0,"x":40,"y":60}' >/dev/null || fail "widgets.add"
+"$BIN/dockplus" call widgets.add '{"widget":"calendar_month","size":"S","monitor":0,"x":420,"y":60}' >/dev/null
+timeout 8 "$BIN/dockplus" watch 2>/dev/null | grep -m1 -q '^provider.processes ' || fail "widgets did not watch the processes provider"
+"$BIN/dockplus" call widgets.faces '{"dark":true,"utc_offset_min":0}' | grep -q '"kind":"grid"' || fail "widgets.faces"
+echo "widgets: faces drawn, processes provider watched"
+"$BIN/dockplus" call module.set '{"id":"widgets","on":false}' >/dev/null
+sleep 1
+grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors in shell log after phase 6 checks"
 echo "E2E PASS"

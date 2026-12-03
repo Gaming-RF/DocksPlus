@@ -1,6 +1,6 @@
 # Every widget, once. surfaces: dock (tile+card), desk (desktop widget). sizes apply to desk.
 # os: omit = both; ["mac"] = macOS only. Counts are checked by tests: dock = 47, desk = 56.
-# id is the filename everywhere: macos/Widgets/<PascalId>Widget.swift, gnome/extension/src/widgets/<id>.ts
+# What a desk widget shows is computed in core/dp-widgets (faces); shells draw faces generically by kind.
 
 widget = [
   # Time and calendar

@@ -16,12 +16,372 @@ public struct DPTimer: Codable, Equatable, Sendable, Identifiable {
     public let createdAtMs: Int64
 }
 
+public struct DPCpuSample: Codable, Equatable, Sendable {
+    public let usage: Double
+    public let cores: [Double]
+    public let load1: Double
+}
+
+public struct DPMemorySample: Codable, Equatable, Sendable {
+    public let totalBytes: UInt64
+    public let usedBytes: UInt64
+    public let availableBytes: UInt64
+    public let swapTotalBytes: UInt64
+    public let swapUsedBytes: UInt64
+    public let pressure: Double?
+}
+
+public struct DPProc: Codable, Equatable, Sendable {
+    public let pid: UInt32
+    public let name: String
+    public let cpu: Double
+    public let memoryBytes: UInt64
+}
+
+public struct DPProcessesSample: Codable, Equatable, Sendable {
+    public let topCpu: [DPProc]
+    public let topMemory: [DPProc]
+}
+
+public struct DPVolume: Codable, Equatable, Sendable {
+    public let mount: String
+    public let device: String
+    public let totalBytes: UInt64
+    public let freeBytes: UInt64
+}
+
+public struct DPDiskSample: Codable, Equatable, Sendable {
+    public let volumes: [DPVolume]
+    public let readBps: UInt64
+    public let writeBps: UInt64
+}
+
+public struct DPNetIface: Codable, Equatable, Sendable {
+    public let name: String
+    public let rxBps: UInt64
+    public let txBps: UInt64
+}
+
+public struct DPNetSample: Codable, Equatable, Sendable {
+    public let rxBps: UInt64
+    public let txBps: UInt64
+    public let interfaces: [DPNetIface]
+}
+
+public struct DPClipItem: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+    public let kind: String
+    public let title: String
+    public let text: String
+    public let files: [String]
+    public let blob: String?
+    public let width: UInt32
+    public let height: UInt32
+    public let bytes: UInt64
+    public let sourceApp: String
+    public let copiedAtMs: Int64
+    public let pinboard: String?
+    public let secret: String?
+    public let expiresAtMs: Int64?
+}
+
+public struct DPClipState: Codable, Equatable, Sendable {
+    public let pausedUntilMs: Int64?
+    public let count: UInt32
+}
+
+public struct DPPinboard: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+    public let name: String
+    public let colour: String
+    public let symbol: String
+}
+
+public struct DPTransform: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+    public let name: String
+}
+
+public struct DPModuleState: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+    public let on: Bool
+}
+
+public struct DPBatterySample: Codable, Equatable, Sendable {
+    public let present: Bool
+    public let percent: Double
+    public let state: String
+    public let onAc: Bool
+    public let timeToEmptyS: UInt64?
+    public let timeToFullS: UInt64?
+}
+
+public struct DPNowPlaying: Codable, Equatable, Sendable {
+    public let player: String
+    public let app: String
+    public let title: String
+    public let artist: String
+    public let album: String
+    public let artPath: String?
+    public let lengthMs: UInt64
+    public let positionMs: UInt64
+    public let positionAtMs: Int64
+    public let playing: Bool
+    public let canNext: Bool
+    public let canPrev: Bool
+    public let canSeek: Bool
+}
+
+public struct DPActivity: Codable, Equatable, Sendable, Identifiable {
+    public let kind: String
+    public let id: String
+    public let title: String
+    public let detail: String
+    public let icon: String
+    public let endsAtMs: Int64?
+    public let percent: Double?
+}
+
+public struct DPIslandState: Codable, Equatable, Sendable {
+    public let tabs: [String]
+    public let set: String?
+    public let signs: [String]
+}
+
+public struct DPNote: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+    public let body: String
+    public let createdAtMs: Int64
+    public let updatedAtMs: Int64
+}
+
+public struct DPDockItem: Codable, Equatable, Sendable, Identifiable {
+    public let kind: String
+    public let id: String
+}
+
+public struct DPDockSettings: Codable, Equatable, Sendable {
+    public let position: String
+    public let size: UInt32
+    public let magnify: Double
+    public let autohide: Bool
+    public let animation: String
+    public let indicators: Bool
+    public let recents: Bool
+    public let recentCount: UInt32
+    public let overflow: String
+}
+
+public struct DPDockState: Codable, Equatable, Sendable {
+    public let items: [DPDockItem]
+    public let settings: DPDockSettings
+    public let recents: [String]
+    public let appsSeeded: Bool
+    public let starter: String?
+}
+
+public struct DPFileEntry: Codable, Equatable, Sendable {
+    public let name: String
+    public let path: String
+    public let bytes: UInt64
+    public let modifiedMs: Int64
+    public let kind: String
+    public let partial: Bool
+}
+
+public struct DPTileRect: Codable, Equatable, Sendable {
+    public let x: Int64
+    public let y: Int64
+    public let w: Int64
+    public let h: Int64
+}
+
+public struct DPTilePlace: Codable, Equatable, Sendable {
+    public let action: String
+    public let name: String
+    public let rect: DPTileRect
+    public let monitor: UInt32
+}
+
+public struct DPTileWindow: Codable, Equatable, Sendable {
+    public let app: String
+    public let title: String
+    public let rect: DPTileRect
+    public let monitor: String
+    public let work: DPTileRect
+}
+
+public struct DPTileMonitor: Codable, Equatable, Sendable {
+    public let key: String
+    public let work: DPTileRect
+}
+
+public struct DPTileZone: Codable, Equatable, Sendable {
+    public let area: String
+    public let rect: DPTileRect
+}
+
+public struct DPTileLayout: Codable, Equatable, Sendable {
+    public let name: String
+    public let windows: [DPTileWindow]
+}
+
+public struct DPTilesState: Codable, Equatable, Sendable {
+    public let snap: Bool
+    public let layouts: [DPTileLayout]
+}
+
+public struct DPPresetInfo: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+    public let name: String
+    public let blurb: String
+    public let modules: [String]
+}
+
+public struct DPPresetState: Codable, Equatable, Sendable {
+    public let firstRun: Bool
+    public let current: String
+    public let presets: [DPPresetInfo]
+}
+
+public struct DPUnlockCheck: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+    public let name: String
+    public let ok: Bool
+    public let detail: String
+}
+
+public struct DPUnlockState: Codable, Equatable, Sendable {
+    public let on: Bool
+    public let strictness: String
+    public let ready: Bool
+    public let blocked: String
+    public let blockedText: String
+    public let checks: [DPUnlockCheck]
+}
+
+public struct DPUnlockFrame: Codable, Equatable, Sendable {
+    public let tMs: UInt64
+    public let points: [Double]
+    public let irFace: Bool?
+    public let moire: Double
+    public let glare: Double
+    public let bezel: Bool
+}
+
+public struct DPUnlockStep: Codable, Equatable, Sendable {
+    public let turn: String
+    public let shownMs: UInt64
+}
+
+public struct DPUnlockVerdict: Codable, Equatable, Sendable {
+    public let live: Bool
+    public let verdict: String
+    public let reason: String
+}
+
+public struct DPWidgetOption: Codable, Equatable, Sendable {
+    public let key: String
+    public let value: String
+}
+
+public struct DPWidgetInstance: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+    public let widget: String
+    public let size: String
+    public let monitor: UInt32
+    public let x: Int64
+    public let y: Int64
+    public let options: [DPWidgetOption]
+}
+
+public struct DPWidgetsState: Codable, Equatable, Sendable {
+    public let appearance: String
+    public let instances: [DPWidgetInstance]
+}
+
+public struct DPWidgetDef: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+    public let name: String
+    public let group: String
+    public let sizes: [String]
+}
+
+public struct DPWidgetCell: Codable, Equatable, Sendable {
+    public let label: String
+    public let mark: UInt32
+}
+
+public struct DPWidgetPalette: Codable, Equatable, Sendable {
+    public let bg: String
+    public let fg: String
+    public let dim: String
+    public let accent: String
+    public let blur: Bool
+}
+
+public struct DPWidgetFace: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+    public let widget: String
+    public let size: String
+    public let kind: String
+    public let title: String
+    public let value: String
+    public let detail: String
+    public let progress: Double?
+    public let lines: [String]
+    public let bars: [Double]
+    public let cells: [DPWidgetCell]
+    public let cols: UInt32
+    public let style: String
+    public let image: String?
+    public let live: Bool
+    public let needs: [String]
+    public let palette: DPWidgetPalette?
+}
+
 public struct DPOk: Codable, Equatable, Sendable {
     public let ok: Bool
 }
 
 public struct DPTimerRemovedPayload: Codable, Equatable, Sendable, Identifiable {
     public let id: String
+}
+
+public struct DPMenubarItemsPayload: Codable, Equatable, Sendable {
+    public let items: [String]
+}
+
+public struct DPClipboardRemovedPayload: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+}
+
+public struct DPClipboardClearedPayload: Codable, Equatable, Sendable {
+    public let count: UInt32
+}
+
+public struct DPPinboardRemovedPayload: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+}
+
+public struct DPMediaChangedPayload: Codable, Equatable, Sendable {
+    public let now: DPNowPlaying?
+}
+
+public struct DPIslandActivitiesPayload: Codable, Equatable, Sendable {
+    public let activities: [DPActivity]
+}
+
+public struct DPNoteRemovedPayload: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+}
+
+public struct DPTilesCapturePayload: Codable, Equatable, Sendable {
+    public let name: String
+}
+
+public struct DPTilesRestorePayload: Codable, Equatable, Sendable {
+    public let name: String
 }
 
 /// DockPlusCore (UniFFI) conforms; tests can pass a fake.
@@ -76,6 +436,197 @@ public struct DPApi {
         try run("surface.visible", ["surface": surface, "visible": visible])
     }
 
+    /// Start (on) or stop watching a provider (catalog/providers.toml) for a surface; samples arrive as provider.<id> events. A surface going invisible drops its watches.
+    @discardableResult
+    public func providerWatch(provider: String, surface: String, on: Bool) throws -> DPOk {
+        try run("provider.watch", ["provider": provider, "surface": surface, "on": on])
+    }
+
+    /// Turn a module on or off. Off = its providers stop and shells remove its UI (they follow module.changed).
+    @discardableResult
+    public func moduleSet(id: String, on: Bool) throws -> DPModuleState {
+        try run("module.set", ["id": id, "on": on])
+    }
+
+    /// Which menu bar items are shown, in order (ids from catalog/menubar.toml). Saved in settings.
+    @discardableResult
+    public func menubarSetItems(items: [String]) throws -> [String] {
+        try run("menubar.set_items", ["items": items])
+    }
+
+    /// A shell saw a new copy. Returns null when it is not stored (paused, password manager, secret-marked, empty).
+    @discardableResult
+    public func clipboardAdd(text: String?, files: [String], imagePngB64: String?, types: [String], sourceApp: String) throws -> DPClipItem? {
+        try run("clipboard.add", ["text": text, "files": files, "image_png_b64": imagePngB64, "types": types, "source_app": sourceApp])
+    }
+
+    /// The item was pasted or copied again: moves it to the top.
+    @discardableResult
+    public func clipboardUse(id: String) throws -> DPClipItem {
+        try run("clipboard.use", ["id": id])
+    }
+
+    /// Pin to a pinboard (null unpins). Pinned items survive retention and clear.
+    @discardableResult
+    public func clipboardPin(id: String, pinboard: String?) throws -> DPClipItem {
+        try run("clipboard.pin", ["id": id, "pinboard": pinboard])
+    }
+
+    @discardableResult
+    public func clipboardForget(id: String) throws -> DPOk {
+        try run("clipboard.forget", ["id": id])
+    }
+
+    /// Forget unpinned items copied in the last hour, today, or all. Returns how many went.
+    @discardableResult
+    public func clipboardClear(range: String) throws -> UInt32 {
+        try run("clipboard.clear", ["range": range])
+    }
+
+    /// Stop capturing until the given time (null resumes).
+    @discardableResult
+    public func clipboardPause(untilMs: Int64?) throws -> DPClipState {
+        try run("clipboard.pause", ["until_ms": untilMs])
+    }
+
+    @discardableResult
+    public func pinboardCreate(name: String, colour: String, symbol: String) throws -> DPPinboard {
+        try run("pinboard.create", ["name": name, "colour": colour, "symbol": symbol])
+    }
+
+    /// Delete a pinboard; its items stay, unpinned.
+    @discardableResult
+    public func pinboardDelete(id: String) throws -> DPOk {
+        try run("pinboard.delete", ["id": id])
+    }
+
+    /// Control the current player. action: play | pause | toggle | next | prev | seek (position_ms).
+    @discardableResult
+    public func mediaControl(action: String, positionMs: UInt64?) throws -> DPOk {
+        try run("media.control", ["action": action, "position_ms": positionMs])
+    }
+
+    /// Which island tabs show (ids from catalog/island-tabs.toml); clears the set name.
+    @discardableResult
+    public func islandSetTabs(tabs: [String]) throws -> DPIslandState {
+        try run("island.set_tabs", ["tabs": tabs])
+    }
+
+    /// Turn a set's tabs on and the rest off (everyday | developer | designer | student | minimal).
+    @discardableResult
+    public func islandApplySet(set: String) throws -> DPIslandState {
+        try run("island.apply_set", ["set": set])
+    }
+
+    /// Switch a little sign (catalog/island-tabs.toml sign) on or off; mic_camera cannot be turned off.
+    @discardableResult
+    public func islandSetSign(id: String, on: Bool) throws -> DPIslandState {
+        try run("island.set_sign", ["id": id, "on": on])
+    }
+
+    @discardableResult
+    public func noteCreate(body: String) throws -> DPNote {
+        try run("note.create", ["body": body])
+    }
+
+    /// Save a note's text (shells call it as the user types, debounced).
+    @discardableResult
+    public func noteUpdate(id: String, body: String) throws -> DPNote {
+        try run("note.update", ["id": id, "body": body])
+    }
+
+    @discardableResult
+    public func noteDelete(id: String) throws -> DPOk {
+        try run("note.delete", ["id": id])
+    }
+
+    /// Replace the dock's items (order kept, duplicates dropped). Marks apps as seeded.
+    @discardableResult
+    public func dockSetItems(items: [DPDockItem]) throws -> DPDockState {
+        try run("dock.set_items", ["items": items])
+    }
+
+    /// Change dock settings (values are clamped to their ranges).
+    @discardableResult
+    public func dockSet(settings: DPDockSettings) throws -> DPDockState {
+        try run("dock.set", ["settings": settings])
+    }
+
+    /// Replace the dock's widget tiles with a starter dock's (catalog/presets); apps and folders stay.
+    @discardableResult
+    public func dockApplyStarter(starter: String) throws -> DPDockState {
+        try run("dock.apply_starter", ["starter": starter])
+    }
+
+    /// A shell launched or focused an app: it moves to the front of recents.
+    @discardableResult
+    public func dockAppOpened(app: String) throws -> DPOk {
+        try run("dock.app_opened", ["app": app])
+    }
+
+    /// Tiles settings (snap areas on/off).
+    @discardableResult
+    public func tilesSet(snap: Bool) throws -> DPTilesState {
+        try run("tiles.set", ["snap": snap])
+    }
+
+    /// Save (or replace, by name) a layout: where each open window is.
+    @discardableResult
+    public func tilesSaveLayout(layout: DPTileLayout) throws -> DPTilesState {
+        try run("tiles.save_layout", ["layout": layout])
+    }
+
+    /// Ask the shell to save where every window is now as a layout (it answers with tiles.save_layout).
+    @discardableResult
+    public func tilesCaptureLayout(name: String) throws -> DPOk {
+        try run("tiles.capture_layout", ["name": name])
+    }
+
+    /// Ask the shell to put windows back as a saved layout (it reads tiles.layout_places). Closed apps are skipped.
+    @discardableResult
+    public func tilesRestoreLayout(name: String) throws -> DPOk {
+        try run("tiles.restore_layout", ["name": name])
+    }
+
+    @discardableResult
+    public func tilesDeleteLayout(name: String) throws -> DPTilesState {
+        try run("tiles.delete_layout", ["name": name])
+    }
+
+    /// Put a desktop widget on a monitor (the same widget may be added many times).
+    @discardableResult
+    public func widgetsAdd(widget: String, size: String, monitor: UInt32, x: Int64, y: Int64) throws -> DPWidgetInstance {
+        try run("widgets.add", ["widget": widget, "size": size, "monitor": monitor, "x": x, "y": y])
+    }
+
+    /// Move, resize or change an instance's options (matched by id).
+    @discardableResult
+    public func widgetsUpdate(instance: DPWidgetInstance) throws -> DPWidgetsState {
+        try run("widgets.update", ["instance": instance])
+    }
+
+    @discardableResult
+    public func widgetsRemove(id: String) throws -> DPWidgetsState {
+        try run("widgets.remove", ["id": id])
+    }
+
+    @discardableResult
+    public func widgetsSetAppearance(appearance: String) throws -> DPWidgetsState {
+        try run("widgets.set_appearance", ["appearance": appearance])
+    }
+
+    /// Apply a persona preset (modules, dock tiles, island set, menu bar; never face unlock). id keep = finish first run, change nothing.
+    @discardableResult
+    public func presetApply(id: String) throws -> DPPresetState {
+        try run("preset.apply", ["id": id])
+    }
+
+    /// Face unlock strictness. On/off is module.set unlock (off by default); the password is never handled here.
+    @discardableResult
+    public func unlockSet(strictness: String) throws -> DPUnlockState {
+        try run("unlock.set", ["strictness": strictness])
+    }
+
     @discardableResult
     public func timerList() throws -> [DPTimer] {
         try run("timer.list", [:])
@@ -85,6 +636,136 @@ public struct DPApi {
     public func coreVersion() throws -> UInt32 {
         try run("core.version", [:])
     }
+
+    @discardableResult
+    public func moduleList() throws -> [DPModuleState] {
+        try run("module.list", [:])
+    }
+
+    @discardableResult
+    public func menubarItems() throws -> [String] {
+        try run("menubar.items", [:])
+    }
+
+    /// Newest first, or best match first when query is set. filter: all | pinned | text | link | image | file | colour | code.
+    @discardableResult
+    public func clipboardList(query: String, filter: String, limit: UInt32) throws -> [DPClipItem] {
+        try run("clipboard.list", ["query": query, "filter": filter, "limit": limit])
+    }
+
+    @discardableResult
+    public func clipboardState() throws -> DPClipState {
+        try run("clipboard.state", [:])
+    }
+
+    /// Transforms (catalog/clipboard.toml) that apply to the item, in menu order.
+    @discardableResult
+    public func clipboardTransforms(id: String) throws -> [DPTransform] {
+        try run("clipboard.transforms", ["id": id])
+    }
+
+    /// The item's text after a transform; the caller pastes it or saves it with clipboard.add.
+    @discardableResult
+    public func clipboardTransform(id: String, transform: String) throws -> String {
+        try run("clipboard.transform", ["id": id, "transform": transform])
+    }
+
+    @discardableResult
+    public func pinboardList() throws -> [DPPinboard] {
+        try run("pinboard.list", [:])
+    }
+
+    /// What the current player plays; null when no player has a track.
+    @discardableResult
+    public func mediaNow() throws -> DPNowPlaying? {
+        try run("media.now", [:])
+    }
+
+    @discardableResult
+    public func islandState() throws -> DPIslandState {
+        try run("island.state", [:])
+    }
+
+    /// Live activities, highest priority first; the compact island shows the first two.
+    @discardableResult
+    public func islandActivities() throws -> [DPActivity] {
+        try run("island.activities", [:])
+    }
+
+    /// Most recently edited first.
+    @discardableResult
+    public func noteList() throws -> [DPNote] {
+        try run("note.list", [:])
+    }
+
+    @discardableResult
+    public func dockState() throws -> DPDockState {
+        try run("dock.state", [:])
+    }
+
+    /// Newest entries of a folder (read-only, not recursive), optionally filtered by a name search. path "downloads" = the XDG download folder.
+    @discardableResult
+    public func folderRecent(path: String, query: String, limit: UInt32) throws -> [DPFileEntry] {
+        try run("folder.recent", ["path": path, "query": query, "limit": limit])
+    }
+
+    /// Where a window goes for an action (catalog/tiles-actions.toml), or for a snap area (left, top_right…) when area is set. previous = the last action on this window (repeats cycle). Null when it does not apply.
+    @discardableResult
+    public func tilesPlace(action: String, area: String?, window: DPTileRect, monitors: [DPTileRect], monitor: UInt32, preSnap: DPTileRect?, previous: String?) throws -> DPTilePlace? {
+        try run("tiles.place", ["action": action, "area": area, "window": window, "monitors": monitors, "monitor": monitor, "pre_snap": preSnap, "previous": previous])
+    }
+
+    /// Snap areas of one display, for edge and corner drags (corners first).
+    @discardableResult
+    public func tilesZones(work: DPTileRect, screen: DPTileRect) throws -> [DPTileZone] {
+        try run("tiles.zones", ["work": work, "screen": screen])
+    }
+
+    /// Where each window of a saved layout goes on the displays there are now (missing displays: scaled onto the first).
+    @discardableResult
+    public func tilesLayoutPlaces(name: String, monitors: [DPTileMonitor]) throws -> [DPTileWindow] {
+        try run("tiles.layout_places", ["name": name, "monitors": monitors])
+    }
+
+    @discardableResult
+    public func tilesState() throws -> DPTilesState {
+        try run("tiles.state", [:])
+    }
+
+    @discardableResult
+    public func widgetsState() throws -> DPWidgetsState {
+        try run("widgets.state", [:])
+    }
+
+    /// Desktop widgets this platform can show, in catalog order.
+    @discardableResult
+    public func widgetsGallery() throws -> [DPWidgetDef] {
+        try run("widgets.gallery", [:])
+    }
+
+    /// What every placed widget shows now. dark = the system is in dark mode (for appearance auto); utc_offset_min = local time zone.
+    @discardableResult
+    public func widgetsFaces(dark: Bool, utcOffsetMin: Int64) throws -> [DPWidgetFace] {
+        try run("widgets.faces", ["dark": dark, "utc_offset_min": utcOffsetMin])
+    }
+
+    /// First run done? Current preset and the list to choose from.
+    @discardableResult
+    public func presetState() throws -> DPPresetState {
+        try run("preset.state", [:])
+    }
+
+    /// Face unlock: on, strictness, whether the lock screen may look now (from the PAM gate's status) and the Howdy doctor.
+    @discardableResult
+    public func unlockState() throws -> DPUnlockState {
+        try run("unlock.state", [:])
+    }
+
+    /// Liveness verdict for a run of landmark frames (macOS matcher; spoofs fail closed). steps = head-turn prompts shown.
+    @discardableResult
+    public func unlockLiveness(frames: [DPUnlockFrame], strictness: String, steps: [DPUnlockStep]) throws -> DPUnlockVerdict {
+        try run("unlock.liveness", ["frames": frames, "strictness": strictness, "steps": steps])
+    }
 }
 
 public enum DPEvent: Equatable, Sendable {
@@ -92,6 +773,34 @@ public enum DPEvent: Equatable, Sendable {
     case timerRemoved(DPTimerRemovedPayload)
     /// Only the surface named in ring_owner plays a sound; others show it silently.
     case timerFinished(DPTimer)
+    case providerCpu(DPCpuSample)
+    case providerMemory(DPMemorySample)
+    case providerProcesses(DPProcessesSample)
+    case providerDisk(DPDiskSample)
+    case providerNet(DPNetSample)
+    case moduleChanged(DPModuleState)
+    case menubarItems(DPMenubarItemsPayload)
+    /// New item, or an existing one copied again (it moved to the top).
+    case clipboardAdded(DPClipItem)
+    case clipboardChanged(DPClipItem)
+    case clipboardRemoved(DPClipboardRemovedPayload)
+    case clipboardCleared(DPClipboardClearedPayload)
+    case clipboardState(DPClipState)
+    case pinboardChanged(DPPinboard)
+    case pinboardRemoved(DPPinboardRemovedPayload)
+    case providerBattery(DPBatterySample)
+    case mediaChanged(DPMediaChangedPayload)
+    case islandState(DPIslandState)
+    case islandActivities(DPIslandActivitiesPayload)
+    case noteChanged(DPNote)
+    case noteRemoved(DPNoteRemovedPayload)
+    case dockState(DPDockState)
+    case tilesState(DPTilesState)
+    case tilesCapture(DPTilesCapturePayload)
+    case tilesRestore(DPTilesRestorePayload)
+    case widgetsState(DPWidgetsState)
+    case unlockState(DPUnlockState)
+    case presetState(DPPresetState)
 
     /// nil for unknown topics (newer core) so old shells keep working.
     public static func decode(topic: String, payload: String) -> DPEvent? {
@@ -100,6 +809,33 @@ public enum DPEvent: Equatable, Sendable {
         case "timer.changed": return (try? dpDecoder.decode(DPTimer.self, from: d)).map { .timerChanged($0) }
         case "timer.removed": return (try? dpDecoder.decode(DPTimerRemovedPayload.self, from: d)).map { .timerRemoved($0) }
         case "timer.finished": return (try? dpDecoder.decode(DPTimer.self, from: d)).map { .timerFinished($0) }
+        case "provider.cpu": return (try? dpDecoder.decode(DPCpuSample.self, from: d)).map { .providerCpu($0) }
+        case "provider.memory": return (try? dpDecoder.decode(DPMemorySample.self, from: d)).map { .providerMemory($0) }
+        case "provider.processes": return (try? dpDecoder.decode(DPProcessesSample.self, from: d)).map { .providerProcesses($0) }
+        case "provider.disk": return (try? dpDecoder.decode(DPDiskSample.self, from: d)).map { .providerDisk($0) }
+        case "provider.net": return (try? dpDecoder.decode(DPNetSample.self, from: d)).map { .providerNet($0) }
+        case "module.changed": return (try? dpDecoder.decode(DPModuleState.self, from: d)).map { .moduleChanged($0) }
+        case "menubar.items": return (try? dpDecoder.decode(DPMenubarItemsPayload.self, from: d)).map { .menubarItems($0) }
+        case "clipboard.added": return (try? dpDecoder.decode(DPClipItem.self, from: d)).map { .clipboardAdded($0) }
+        case "clipboard.changed": return (try? dpDecoder.decode(DPClipItem.self, from: d)).map { .clipboardChanged($0) }
+        case "clipboard.removed": return (try? dpDecoder.decode(DPClipboardRemovedPayload.self, from: d)).map { .clipboardRemoved($0) }
+        case "clipboard.cleared": return (try? dpDecoder.decode(DPClipboardClearedPayload.self, from: d)).map { .clipboardCleared($0) }
+        case "clipboard.state": return (try? dpDecoder.decode(DPClipState.self, from: d)).map { .clipboardState($0) }
+        case "pinboard.changed": return (try? dpDecoder.decode(DPPinboard.self, from: d)).map { .pinboardChanged($0) }
+        case "pinboard.removed": return (try? dpDecoder.decode(DPPinboardRemovedPayload.self, from: d)).map { .pinboardRemoved($0) }
+        case "provider.battery": return (try? dpDecoder.decode(DPBatterySample.self, from: d)).map { .providerBattery($0) }
+        case "media.changed": return (try? dpDecoder.decode(DPMediaChangedPayload.self, from: d)).map { .mediaChanged($0) }
+        case "island.state": return (try? dpDecoder.decode(DPIslandState.self, from: d)).map { .islandState($0) }
+        case "island.activities": return (try? dpDecoder.decode(DPIslandActivitiesPayload.self, from: d)).map { .islandActivities($0) }
+        case "note.changed": return (try? dpDecoder.decode(DPNote.self, from: d)).map { .noteChanged($0) }
+        case "note.removed": return (try? dpDecoder.decode(DPNoteRemovedPayload.self, from: d)).map { .noteRemoved($0) }
+        case "dock.state": return (try? dpDecoder.decode(DPDockState.self, from: d)).map { .dockState($0) }
+        case "tiles.state": return (try? dpDecoder.decode(DPTilesState.self, from: d)).map { .tilesState($0) }
+        case "tiles.capture": return (try? dpDecoder.decode(DPTilesCapturePayload.self, from: d)).map { .tilesCapture($0) }
+        case "tiles.restore": return (try? dpDecoder.decode(DPTilesRestorePayload.self, from: d)).map { .tilesRestore($0) }
+        case "widgets.state": return (try? dpDecoder.decode(DPWidgetsState.self, from: d)).map { .widgetsState($0) }
+        case "unlock.state": return (try? dpDecoder.decode(DPUnlockState.self, from: d)).map { .unlockState($0) }
+        case "preset.state": return (try? dpDecoder.decode(DPPresetState.self, from: d)).map { .presetState($0) }
         default: return nil
         }
     }

@@ -1,0 +1,11 @@
+#: gnome/extension/src/welcome-dialog.ts
+msgid "Welcome to DockPlus"
+msgstr ""
+
+#: gnome/extension/src/welcome-dialog.ts
+msgid "Pick a starting setup. You can change everything later."
+msgstr ""
+
+#: gnome/extension/src/welcome-dialog.ts
+msgid "Keep Defaults"
+msgstr ""

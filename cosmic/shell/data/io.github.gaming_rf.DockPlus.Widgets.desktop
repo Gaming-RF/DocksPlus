@@ -1,0 +1,9 @@
+[Desktop Entry]
+# DockPlus Widgets on COSMIC: autostarted layer-shell desktop widgets under the windows (installed to ~/.config/autostart).
+Type=Application
+Name=DockPlus Widgets
+Comment=Desktop widgets
+Exec=dockplus-cosmic-shell widgets
+Icon=view-grid-symbolic
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

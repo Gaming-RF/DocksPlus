@@ -26,3 +26,18 @@ and sizes. List with sizes: `catalog/widgets.toml` (entries with `desk` in `surf
 Snapshot tests pass for every widget × size × appearance; real refresh rate measured and documented.
 
 **COSMIC:** layer-shell background surfaces; see `cosmic.md`.
+
+## Status (phase 6, started 2026-12-02)
+- Core: `dp-widgets` computes a face for all 56 desk widgets; 33 show real data (clocks, calendar, year dots,
+  progress, countdown, moon, daylight, word of the day, today, timer, pomodoro, activity, battery, network, storage,
+  disk activity, top apps, machine health, now playing, photo frame, note); 23 say which provider they still need
+  (calendar, screen time, devices, sensors, Wi-Fi, backups, developer providers, lyrics, stopwatch / to-do objects).
+- Gate, core half: snapshot test of every widget × size × appearance passes (`core/dp-widgets/tests`); palettes
+  checked for contrast (text 4.5:1, dim 3:1; Clear / Tinted over a mid-grey wallpaper). Pixel snapshots on the
+  shells and the real refresh rate (macOS) are still open.
+- GNOME: cards under the windows, desktop menu "Add Widget" (by group) and "Widget Look", drag to move, right-click
+  size / remove; live faces every 2 s, others each minute; clocks tick every second on their own; Clear / Tinted blur
+  the wallpaper. Typechecked + bundled, not yet run in a real shell (e2e adds two widgets and checks).
+- COSMIC: one Bottom-layer surface per widget; CLI to add / move (`dockplus call widgets.add ...`).
+- Not yet: GTK gallery app, per-instance settings UI (options via `widgets.update`), Desktop Icons NG moved aside,
+  dimming with the desktop, interactive widgets (tick a to-do, start a timer from the card), macOS WidgetKit.

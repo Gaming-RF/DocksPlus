@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- GSettings for shell-only options the core cannot own (keybindings): compiled into dist/schemas by build.mjs. -->
+<schemalist>
+  <schema id="org.gnome.shell.extensions.dockplus" path="/org/gnome/shell/extensions/dockplus/">
+    <key name="clipboard-open" type="as">
+      <default><![CDATA[['<Control><Super>v']]]></default>
+      <summary>Open the clipboard window</summary>
+    </key>
+    <key name="clipboard-double-tap" type="b">
+      <default>true</default>
+      <summary>Open the clipboard window with a double tap of Super</summary>
+    </key>
+  </schema>
+</schemalist>

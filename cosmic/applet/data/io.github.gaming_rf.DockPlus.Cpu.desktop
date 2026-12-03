@@ -1,0 +1,13 @@
+[Desktop Entry]
+# COSMIC panel applet entry for the DockPlus "cpu" menu bar item (catalog/menubar.toml).
+Type=Application
+Name=DockPlus CPU
+Comment=CPU load with per-core detail and top processes
+Exec=dockplus-cosmic-applet cpu
+Icon=utilities-system-monitor-symbolic
+Terminal=false
+NoDisplay=true
+Categories=COSMIC;
+Keywords=COSMIC;DockPlus;CPU;Processor;Load;
+X-CosmicApplet=true
+X-OverflowPriority=10

@@ -1,0 +1,9 @@
+[Desktop Entry]
+# DockPlus Dock on COSMIC: autostarted layer-shell dock on the screen edge (installed to ~/.config/autostart).
+Type=Application
+Name=DockPlus Dock
+Comment=Apps, folders and widget tiles on the screen edge
+Exec=dockplus-cosmic-shell dock
+Icon=view-grid-symbolic
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

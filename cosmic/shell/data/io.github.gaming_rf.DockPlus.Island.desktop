@@ -1,0 +1,9 @@
+[Desktop Entry]
+# DockPlus Island on COSMIC: autostarted layer-shell pill at the top centre (installed to ~/.config/autostart).
+Type=Application
+Name=DockPlus Island
+Comment=Live activities and quick tabs at the top of the screen
+Exec=dockplus-cosmic-shell island
+Icon=view-grid-symbolic
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
