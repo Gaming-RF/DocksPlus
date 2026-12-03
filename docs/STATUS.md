@@ -6,6 +6,8 @@ island, Files). The human side (log in, enable the extension, one click in the w
 Phase 7 gate passes (scroll measured). Phase 8 passes on synthetic spoofs; real props are open (see Next).
 
 ## Done (phase 9)
+- GNOME Extensions app has a Settings button (`prefs.js` opens DockPlus Settings). Tiles: centre half is
+  Ctrl+Alt+Shift+C ("C" alone stays place-centre).
 - DockPlus Settings (`gnome/settings-app`, GTK 4 + libadwaita, GNOME and COSMIC): one window with General (starting
   setups, modules on/off), Dock, Island (set, tabs, little signs), Menu Bar (order + on/off; COSMIC shows how to add
   applets), Tiles (snap, save/restore layouts), Widgets (look), Clipboard (pause, forget) and Face Unlock (strictness,
@@ -102,7 +104,6 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
     run `scripts/release-mac.sh` on a Mac (untested); flatpak-builder the Files manifest (untested here).
 0a. Unlock: on a laptop with an IR camera + Howdy, follow packaging/linux/pam/README.md; try a photo and a phone.
 0. Files: `just install-files`, try rename / trash / Ctrl+Z on a real desktop (scrolling is measured in CI).
-1. CI: run `just e2e` and `just cosmic-smoke`; fix what the real shells show.
 1a. COSMIC: turn off COSMIC's dock (Settings > Desktop > Dock), `just install-cosmic`, log in again; check the dock.
 1d. Phase 6 on GNOME: right-click the desktop > Add Widget; drag, resize, Widget Look; check idle CPU with 6 widgets.
 1c. Phase 5 gate on GNOME: try every shortcut on 1, 2 and rotated displays; disable / kill the shell, check
@@ -129,7 +130,6 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 - Now playing art: local files only (players that give https art show a music icon; no network calls).
 - GNOME double-tap Super flashes the overview before the clipboard shows.
 - Clipboard keeps plain text only.
-- Settings app: no per-widget options, no dock tile editor, not opened from the GNOME Extensions app (no prefs.js).
-- Tile keys: "C" was given to both centre-half and place-centre; centre-half is unassigned (catalog/tiles-actions.toml).
+- Settings app: no per-widget options, no dock tile editor.
 - COSMIC Tiles is out of v1 (no protocol to move other clients' windows); see docs/plan/cosmic.md.
 - Dev box (Pop!_OS COSMIC) has no `just`, Node or gnome-shell: run recipe commands directly; e2e runs in CI.

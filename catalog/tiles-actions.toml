@@ -1,13 +1,13 @@
 # 42 Tiles actions (checked by tests). key is added to the modifier (^⌥ Mac, Ctrl+Alt Linux); "" = unassigned.
 # rect = [x, y, w, h] as fractions of the work area; actions without rect are computed in core/dp-tiles.
-# Plan conflict: "C" was listed for both centre half and place centre; centre half is unassigned here.
+# "C" places the window in the centre; centre half is Shift+C (the plan listed "C" for both).
 
 action = [
   { id = "left_half",          group = "halves",  key = "Left",  rect = [0.0, 0.0, 0.5, 1.0] },
   { id = "right_half",         group = "halves",  key = "Right", rect = [0.5, 0.0, 0.5, 1.0] },
   { id = "top_half",           group = "halves",  key = "Up",    rect = [0.0, 0.0, 1.0, 0.5] },
   { id = "bottom_half",        group = "halves",  key = "Down",  rect = [0.0, 0.5, 1.0, 0.5] },
-  { id = "centre_half",        group = "halves",  key = "",      rect = [0.25, 0.0, 0.5, 1.0] },
+  { id = "centre_half",        group = "halves",  key = "Shift+C",    rect = [0.25, 0.0, 0.5, 1.0] },
 
   { id = "top_left",           group = "corners", key = "U", rect = [0.0, 0.0, 0.5, 0.5] },
   { id = "top_right",          group = "corners", key = "I", rect = [0.5, 0.0, 0.5, 0.5] },

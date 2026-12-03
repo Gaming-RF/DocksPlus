@@ -9,3 +9,19 @@ msgstr ""
 #: gnome/extension/src/welcome-dialog.ts
 msgid "Keep Defaults"
 msgstr ""
+
+#: gnome/extension/src/prefs.ts
+msgid "DockPlus Settings"
+msgstr ""
+
+#: gnome/extension/src/prefs.ts
+msgid "DockPlus has its own Settings app for the dock, island, widgets, tiles and the rest."
+msgstr ""
+
+#: gnome/extension/src/prefs.ts
+msgid "Open DockPlus Settings"
+msgstr ""
+
+#: gnome/extension/src/prefs.ts
+msgid "The Settings app is not installed. Run ./install.sh from the DockPlus folder, or install the dockplus package."
+msgstr ""

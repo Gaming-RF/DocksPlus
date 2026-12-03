@@ -13,6 +13,16 @@ await build({
     external: ['gi://*', 'resource://*'],
     logLevel: 'warning',
 });
+// prefs.js: the "Settings" button in GNOME's Extensions app (runs in a GTK process, not the shell).
+await build({
+    entryPoints: ['src/prefs.ts'],
+    outfile: 'dist/prefs.js',
+    bundle: true,
+    format: 'esm',
+    target: 'firefox115',
+    external: ['gi://*', 'resource://*'],
+    logLevel: 'warning',
+});
 copyFileSync('metadata.json', 'dist/metadata.json');
 writeFileSync('dist/stylesheet.css', readFileSync('src/gen/tokens.css', 'utf8') + '\n' + readFileSync('src/stylesheet.css', 'utf8'));
 const schema = 'org.gnome.shell.extensions.dockplus.gschema.xml';

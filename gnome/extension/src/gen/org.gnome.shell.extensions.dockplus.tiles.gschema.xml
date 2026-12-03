@@ -19,7 +19,7 @@
       <summary>bottom half</summary>
     </key>
     <key name="tile-centre-half" type="as">
-      <default><![CDATA[[]]]></default>
+      <default><![CDATA[['<Control><Alt><Shift>c']]]></default>
       <summary>centre half</summary>
     </key>
     <key name="tile-top-left" type="as">
