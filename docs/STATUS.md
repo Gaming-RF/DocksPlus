@@ -159,7 +159,8 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 - COSMIC island sits below the panel (respects its zone), not in it; no little signs on COSMIC yet.
 - Now playing art: local files by default; Settings → Island → "Album art from the web" fetches https art once into
   ~/.cache/dockplus/art (ADR 0007).
-- GNOME double-tap Super flashes the overview before the clipboard shows.
+- GNOME double-tap Super: the shell's Super handler is held while double-tap is on, so a single tap opens the overview
+  after 300 ms and a double tap opens the clipboard with no overview flash (untried with a real keyboard).
 - Clipboard keeps text, links, images and files; rich-text formatting (HTML) is not kept. COSMIC captures via
   ext-data-control-v1 (island Clipboard tab to copy again; you paste yourself).
 - Dock (GNOME): 43 of 47 dock widgets have tiles: face tiles for every widget the core draws (value on the tile,

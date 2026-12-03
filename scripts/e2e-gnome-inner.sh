@@ -73,6 +73,10 @@ echo "menubar: provider.cpu samples flowing"
 
 # Phase 2 Clipboard: module on -> the extension captures a copy made in the headless shell.
 "$BIN/dockplus" module on clipboard
+# Double-tap Super (on by default) holds the shell's own Super handler, so one tap never flashes the overview.
+for _ in 1 2 3 4 5; do grep -q 'shell Super handler held' "$E2E_T/shell.log" && break; sleep 1; done
+grep -q 'shell Super handler held' "$E2E_T/shell.log" || fail "clipboard: did not take over the Super key for double-tap"
+echo "clipboard: double-tap holds the shell's Super handler"
 sleep 1.5
 WAYLAND_DISPLAY=$WL wl-copy --foreground "dockplus e2e copy" 2>/dev/null &
 WLC=$!
