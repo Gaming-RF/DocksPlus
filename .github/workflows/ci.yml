@@ -1,4 +1,5 @@
-# CI: Linux lint + tests + headless GNOME e2e, the Files app (lint + Broadway smoke), packages + clean-install gate, and COSMIC build + smoke, on every push and PR.
+# CI: Linux lint + tests + headless GNOME e2e, the Files app (lint + Broadway smoke), packages + clean-install gate,
+# COSMIC build + smoke, and macOS (core tests + unsigned app build; signing needs the release Mac), on every push and PR.
 name: ci
 on: [push, pull_request]
 jobs:
@@ -64,3 +65,19 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev libinput-dev libudev-dev libexpat1-dev libfontconfig-dev libfreetype-dev gnome-shell
       - run: just cosmic-lint
       - run: just cosmic-smoke
+
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "aarch64-apple-darwin, x86_64-apple-darwin" }
+      - uses: Swatinem/rust-cache@v2
+      - run: brew install xcodegen
+      - run: cargo test -q -p dp-core
+      - run: scripts/build-mac-core.sh
+      - run: cd macos && xcodegen generate
+      # Unsigned: scripts/release-mac.sh signs, notarizes and packages on the release Mac.
+      - run: >
+          xcodebuild -project macos/DockPlus.xcodeproj -scheme DockPlus -configuration Debug
+          -destination "platform=macOS" CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" build
