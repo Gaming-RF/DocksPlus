@@ -47,6 +47,9 @@ System dock always restored after quit, crash and kill; idle CPU < 0.5%.
   value on the tile, click = its first action, hold = the widget card; tool tiles (`tool-tiles.ts`): Shelf,
   Clipboard, Keep Awake, Color Picker (island tabs as cards), Mirror, Lock & Sleep, Appearance, Spaces, Sound,
   Controls. Settings app edits the tiles (Dock → Tiles).
-- Not yet: Genie, live preview, overflow pages / stack, drag and drop, tiles Counter, Breathe, Mic & Camera, Desktop
-  Icons, Timestamp, Generator, Calculator, Dictionary, Converter, QR Code, Text Tools, Shortcuts, Emoji,
+- Quick tools (query `tools.run`, logic in `dp-widgets/src/quick.rs` + `quick_text.rs`, units and emoji in `catalog/`):
+  Calculator, Converter, Timestamp, Generator (passwords, PINs, UUIDs from /dev/urandom), Text Tools (cases,
+  counts, Base64, URL), QR Code, Emoji. Card = an entry and answers; click or Enter copies. Also Breathe,
+  Mic & Camera (GNOME privacy keys), Desktop Icons (switches the DING extension when installed).
+- Not yet: Genie, live preview, overflow pages / stack, drag and drop, tiles Counter, Dictionary, Shortcuts,
   running indicators on COSMIC, auto-hide on COSMIC, Ubuntu Dock detection on GNOME, macOS.

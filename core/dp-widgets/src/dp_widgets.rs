@@ -1,5 +1,6 @@
 //! dp-widgets: what each desktop widget shows (a Face: kind, text, bars, cells, palette) from plain inputs. Shells only draw faces.
 
+pub mod calc;
 mod faces_agenda;
 mod faces_day;
 mod faces_dev;
@@ -11,6 +12,8 @@ mod faces_system;
 mod faces_tasks;
 mod faces_time;
 pub mod jobs;
+pub mod quick;
+mod quick_text;
 pub mod screen;
 pub mod time;
 

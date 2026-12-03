@@ -403,6 +403,17 @@ public struct DPAwakeState: Codable, Equatable, Sendable {
     public let sinceMs: Int64?
 }
 
+public struct DPToolLine: Codable, Equatable, Sendable {
+    public let label: String
+    public let value: String
+}
+
+public struct DPToolOutput: Codable, Equatable, Sendable {
+    public let lines: [DPToolLine]
+    public let qr: [String]
+    public let error: String
+}
+
 public struct DPCalEvent: Codable, Equatable, Sendable, Identifiable {
     public let id: String
     public let title: String
@@ -1104,6 +1115,12 @@ public struct DPApi {
     @discardableResult
     public func awakeState() throws -> DPAwakeState {
         try run("awake.state", [:])
+    }
+
+    /// A dock quick tool on some text: calculator, converter, timestamp, generator, text_tools, qr_code, emoji.
+    @discardableResult
+    public func toolsRun(tool: String, input: String, utcOffsetMin: Int64) throws -> DPToolOutput {
+        try run("tools.run", ["tool": tool, "input": input, "utc_offset_min": utcOffsetMin])
     }
 
     @discardableResult

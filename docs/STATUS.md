@@ -157,9 +157,11 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 - Now playing art: local files only (players that give https art show a music icon; no network calls).
 - GNOME double-tap Super flashes the overview before the clipboard shows.
 - Clipboard keeps plain text only.
-- Dock (GNOME): 33 of 47 dock widgets have tiles: face tiles for every widget the core draws (value on the tile,
-  click = its action, hold = the widget card) and tool tiles (Shelf, Clipboard, Keep Awake, Color Picker, Mirror,
-  Lock & Sleep, Appearance, Spaces, Sound, Controls). The e2e builds every starter dock.
+- Dock (GNOME): 43 of 47 dock widgets have tiles: face tiles for every widget the core draws (value on the tile,
+  click = its action, hold = the widget card), tool tiles (Shelf, Clipboard, Keep Awake, Color Picker, Mirror,
+  Lock & Sleep, Appearance, Spaces, Sound, Controls, Mic & Camera, Desktop Icons, Breathe) and quick tools
+  (Calculator, Converter, Timestamp, Generator, Text Tools, QR Code, Emoji; query `tools.run`). Left: Counter,
+  Dictionary, Shortcuts (and Simulators, macOS only). The e2e builds every starter dock and every tool tile.
 - Tiles (GNOME): size picker (Ctrl+Alt+Space; arrows, Shift+arrows, drag, Enter), Todo mode (Ctrl+Alt+B, refit
   Ctrl+Alt+N), Super+right-drag resize while on, drag-away restores the old size, Ctrl+Alt+Super+1-4 restore
   layouts, and a layout comes back when its displays are plugged in. Grid and strip settings in the Settings app.

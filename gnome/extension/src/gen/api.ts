@@ -401,6 +401,17 @@ export interface AwakeState {
     since_ms: number | null;
 }
 
+export interface ToolLine {
+    label: string;
+    value: string;
+}
+
+export interface ToolOutput {
+    lines: ToolLine[];
+    qr: string[];
+    error: string;
+}
+
 export interface CalEvent {
     id: string;
     title: string;
@@ -937,6 +948,11 @@ export class Api {
 
     awakeState(): Promise<AwakeState> {
         return this.call('awake.state', {}) as Promise<AwakeState>;
+    }
+
+    /** A dock quick tool on some text: calculator, converter, timestamp, generator, text_tools, qr_code, emoji. */
+    toolsRun(args: { tool: string; input: string; utc_offset_min: number }): Promise<ToolOutput> {
+        return this.call('tools.run', args) as Promise<ToolOutput>;
     }
 
     colourRecent(): Promise<string[]> {

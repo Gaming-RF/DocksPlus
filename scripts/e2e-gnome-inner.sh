@@ -129,6 +129,15 @@ for S in developer designer student everyday sysmon; do
 done
 grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors after building the starter docks"
 echo "dock: every starter dock's tiles built"
+# Every tool tile at once (quick tools, Breathe, Mic & Camera, Desktop Icons…), then back to a starter.
+TOOLS='calculator converter timestamp generator text_tools qr_code emoji breathe mic_camera desktop_icons sound spaces appearance lock_sleep'
+"$BIN/dockplus" call dock.set_items "{\"items\":[$(for t in $TOOLS; do printf '{"kind":"widget","id":"%s"},' $t; done | sed 's/,$//')]}" >/dev/null
+sleep 1
+grep -q "JS ERROR" "$E2E_T/shell.log" && fail "JS errors after building the tool tiles"
+"$BIN/dockplus" call tools.run '{"tool":"converter","input":"5 km in mi","utc_offset_min":0}' | grep -q '3.106856' || fail "tools.run converter"
+"$BIN/dockplus" call dock.apply_starter '{"starter":"sysmon"}' >/dev/null
+sleep 1
+echo "dock: tool tiles built, tools.run answers"
 # Too many big icons for the screen (1280x800): the dock shrinks them instead of running off the edge.
 "$BIN/dockplus" call dock.state | python3 -c 'import json,sys; s=json.load(sys.stdin)
 tiles=["clock","timer","now_playing","battery","note","activity","storage","network"]

@@ -257,3 +257,16 @@
     background-color: rgba(10, 132, 255, 0.42);
     border-color: rgba(120, 190, 255, 0.9);
 }
+
+/* Dock quick tools and Breathe */
+.dp-dock-quick { spacing: 6px; }
+.dp-dock-quick-scroll { max-height: 320px; }
+.dp-dock-quick-line { border-radius: 10px; padding: 6px 10px; }
+.dp-dock-quick-line:hover, .dp-dock-quick-line:focus { background-color: rgba(255, 255, 255, 0.12); }
+.dp-dock-quick-label { color: rgba(255, 255, 255, 0.6); padding-right: 12px; }
+.dp-dock-quick-emoji { font-size: 22px; border-radius: 10px; padding: 4px; min-width: 44px; }
+.dp-dock-quick-emoji:hover, .dp-dock-quick-emoji:focus { background-color: rgba(255, 255, 255, 0.12); }
+.dp-dock-quick-note { font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+.dp-dock-tool-buttons { spacing: 4px; }
+.dp-dock-breathe { spacing: 12px; padding: 12px; }
+.dp-dock-breathe-dot { border-radius: 60px; background-color: rgba(120, 190, 255, 0.55); }

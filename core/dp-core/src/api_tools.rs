@@ -1,4 +1,4 @@
-//! API: awake.* (keep the machine awake; the daemon holds the inhibitor) and colour.* (shared picked-colour recents).
+//! API: awake.* (keep the machine awake; the daemon holds the inhibitor), colour.* (picked-colour recents), tools.run.
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -22,6 +22,23 @@ pub struct AwakeState {
 struct On {
     on: bool,
 }
+#[derive(Deserialize)]
+struct Run {
+    tool: String,
+    input: String,
+    utc_offset_min: i64,
+}
+
+/// Random bytes for the generator; a clock-based fallback only where the OS has no /dev/urandom.
+fn random(now: i64) -> Vec<u8> {
+    use std::io::Read;
+    let mut b = vec![0u8; 64];
+    match std::fs::File::open("/dev/urandom").and_then(|mut f| f.read_exact(&mut b)) {
+        Ok(()) => b,
+        Err(_) => now.to_le_bytes().repeat(8),
+    }
+}
+
 #[derive(Deserialize)]
 struct Hex {
     hex: String,
@@ -65,6 +82,15 @@ pub(crate) fn dispatch(
             }
             let v = to_json(&st.awake);
             Ok(Outcome::with(v.clone(), vec![("awake.state", v)]))
+        }
+        "tools.run" => {
+            let a: Run = parse(args)?;
+            if !dp_widgets::quick::TOOLS.contains(&a.tool.as_str()) {
+                return Err(Error::BadArgs(format!("unknown tool {}", a.tool)));
+            }
+            let out =
+                dp_widgets::quick::run(&a.tool, &a.input, now, a.utc_offset_min, &random(now));
+            Ok(Outcome::reply(to_json(&out)))
         }
         "colour.recent" => Ok(Outcome::reply(to_json(&colours(st)?))),
         "colour.add" => {
@@ -122,5 +148,21 @@ mod tests {
         let out = call(&mut st, "colour.add", json!({ "hex": "#111111" }), 1).unwrap();
         assert_eq!(out.reply, json!(["#111111", "#222222"]));
         assert!(call(&mut st, "colour.add", json!({ "hex": "nope" }), 1).is_err());
+
+        let out = call(
+            &mut st,
+            "tools.run",
+            json!({ "tool": "calculator", "input": "6*7", "utc_offset_min": 0 }),
+            1,
+        )
+        .unwrap();
+        assert_eq!(out.reply["lines"][0]["value"], "42");
+        assert!(call(
+            &mut st,
+            "tools.run",
+            json!({ "tool": "rm", "input": "", "utc_offset_min": 0 }),
+            1
+        )
+        .is_err());
     }
 }

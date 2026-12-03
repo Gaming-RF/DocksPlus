@@ -457,6 +457,19 @@ pub struct AwakeState {
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ToolLine {
+    pub label: String,
+    pub value: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ToolOutput {
+    pub lines: Vec<ToolLine>,
+    pub qr: Vec<String>,
+    pub error: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct CalEvent {
     pub id: String,
     pub title: String,
@@ -1172,6 +1185,12 @@ impl Client {
     #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn awake_state(&self) -> Result<AwakeState, Error> {
         self.call_typed("awake.state", serde_json::json!({  })).await
+    }
+
+    /// A dock quick tool on some text: calculator, converter, timestamp, generator, text_tools, qr_code, emoji.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn tools_run(&self, tool: &str, input: &str, utc_offset_min: i64) -> Result<ToolOutput, Error> {
+        self.call_typed("tools.run", serde_json::json!({ "tool": tool, "input": input, "utc_offset_min": utc_offset_min })).await
     }
 
     #[allow(clippy::too_many_arguments)] // one argument per API arg

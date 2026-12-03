@@ -1,5 +1,6 @@
-// Dock tool tiles: Shelf, Clipboard, Keep Awake, Color Picker, Mirror, Lock & Sleep, Appearance, Spaces, Sound, Controls.
+// Dock tool tiles: Shelf, Clipboard, Keep Awake, Color Picker, Mirror, Lock & Sleep, Appearance, Spaces, Sound, Mic & Camera, Breathe, quick tools…
 
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
@@ -15,6 +16,7 @@ import { KeepAwakeTab } from '../island/tabs/keep-awake-tab.js';
 import { ShelfTab } from '../island/tabs/shelf-tab.js';
 import { TabHost } from '../island/tabs/tab.js';
 import { CardContent, DockCard } from './dock-card.js';
+import { QUICK, QuickCard } from './quick-tiles.js';
 import { Tile, faceLabel } from './tile.js';
 
 function log(e: unknown): void {
@@ -72,6 +74,42 @@ function buttons(list: [string, () => void][]): CardContent {
 }
 
 const iface = () => new Gio.Settings({ schema_id: 'org.gnome.desktop.interface' });
+const privacy = () => new Gio.Settings({ schema_id: 'org.gnome.desktop.privacy' });
+
+interface ExtensionManager {
+    lookup(uuid: string): { state: number } | undefined;
+    enableExtension(uuid: string): boolean;
+    disableExtension(uuid: string): boolean;
+    connect(sig: string, fn: () => void): number;
+    disconnect(id: number): void;
+}
+const extensions = () => (Main as unknown as { extensionManager: ExtensionManager }).extensionManager;
+/** Desktop icons on GNOME come from an extension (Ubuntu ships DING); none = nothing to switch. */
+const DING = ['ding@rastersoft.com', 'gtk4-ding@smedius.gitlab.com', 'desktop-icons@csoriano'];
+const dingUuid = () => DING.find(u => extensions().lookup(u));
+
+/** Breathe: the card's dot grows for 4 s and shrinks for 6 s until the card closes. */
+function breathe(): CardContent {
+    const box = new St.BoxLayout({ vertical: true, style_class: 'dp-dock-breathe' });
+    const dot = new St.Widget({ style_class: 'dp-dock-breathe-dot', width: 120, height: 120, x_align: Clutter.ActorAlign.CENTER });
+    const say = new St.Label({ text: 'Breathe in', x_align: Clutter.ActorAlign.CENTER });
+    box.add_child(dot);
+    box.add_child(say);
+    dot.set_pivot_point(0.5, 0.5);
+    let alive = true;
+    const cycle = (inhale: boolean) => {
+        if (!alive) return;
+        say.text = inhale ? 'Breathe in' : 'Breathe out';
+        (dot as unknown as { ease(p: object): void }).ease({
+            scale_x: inhale ? 1 : 0.45, scale_y: inhale ? 1 : 0.45, duration: inhale ? 4000 : 6000,
+            mode: Clutter.AnimationMode.EASE_IN_OUT_SINE, onComplete: () => cycle(!inhale),
+        });
+    };
+    dot.set_scale(0.45, 0.45);
+    cycle(true);
+    return { actor: box, destroy: () => { alive = false; box.destroy(); } };
+}
+
 
 const SPECS: Record<string, Spec> = {
     shelf: {
@@ -154,11 +192,46 @@ const SPECS: Record<string, Spec> = {
             if (sink) sink.change_is_muted(!sink.is_muted);
         },
     },
+    mic_camera: {
+        name: 'Mic & Camera', icon: 'recording',
+        label: (t, set) => {
+            const g = privacy();
+            const draw = () => set(g.get_boolean('disable-microphone') || g.get_boolean('disable-camera') ? 'Blocked' : 'Allowed');
+            const ids = ['disable-microphone', 'disable-camera'].map(k => g.connect(`changed::${k}`, draw));
+            draw();
+            void t;
+            return () => ids.forEach(i => g.disconnect(i));
+        },
+        card: () => buttons([
+            ['Block or allow the microphone', () => { const g = privacy(); g.set_boolean('disable-microphone', !g.get_boolean('disable-microphone')); }],
+            ['Block or allow the camera', () => { const g = privacy(); g.set_boolean('disable-camera', !g.get_boolean('disable-camera')); }],
+        ]),
+    },
+    desktop_icons: {
+        name: 'Desktop Icons', icon: 'spaces',
+        label: (_t, set) => {
+            const em = extensions();
+            const draw = () => { const u = dingUuid(); set(!u ? 'None' : em.lookup(u)?.state === 1 ? 'Shown' : 'Hidden'); };
+            const id = em.connect('extension-state-changed', draw);
+            draw();
+            return () => em.disconnect(id);
+        },
+        quick: () => {
+            const u = dingUuid();
+            if (!u) return;
+            const em = extensions();
+            (em.lookup(u)?.state === 1 ? em.disableExtension(u) : em.enableExtension(u));
+        },
+    },
+    breathe: { name: 'Breathe', icon: 'focus', card: () => breathe() },
     controls: {
         name: 'Controls', icon: 'spaces',
         quick: () => (Main.panel.statusArea as unknown as Record<string, { menu: { toggle(): void } }>).quickSettings?.menu.toggle(),
     },
 };
+
+for (const [id, q] of Object.entries(QUICK))
+    SPECS[id] = { name: q.name, icon: q.icon, card: c => new QuickCard(c, id) };
 
 /** null for tools not built on GNOME (they are skipped). */
 export function buildToolTile(core: CoreClient, id: string, size: number, card: DockCard): Tile | null {

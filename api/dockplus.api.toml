@@ -353,6 +353,15 @@ added_at_ms = "i64"
 on = "bool"
 since_ms = "?i64"        # when it was switched on (not kept across daemon restarts)
 
+[type.ToolLine]
+label = "string"
+value = "string"          # what a click copies
+
+[type.ToolOutput]
+lines = "[ToolLine]"
+qr = "[string]"           # QR modules, one string per row ('#' dark); empty for other tools
+error = "string"          # why there is no answer; "" otherwise
+
 [type.CalEvent]
 id = "string"
 title = "string"
@@ -869,6 +878,11 @@ returns = "[ShelfItem]"
 [query."awake.state"]
 args = {}
 returns = "AwakeState"
+
+[query."tools.run"]
+doc = "A dock quick tool on some text: calculator, converter, timestamp, generator, text_tools, qr_code, emoji."
+args = { tool = "string", input = "string", utc_offset_min = "i64" }
+returns = "ToolOutput"
 
 [query."colour.recent"]
 args = {}

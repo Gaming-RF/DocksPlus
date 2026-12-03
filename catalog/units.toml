@@ -1,0 +1,66 @@
+# Converter units: factor = how many of the group's base unit one of this is. Temperature is special-cased in code.
+
+[[unit]]
+group = "Length"
+units = [
+  { id = "mm", name = "millimetres", factor = 0.001 },
+  { id = "cm", name = "centimetres", factor = 0.01 },
+  { id = "m",  name = "metres",      factor = 1.0 },
+  { id = "km", name = "kilometres",  factor = 1000.0 },
+  { id = "in", name = "inches",      factor = 0.0254 },
+  { id = "ft", name = "feet",        factor = 0.3048 },
+  { id = "yd", name = "yards",       factor = 0.9144 },
+  { id = "mi", name = "miles",       factor = 1609.344 },
+]
+
+[[unit]]
+group = "Mass"
+units = [
+  { id = "g",  name = "grams",     factor = 0.001 },
+  { id = "kg", name = "kilograms", factor = 1.0 },
+  { id = "t",  name = "tonnes",    factor = 1000.0 },
+  { id = "oz", name = "ounces",    factor = 0.028349523125 },
+  { id = "lb", name = "pounds",    factor = 0.45359237 },
+  { id = "st", name = "stone",     factor = 6.35029318 },
+]
+
+[[unit]]
+group = "Temperature"
+units = [
+  { id = "c", name = "°C", factor = 1.0 },
+  { id = "f", name = "°F", factor = 1.0 },
+  { id = "k", name = "kelvin", factor = 1.0 },
+]
+
+[[unit]]
+group = "Data"
+units = [
+  { id = "b",   name = "bytes",     factor = 1.0 },
+  { id = "kb",  name = "kilobytes", factor = 1000.0 },
+  { id = "mb",  name = "megabytes", factor = 1e6 },
+  { id = "gb",  name = "gigabytes", factor = 1e9 },
+  { id = "tb",  name = "terabytes", factor = 1e12 },
+  { id = "kib", name = "KiB",       factor = 1024.0 },
+  { id = "mib", name = "MiB",       factor = 1048576.0 },
+  { id = "gib", name = "GiB",       factor = 1073741824.0 },
+]
+
+[[unit]]
+group = "Time"
+units = [
+  { id = "ms",  name = "milliseconds", factor = 0.001 },
+  { id = "s",   name = "seconds",      factor = 1.0 },
+  { id = "min", name = "minutes",      factor = 60.0 },
+  { id = "h",   name = "hours",        factor = 3600.0 },
+  { id = "d",   name = "days",         factor = 86400.0 },
+  { id = "wk",  name = "weeks",        factor = 604800.0 },
+]
+
+[[unit]]
+group = "Speed"
+units = [
+  { id = "kmh", name = "km/h",  factor = 0.2777777777777778 },
+  { id = "ms1", name = "m/s",   factor = 1.0 },
+  { id = "mph", name = "mph",   factor = 0.44704 },
+  { id = "kn",  name = "knots", factor = 0.5144444444444445 },
+]
