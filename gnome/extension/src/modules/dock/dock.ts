@@ -14,6 +14,8 @@ export const SURFACE = 'dock';
 const MARGIN = 8;
 const HIDE_DELAY_MS = 700;
 const EDGE_PX = 2;
+/** DOCKPLUS_DOCK_TRACE=1 logs every placement (e2e checks the dock fits the screen). */
+const TRACE = GLib.getenv('DOCKPLUS_DOCK_TRACE') !== null;
 
 export class DockModule {
     private readonly actor: St.Widget;
@@ -25,6 +27,7 @@ export class DockModule {
     private chromed = false;
     private hidden = false;
     private hideId = 0;
+    private placeId = 0;
 
     constructor(private readonly core: CoreClient) {
         this.row = new DockRow(core);
@@ -35,7 +38,8 @@ export class DockModule {
         Main.layoutManager.addTopChrome(this.edge);
         this.edge.connect('notify::hover', () => { if (this.edge.hover) this.reveal(); });
         this.actor.connect('notify::hover', () => this.onHover());
-        this.row.actor.connect('notify::allocation', () => this.place());
+        // Re-place after layout, not during it: place() may rebuild the row at a smaller icon size.
+        this.row.actor.connect('notify::allocation', () => this.placeSoon());
 
         // The overview's dash does the same job; it comes back on disable.
         Main.overview.dash.hide();
@@ -73,12 +77,29 @@ export class DockModule {
         this.edge.visible = !struts;
     }
 
+    private placeSoon(): void {
+        if (this.placeId) return;
+        this.placeId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this.placeId = 0;
+            this.place();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
     private place(): void {
         const mon = Main.layoutManager.primaryMonitor;
         if (!mon || !this.state) return;
-        const [, natW] = this.actor.get_preferred_width(-1);
-        const [, natH] = this.actor.get_preferred_height(natW);
         const pos = this.state.settings.position;
+        // Measure the content, not the size we fixed last time (a fixed size is what Clutter would report back).
+        this.actor.set_size(-1, -1);
+        let [, natW] = this.actor.get_preferred_width(-1);
+        let [, natH] = this.actor.get_preferred_height(natW);
+        // Too many icons for the screen: shrink them (and grow back when there is room) instead of running off the edge.
+        const avail = pos === 'bottom' ? mon.width - 2 * MARGIN : mon.height - Main.panel.height - 2 * MARGIN;
+        if (this.row.fitTo(avail, pos === 'bottom' ? natW : natH)) {
+            [, natW] = this.actor.get_preferred_width(-1);
+            [, natH] = this.actor.get_preferred_height(natW);
+        }
         let x: number, y: number;
         if (pos === 'bottom') {
             x = mon.x + (mon.width - natW) / 2;
@@ -87,12 +108,13 @@ export class DockModule {
             this.edge.set_size(mon.width, EDGE_PX);
         } else {
             x = pos === 'left' ? mon.x + MARGIN : mon.x + mon.width - natW - MARGIN;
-            y = mon.y + (mon.height - natH) / 2;
+            y = mon.y + Main.panel.height + (mon.height - Main.panel.height - natH) / 2;
             this.edge.set_position(pos === 'left' ? mon.x : mon.x + mon.width - EDGE_PX, mon.y);
             this.edge.set_size(EDGE_PX, mon.height);
         }
         this.actor.set_position(Math.round(x), Math.round(y));
         this.actor.set_size(natW, natH);
+        if (TRACE) console.log(`DockPlus dock: placed ${pos} ${Math.round(natW)}x${Math.round(natH)} icon ${this.row.iconSize} room ${Math.round(avail)}`);
         if (this.hidden) this.slide(true);
     }
 
@@ -125,6 +147,7 @@ export class DockModule {
 
     destroy(): void {
         if (this.hideId) GLib.source_remove(this.hideId);
+        if (this.placeId) GLib.source_remove(this.placeId);
         this.offs.splice(0).forEach(off => off());
         this.sigs.splice(0).forEach(([o, id]) => o.disconnect(id));
         if (this.core.up) this.core.api.surfaceVisible({ surface: SURFACE, visible: false }).catch(() => {});

@@ -14,11 +14,15 @@ import { buildTile } from './tiles.js';
 /** Anything in the row: its actor, and an optional teardown. */
 export interface Slot {
     readonly actor: St.Widget;
+    /** Separators keep their size when the row shrinks to fit. */
+    readonly separator?: boolean;
     destroy(): void;
 }
 
 /** How far (in icon widths) magnification reaches either side of the pointer. */
 const REACH = 2.5;
+/** Smallest icon size the row shrinks to when it doesn't fit the screen. */
+const MIN_SIZE = 24;
 
 export class DockRow {
     readonly actor = new St.BoxLayout({ style_class: 'dp-dock-row', reactive: true });
@@ -29,6 +33,8 @@ export class DockRow {
     private readonly appSig: number;
     private readonly focusSig: number;
     private key = '';
+    /** Icon size that fits the screen (0 = the user's size). */
+    private fit = 0;
 
     constructor(private readonly core: CoreClient) {
         this.card = new DockCard();
@@ -77,6 +83,30 @@ export class DockRow {
         return [...apps, ...sep, ...extra, ...rest];
     }
 
+    /** The icon size in use: the user's size, shrunk to fit. */
+    get iconSize(): number {
+        const want = this.state?.settings.size ?? 48;
+        return this.fit ? Math.min(want, this.fit) : want;
+    }
+
+    /**
+     * Fit the row into `avail` px along its axis, given its natural length `nat` now.
+     * Each icon is its size plus fixed padding, so length = overhead + count * size: solve for size.
+     * Returns true when it rebuilt at a new size (measure again).
+     */
+    fitTo(avail: number, nat: number): boolean {
+        const s = this.state;
+        const n = this.slots.filter(x => !x.separator).length;
+        if (!s || !n) return false;
+        const cur = this.iconSize;
+        const overhead = nat - n * cur;
+        const want = Math.max(MIN_SIZE, Math.min(s.settings.size, Math.floor((avail - overhead) / n)));
+        if (want === cur) return false;
+        this.fit = want;
+        this.rebuild();
+        return true;
+    }
+
     private rebuildIfChanged(): void {
         if (this.state && JSON.stringify(this.plan(this.state)) !== this.key) this.rebuild();
         else this.slots.forEach(s => (s as Partial<AppIcon>).sync?.());
@@ -89,7 +119,7 @@ export class DockRow {
         this.key = JSON.stringify(items);
         this.slots.forEach(x => x.destroy());
         this.slots = [];
-        const size = s.settings.size;
+        const size = this.iconSize;
         const pinned = new Set(s.items.filter(i => i.kind === 'app').map(i => i.id));
         for (const it of items) {
             const slot = this.build(it, size, pinned.has(it.id), s);
@@ -107,7 +137,11 @@ export class DockRow {
                 return app ? new AppIcon(this.core, app, size, pinned, s) : null;
             }
             case 'separator':
-                return { actor: new St.Widget({ style_class: this.actor.vertical ? 'dp-dock-sep dp-dock-sep-h' : 'dp-dock-sep' }), destroy() { this.actor.destroy(); } };
+                return {
+                    actor: new St.Widget({ style_class: this.actor.vertical ? 'dp-dock-sep dp-dock-sep-h' : 'dp-dock-sep' }),
+                    separator: true,
+                    destroy() { this.actor.destroy(); },
+                };
             case 'folder':
                 return new FolderTile(this.core, it.id, size, this.card);
             case 'widget':
@@ -124,7 +158,7 @@ export class DockRow {
         if (max <= 1.01 || this.card.isOpen) return Clutter.EVENT_PROPAGATE;
         const [px, py] = ev.get_coords();
         const vertical = this.actor.vertical;
-        const size = this.state!.settings.size;
+        const size = this.iconSize;
         for (const s of this.slots) {
             const [x, y] = s.actor.get_transformed_position();
             const [w, h] = s.actor.get_transformed_size();

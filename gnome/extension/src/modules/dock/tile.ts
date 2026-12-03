@@ -15,6 +15,8 @@ export abstract class Tile {
     readonly actor: St.Widget;
     protected readonly face: St.BoxLayout;
     private readonly offs: (() => void)[] = [];
+    /** Set on destroy: replies that land later must not draw on dead actors. */
+    protected gone = false;
     private holdId = 0;
     private held = false;
     private readonly surface: string;
@@ -89,6 +91,7 @@ export abstract class Tile {
     }
 
     destroy(): void {
+        this.gone = true;
         this.cancelHold();
         this.offs.splice(0).forEach(off => off());
         if (this.core.up) this.core.api.surfaceVisible({ surface: this.surface, visible: false }).catch(() => {});

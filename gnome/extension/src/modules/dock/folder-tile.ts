@@ -42,6 +42,8 @@ export class FolderTile {
     private readonly path: string;
     private refreshId = 0;
     private downloading = false;
+    /** Set on destroy: a reply that lands later must not touch the dead actors. */
+    private gone = false;
 
     constructor(private readonly core: CoreClient, private readonly id: string, private readonly size: number, private readonly card: DockCard) {
         this.path = folderPath(id);
@@ -78,13 +80,14 @@ export class FolderTile {
         if (!this.core.up) return this.showFace(null);
         this.core.api.folderRecent({ path: this.id, query: '', limit: 5 })
             .then(list => {
+                if (this.gone) return;
                 const active = list.some(e => e.partial);
                 if (this.downloading && !active) this.hop();
                 this.downloading = active;
                 this.ring.visible = active;
                 this.showFace(list.find(e => !e.partial) ?? list[0] ?? null);
             })
-            .catch(() => this.showFace(null));
+            .catch(() => { if (!this.gone) this.showFace(null); });
     }
 
     private showFace(e: FileEntry | null): void {
@@ -106,6 +109,7 @@ export class FolderTile {
     }
 
     destroy(): void {
+        this.gone = true;
         if (this.refreshId) GLib.source_remove(this.refreshId);
         if (this.monitor) {
             this.monitor.disconnect(this.monitorId);

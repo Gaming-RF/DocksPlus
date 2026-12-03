@@ -77,7 +77,7 @@ class TimerTile extends Tile {
         this.on('timer.finished', put);
         this.on('timer.removed', ({ id }) => { this.timers.delete(id); this.draw(); });
         this.later(core.onPresence(up => {
-            if (up) core.api.timerList().then(l => { this.timers.clear(); l.forEach(put); }).catch(() => {});
+            if (up) core.api.timerList().then(l => { if (this.gone) return; this.timers.clear(); l.forEach(put); }).catch(() => {});
         }));
         this.later(() => { if (this.tickId) GLib.source_remove(this.tickId); });
     }
@@ -116,7 +116,7 @@ class NowPlayingTile extends Tile {
         this.state = icon('music', size);
         this.face.add_child(this.state);
         this.on('media.changed', ({ now }) => this.draw(now?.playing ?? null));
-        this.later(core.onPresence(up => { if (up) core.api.mediaNow().then(n => this.draw(n?.playing ?? null)).catch(() => {}); }));
+        this.later(core.onPresence(up => { if (up) core.api.mediaNow().then(n => { if (!this.gone) this.draw(n?.playing ?? null); }).catch(() => {}); }));
     }
 
     private draw(playing: boolean | null): void {
