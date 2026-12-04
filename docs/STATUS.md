@@ -134,7 +134,9 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
     Files Flatpak: flatpak-builder builds it on GNOME 51 (was the end-of-life 47) and it opens in the sandbox; Files now
     has its own icon. Left: `scripts/release-mac.sh` on a Mac (untested).
 0a. Unlock: on a laptop with an IR camera + Howdy, follow packaging/linux/pam/README.md; try a photo and a phone.
-0. Files: `just install-files`, try rename / trash / Ctrl+Z on a real desktop (scrolling is measured in CI).
+0. Files: `just install-files`, try rename / trash / Ctrl+Z on a real desktop (scrolling is measured in CI). Done in a
+   Fedora 45 VM on cosmic-comp (2026-12-04): F2 rename, Delete to Trash, and two Ctrl+Z undo both; the name field now
+   has focus when the dialog opens (it had none, so typing went nowhere).
 1a. COSMIC: turn off COSMIC's dock (Settings > Desktop > Dock), `just install-cosmic`, log in again; check the dock on
     real hardware. (Checked in a Fedora 45 VM on cosmic-comp 1.12, 2026-12-03: the dock draws, a timer shows on its tile,
     auto-hide hides and comes back from the screen edge, the Downloads stack is a tile like the others.)

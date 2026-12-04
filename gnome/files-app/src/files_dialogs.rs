@@ -38,10 +38,19 @@ fn ask(
     d.set_default_response(Some("ok"));
     d.set_close_response("cancel");
     let (w2, note2) = (w.clone(), note.clone());
+    // Typing goes into the name (not the default button), with the part before the extension selected.
+    d.set_focus(Some(&entry));
+    entry.select_region(0, stem_chars(initial));
     d.connect_response(Some("ok"), move |_, _| {
         then(&w2, entry.text().to_string(), &note2);
     });
     d.present(Some(&w.window));
+}
+
+/// Characters before the extension ("notes.tar" -> 5); the whole name when there is none or it is a dotfile.
+fn stem_chars(name: &str) -> i32 {
+    let end = name.rfind('.').filter(|&i| i > 0).unwrap_or(name.len());
+    name[..end].chars().count() as i32
 }
 
 pub fn new_folder(w: &Rc<Win>) {
@@ -149,6 +158,7 @@ fn batch_rename(w: &Rc<Win>, sel: Vec<Entry>, n: usize) {
     b.append(&entry);
     b.append(&label);
     d.set_extra_child(Some(&b));
+    d.set_focus(Some(&entry));
     d.add_responses(&[("cancel", "Cancel"), ("ok", "Rename")]);
     d.set_response_appearance("ok", adw::ResponseAppearance::Suggested);
     d.set_close_response("cancel");
