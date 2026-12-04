@@ -20,6 +20,9 @@ targets:
       - App
       - Shared
       - Modules
+      - path: ../catalog          # lists as data: Shared/Catalog.swift reads Resources/catalog/*.toml
+        type: folder
+        buildPhase: resources
     dependencies:
       - framework: build/DockPlusCore.xcframework   # from `just mac-core`
         embed: false

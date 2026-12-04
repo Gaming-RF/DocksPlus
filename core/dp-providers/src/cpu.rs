@@ -1,4 +1,4 @@
-//! CPU provider: total and per-core busy share between readings, plus 1-minute load (Linux: /proc/stat, /proc/loadavg).
+//! CPU provider: total and per-core busy share between readings, plus 1-minute load (Linux: /proc/stat, /proc/loadavg; macOS: mac_stats).
 
 use serde::Serialize;
 
@@ -82,10 +82,15 @@ impl Provider for Cpu {
     }
 
     fn sample(&mut self) -> Option<serde_json::Value> {
-        let cur = parse_stat(&std::fs::read_to_string("/proc/stat").ok()?);
-        let load = std::fs::read_to_string("/proc/loadavg")
-            .map(|s| parse_loadavg(&s))
-            .unwrap_or(0.0);
+        #[cfg(target_os = "macos")]
+        let (cur, load) = (crate::mac_stats::cpu_times()?, crate::mac_stats::load1());
+        #[cfg(not(target_os = "macos"))]
+        let (cur, load) = (
+            parse_stat(&std::fs::read_to_string("/proc/stat").ok()?),
+            std::fs::read_to_string("/proc/loadavg")
+                .map(|s| parse_loadavg(&s))
+                .unwrap_or(0.0),
+        );
         let out = sample_from(&self.prev, &cur, load);
         self.prev = cur;
         serde_json::to_value(out?).ok()

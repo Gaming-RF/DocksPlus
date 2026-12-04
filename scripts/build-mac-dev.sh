@@ -19,6 +19,8 @@ cmp -s "$OUT/gen/dockplus_core.swift" macos/Shared/gen/dockplus_core.swift \
 swiftc -O -parse-as-library -target "$(uname -m)-apple-macos14.0" -module-name DockPlus \
     -I "$OUT/headers" -L target/release -Xlinker target/release/libdockplus_core.a -lc++ \
     $(find macos/App macos/Shared macos/Modules -name '*.swift') -o "$APP/MacOS/DockPlus"
+# Catalog lists ride along as data (Shared/Catalog.swift reads Resources/catalog/*.toml).
+rm -rf "$APP/Resources/catalog" && mkdir -p "$APP/Resources" && cp -R catalog "$APP/Resources/catalog"
 cat > "$APP/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -32,5 +34,7 @@ cat > "$APP/Info.plist" <<PLIST
 <key>LSUIElement</key><true/>
 </dict></plist>
 PLIST
-codesign -s - --force "$OUT/DockPlus.app" 2>/dev/null || true
+# Ad-hoc, but with a designated requirement on the bundle id: Accessibility (Tiles, paste-back) granted once
+# keeps working after a rebuild, instead of being tied to this build's hash.
+codesign -s - --force -r='designated => identifier "io.github.gaming-rf.DockPlus"' "$OUT/DockPlus.app"
 echo "built $OUT/DockPlus.app (open it with: open $OUT/DockPlus.app)"

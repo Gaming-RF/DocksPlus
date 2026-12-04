@@ -10,6 +10,8 @@ pub mod disk;
 pub mod docker;
 pub mod downloads;
 pub mod jobs;
+#[cfg(target_os = "macos")]
+mod mac_stats;
 pub mod memory;
 pub mod net;
 pub mod processes;

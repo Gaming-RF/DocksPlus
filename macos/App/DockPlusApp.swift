@@ -1,4 +1,4 @@
-// App entry: LSUIElement agent with the Timers menu bar item, a test window, and Sparkle updates (feed in project.yml; left out of the no-Xcode dev build).
+// App entry: LSUIElement agent with the Timers + module switches menu bar item, ModuleHost boot, a test window, and Sparkle updates (feed in project.yml; left out of the no-Xcode dev build).
 
 #if canImport(Sparkle)
 import Sparkle
@@ -7,6 +7,8 @@ import SwiftUI
 
 @main
 struct DockPlusApp: App {
+    /// Boots the modules (ModuleHost) and stops them on quit, which puts the system Dock back.
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     /// Checks SUFeedURL on its own schedule; "Check for Updates…" sits in the Timers menu window.
     #if canImport(Sparkle)
     private let updater = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
@@ -15,6 +17,8 @@ struct DockPlusApp: App {
     var body: some Scene {
         MenuBarExtra {
             TimersMenu()
+            Divider()
+            ModulesMenu()
             #if canImport(Sparkle)
             Divider()
             Button("Check for Updates…") { updater.checkForUpdates(nil) }

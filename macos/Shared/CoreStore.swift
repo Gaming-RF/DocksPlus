@@ -1,5 +1,6 @@
 // CoreStore: owns the in-process Rust core (UniFFI), exposes DPApi and publishes timers to SwiftUI.
 
+import Combine
 import Foundation
 
 @MainActor
@@ -8,10 +9,14 @@ final class CoreStore: ObservableObject {
 
     @Published private(set) var timers: [DPTimer] = []
     @Published private(set) var lastError: String?
+    /// Every core event, after the store's own bookkeeping: module models subscribe to what they draw.
+    let events = PassthroughSubject<DPEvent, Never>()
     /// Ticks once a second while a timer runs: the menu bar label is a plain string because
     /// MenuBarExtra cannot draw a self-updating Text(timerInterval:) and collapses to nothing.
     @Published private(set) var now = Date()
     private var ticker: Timer?
+    /// Views that show the time (the island pill) keep `now` ticking while they are up.
+    var tickHolds = 0 { didSet { updateTicker() } }
     let api: DPApi?
     private let core: DockPlusCore?
 
@@ -49,7 +54,15 @@ final class CoreStore: ObservableObject {
         do { try body(api) } catch { lastError = "\(error)" }
     }
 
+    /// Runs one API call; errors land in lastError (shown in the Timers menu) and give nil.
+    @discardableResult
+    func call<T>(_ body: (DPApi) throws -> T) -> T? {
+        guard let api else { return nil }
+        do { return try body(api) } catch { lastError = "\(error)"; return nil }
+    }
+
     fileprivate func apply(_ event: DPEvent) {
+        defer { events.send(event) }
         switch event {
         case .timerChanged(let t), .timerFinished(let t):
             if let i = timers.firstIndex(where: { $0.id == t.id }) { timers[i] = t } else { timers.append(t) }
@@ -63,9 +76,9 @@ final class CoreStore: ObservableObject {
         updateTicker()
     }
 
-    private func updateTicker() {
+    func updateTicker() {
         now = Date()
-        let running = timers.contains { $0.state == "running" }
+        let running = tickHolds > 0 || timers.contains { $0.state == "running" }
         if running, ticker == nil {
             ticker = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
                 Task { @MainActor in CoreStore.shared.now = Date() }

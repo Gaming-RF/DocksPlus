@@ -1,4 +1,4 @@
-//! Memory provider: used / available / swap and pressure (Linux: /proc/meminfo, /proc/pressure/memory).
+//! Memory provider: used / available / swap and pressure (Linux: /proc/meminfo, /proc/pressure/memory; macOS: mac_stats).
 
 use serde::Serialize;
 
@@ -58,6 +58,12 @@ impl Provider for Memory {
         "memory"
     }
 
+    #[cfg(target_os = "macos")]
+    fn sample(&mut self) -> Option<serde_json::Value> {
+        serde_json::to_value(crate::mac_stats::memory()?).ok()
+    }
+
+    #[cfg(not(target_os = "macos"))]
     fn sample(&mut self) -> Option<serde_json::Value> {
         let p = std::fs::read_to_string("/proc/pressure/memory")
             .ok()

@@ -74,7 +74,7 @@ jobs:
         with: { targets: "aarch64-apple-darwin, x86_64-apple-darwin" }
       - uses: Swatinem/rust-cache@v2
       - run: brew install xcodegen
-      - run: cargo test -q -p dp-core
+      - run: cargo test -q -p dp-core -p dp-providers
       - run: scripts/build-mac-core.sh
       - run: cd macos && xcodegen generate
       # Unsigned: scripts/release-mac.sh signs, notarizes and packages on the release Mac.
