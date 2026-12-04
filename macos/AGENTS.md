@@ -44,5 +44,5 @@ and Rust: it builds an unsigned `macos/build/dev/DockPlus.app` without Sparkle, 
   Tiles: 25 shortcuts register and reach the module; the AX move itself waits for an Accessibility grant on this build.
   Second pass, same VM: Settings opens on first run, a preset applies (Designer: dock tool tiles + island tabs); island
   Shelf, Clipboard, Colour Picker, Keep Awake (IOPM assertion seen in `pmset -g assertions`), Downloads, Stats (live).
-  Not tried yet: Mirror (VM has no camera), dock drag-reorder, clipboard pin / filters on screen.
+  Clipboard filter pills (Tab) and ⌘P pin work. Not tried yet: Mirror (VM has no camera), dock drag-reorder.
   Not run yet: paste-back ⌘V, Ring sound, Sparkle, signing / notarizing (`release-mac.sh`).
