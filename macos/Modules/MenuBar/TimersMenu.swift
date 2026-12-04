@@ -1,4 +1,4 @@
-// Timers in the menu bar: fixed-width countdown label + panel with the list and presets.
+// Timers in the menu bar: fixed-width countdown label + panel with the list and presets (views observe CoreStore.shared directly; the bar label is a plain string ticked by CoreStore.now).
 
 import SwiftUI
 
@@ -7,13 +7,13 @@ extension DPTimer {
 }
 
 struct TimersBarLabel: View {
-    @EnvironmentObject var core: CoreStore
+    @ObservedObject private var core = CoreStore.shared
 
     var body: some View {
         if let t = core.timers.filter({ $0.state == "running" }).min(by: { ($0.endsAtMs ?? 0) < ($1.endsAtMs ?? 0) }),
            let end = t.endDate {
-            Text(timerInterval: Date.now...max(end, .now), countsDown: true)
-                .monospacedDigit()
+            let left = Int(max(0, end.timeIntervalSince(core.now)).rounded(.up))
+            Text(String(format: "%d:%02d", left / 60, left % 60)).monospacedDigit()
         } else {
             Image(systemName: "timer")
         }
@@ -21,7 +21,7 @@ struct TimersBarLabel: View {
 }
 
 struct TimersMenu: View {
-    @EnvironmentObject var core: CoreStore
+    @ObservedObject private var core = CoreStore.shared
     private let presets: [UInt64] = [1, 5, 25]
 
     var body: some View {
@@ -42,7 +42,7 @@ struct TimersMenu: View {
 }
 
 private struct TimerRow: View {
-    @EnvironmentObject var core: CoreStore
+    @ObservedObject private var core = CoreStore.shared
     let timer: DPTimer
 
     var body: some View {

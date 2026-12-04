@@ -1,26 +1,31 @@
-// App entry: LSUIElement agent with the Timers menu bar item, a test window, and Sparkle updates (feed in project.yml).
+// App entry: LSUIElement agent with the Timers menu bar item, a test window, and Sparkle updates (feed in project.yml; left out of the no-Xcode dev build).
 
+#if canImport(Sparkle)
 import Sparkle
+#endif
 import SwiftUI
 
 @main
 struct DockPlusApp: App {
-    @StateObject private var core = CoreStore.shared
     /// Checks SUFeedURL on its own schedule; "Check for Updates…" sits in the Timers menu window.
+    #if canImport(Sparkle)
     private let updater = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+    #endif
 
     var body: some Scene {
         MenuBarExtra {
-            TimersMenu().environmentObject(core)
+            TimersMenu()
+            #if canImport(Sparkle)
             Divider()
             Button("Check for Updates…") { updater.checkForUpdates(nil) }
+            #endif
         } label: {
-            TimersBarLabel().environmentObject(core)
+            TimersBarLabel()
         }
         .menuBarExtraStyle(.window)
 
         Window("DockPlus Core Test", id: "core-test") {
-            TimersMenu().environmentObject(core).frame(minWidth: 320, minHeight: 240)
+            TimersMenu().frame(minWidth: 320, minHeight: 240)
         }
     }
 }

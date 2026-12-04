@@ -8,6 +8,10 @@ final class CoreStore: ObservableObject {
 
     @Published private(set) var timers: [DPTimer] = []
     @Published private(set) var lastError: String?
+    /// Ticks once a second while a timer runs: the menu bar label is a plain string because
+    /// MenuBarExtra cannot draw a self-updating Text(timerInterval:) and collapses to nothing.
+    @Published private(set) var now = Date()
+    private var ticker: Timer?
     let api: DPApi?
     private let core: DockPlusCore?
 
@@ -19,6 +23,7 @@ final class CoreStore: ObservableObject {
             _ = core.subscribe(listener: Listener(store: self))
             _ = try? api?.surfaceVisible(surface: "menubar", visible: true)
             timers = (try? api?.timerList()) ?? []
+            updateTicker()
         } catch {
             self.core = nil
             self.api = nil
@@ -27,11 +32,15 @@ final class CoreStore: ObservableObject {
     }
 
     /// App Group container so the WidgetKit extension can read the same SQLite file.
+    /// The group id comes from Info.plist (DPAppGroup, team-prefixed like the entitlement): asking for a
+    /// group the app is not entitled to makes macOS 15 block on an "access data from other apps" prompt.
+    /// Unsigned dev builds (scripts/build-mac-dev.sh) have no DPAppGroup and use Application Support.
     static func databaseURL() -> URL {
-        let group = "io.github.gaming-rf.dockplus"
-        let base = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
-            ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-                .appendingPathComponent("DockPlus")
+        let fm = FileManager.default
+        let group = Bundle.main.object(forInfoDictionaryKey: "DPAppGroup") as? String
+        let base = group.flatMap { $0.isEmpty ? nil : fm.containerURL(forSecurityApplicationGroupIdentifier: $0) }
+            ?? fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("DockPlus")
+        try? fm.createDirectory(at: base, withIntermediateDirectories: true)
         return base.appendingPathComponent("core.sqlite")
     }
 
@@ -49,7 +58,21 @@ final class CoreStore: ObservableObject {
             timers.removeAll { $0.id == p.id }
         default:
             // Other topics belong to modules not built on macOS yet.
-            break
+            return
+        }
+        updateTicker()
+    }
+
+    private func updateTicker() {
+        now = Date()
+        let running = timers.contains { $0.state == "running" }
+        if running, ticker == nil {
+            ticker = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+                Task { @MainActor in CoreStore.shared.now = Date() }
+            }
+        } else if !running {
+            ticker?.invalidate()
+            ticker = nil
         }
     }
 }

@@ -149,3 +149,8 @@ pot:
 mac:
     scripts/build-mac-core.sh
     cd macos && xcodegen generate
+
+# macOS without Xcode (Command Line Tools only): unsigned dev app in macos/build/dev, then open it
+mac-dev:
+    scripts/build-mac-dev.sh
+    open macos/build/dev/DockPlus.app

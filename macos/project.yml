@@ -29,6 +29,7 @@ targets:
       properties:
         LSUIElement: true
         CFBundleDisplayName: DockPlus
+        DPAppGroup: $(TeamIdentifierPrefix)io.github.gaming-rf.dockplus   # must equal the entitlement below; read by CoreStore
         SUFeedURL: https://gaming-rf.github.io/DocksPlus/appcast.xml
         SUPublicEDKey: REPLACE_WITH_generate_keys_PUBLIC_KEY   # Sparkle bin/generate_keys, once, on the release Mac
         SUEnableAutomaticChecks: true
