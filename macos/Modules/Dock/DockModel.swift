@@ -70,9 +70,15 @@ final class DockModel: ObservableObject {
         }
         let pinned = Set(state.items.filter { $0.kind == "app" }.map(\.id))
         let extra = running.filter { !pinned.contains($0) && $0 != Bundle.main.bundleIdentifier }
-        if !extra.isEmpty {
+        // Recently used apps that are neither pinned nor open (dock setting "recents").
+        let recent = state.settings.recents
+            ? Array(state.recents.filter { !pinned.contains($0) && !running.contains($0)
+                && NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil }.prefix(Int(state.settings.recentCount)))
+            : []
+        if !extra.isEmpty || !recent.isEmpty {
             out.append(DockEntry(kind: .separator(-1)))
             out += extra.map { DockEntry(kind: .app($0), running: true, pinned: false) }
+            out += recent.map { DockEntry(kind: .app($0), running: false, pinned: false) }
         }
         entries = out
     }
@@ -109,6 +115,25 @@ final class DockModel: ObservableObject {
         CoreStore.shared.call { try $0.dockSetItems(items: items) }
     }
 
+    /// Drag and drop: puts pinned item `from` where `to` is; dropping an unpinned app pins it there.
+    func move(_ fromId: String, before to: DockEntry) {
+        guard var items = state?.items, let target = Self.item(to) else { return }
+        let from = entries.first { $0.id == fromId }.flatMap(Self.item)
+        guard let from, from != target else { return }
+        items.removeAll { $0 == from }
+        items.insert(from, at: items.firstIndex(of: target) ?? items.endIndex)
+        CoreStore.shared.call { try $0.dockSetItems(items: items) }
+    }
+
+    private static func item(_ e: DockEntry) -> DPDockItem? {
+        switch e.kind {
+        case .app(let b): DPDockItem(kind: "app", id: b)
+        case .folder(let p): DPDockItem(kind: "folder", id: p)
+        case .widget(let w): DPDockItem(kind: "widget", id: w)
+        case .separator: nil
+        }
+    }
+
     func remove(_ e: DockEntry) {
         guard var items = state?.items else { return }
         switch e.kind {
@@ -142,8 +167,35 @@ final class DockModel: ObservableObject {
             }
             return b
         case .folder(let p): return FileManager.default.displayName(atPath: folderURL(p).path)
-        case .widget(let w): return w
+        case .widget(let w): return DockTools.names[w] ?? w
         case .separator: return ""
         }
+    }
+}
+
+/// Editable copy of the generated (immutable) DPDockSettings for the Settings window.
+struct DockSettingsDraft {
+    var position: String, size: UInt32, magnify: Double, autohide: Bool, animation: String
+    var indicators: Bool, recents: Bool, recentCount: UInt32, overflow: String
+
+    init(_ s: DPDockSettings) {
+        (position, size, magnify, autohide, animation) = (s.position, s.size, s.magnify, s.autohide, s.animation)
+        (indicators, recents, recentCount, overflow) = (s.indicators, s.recents, s.recentCount, s.overflow)
+    }
+
+    var settings: DPDockSettings {
+        DPDockSettings(position: position, size: size, magnify: magnify, autohide: autohide, animation: animation,
+                       indicators: indicators, recents: recents, recentCount: recentCount, overflow: overflow)
+    }
+}
+
+extension DPDockSettings {
+    func with(size: UInt32? = nil, magnify: Double? = nil, autohide: Bool? = nil, indicators: Bool? = nil) -> DPDockSettings {
+        var d = DockSettingsDraft(self)
+        if let size { d.size = size }
+        if let magnify { d.magnify = magnify }
+        if let autohide { d.autohide = autohide }
+        if let indicators { d.indicators = indicators }
+        return d.settings
     }
 }

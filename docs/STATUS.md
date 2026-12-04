@@ -160,7 +160,9 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
    Clipboard tab and paste (tried here with wl-copy; KeePassXC should never show up).
 7. macOS: every module but Face Unlock now has a first macOS shell (Dock, Island, Clipboard, Menu Bar stats, Tiles,
    Widgets as desktop cards, Files), built with `scripts/build-mac-dev.sh` and tried by hand in a macOS 15.8 VM
-   (details in macos/AGENTS.md). CPU / memory providers read Mach / sysctl on macOS (`mac_stats.rs`). Left: Tiles'
+   (details in macos/AGENTS.md). CPU / memory providers read Mach / sysctl on macOS (`mac_stats.rs`). Also: Settings
+   window (presets, first run), 9 island tabs, dock tool tiles / folder stacks / reorder / recents, menu bar Uptime,
+   Keep Awake, To-Dos, Stopwatch, clipboard filters + pins. Left: Tiles'
    window move once Accessibility is granted, paste-back, WidgetKit widgets and signing need Xcode + a Developer ID.
 
 ## Known gaps

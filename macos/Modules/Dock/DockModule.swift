@@ -7,6 +7,7 @@ import SwiftUI
 @MainActor
 final class DockModule: MacModule {
     private let model = DockModel()
+    private let tools = IslandModel()
     private var panel: NSPanel?
     private var bag: Set<AnyCancellable> = []
     private var poll: Timer?
@@ -15,6 +16,8 @@ final class DockModule: MacModule {
     func start() {
         SystemDock.hide()
         model.start()
+        tools.load()
+        CoreStore.shared.events.sink { [weak self] in self?.tools.on($0) }.store(in: &bag)
         let p = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         p.level = .statusBar
         p.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
@@ -22,7 +25,7 @@ final class DockModule: MacModule {
         p.backgroundColor = .clear
         p.hasShadow = false
         p.isReleasedWhenClosed = false
-        let host = NSHostingView(rootView: DockView(model: model))
+        let host = NSHostingView(rootView: DockView(model: model, tools: tools))
         host.sizingOptions = [.intrinsicContentSize]
         p.contentView = host
         panel = p

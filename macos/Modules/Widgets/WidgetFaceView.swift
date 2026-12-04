@@ -122,10 +122,10 @@ private struct AnalogClock: View {
                 let s = Double(parts.second ?? 0), m = Double(parts.minute ?? 0) + s / 60
                 let h = Double((parts.hour ?? 0) % 12) + m / 60
                 func hand(_ turn: Double, _ len: CGFloat, _ w: CGFloat, _ col: Color) {
-                    let a = turn * 2 * .pi - .pi / 2
+                    let a: Double = turn * 2 * .pi - .pi / 2
                     var p = Path()
                     p.move(to: c)
-                    p.addLine(to: CGPoint(x: c.x + cos(a) * r * len, y: c.y + sin(a) * r * len))
+                    p.addLine(to: CGPoint(x: c.x + CGFloat(Foundation.cos(a)) * r * len, y: c.y + CGFloat(Foundation.sin(a)) * r * len))
                     g.stroke(p, with: .color(col), style: .init(lineWidth: w, lineCap: .round))
                 }
                 hand(h / 12, 0.5, 3, fg)

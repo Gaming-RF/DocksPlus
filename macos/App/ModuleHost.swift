@@ -77,6 +77,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         MainActor.assumeIsolated {
             SystemDock.repairIfNeeded() // a crash while our dock was up left the system Dock hidden
             ModuleHost.shared.boot()
+            KeepAwake.shared.boot()
+            // First run: the welcome is the General pane with its presets.
+            if CoreStore.shared.call({ try $0.presetState() })?.firstRun == true { SettingsWindow.open() }
         }
     }
 

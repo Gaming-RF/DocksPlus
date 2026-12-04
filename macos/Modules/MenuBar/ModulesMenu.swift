@@ -1,4 +1,4 @@
-// Module switches in the DockPlus menu: one toggle per macOS module, plus Open Files, Add Widget and Quit.
+// Module switches in the DockPlus menu: one toggle per macOS module, plus Open Files, Add Widget, Settings and Quit.
 
 import SwiftUI
 
@@ -25,6 +25,7 @@ struct ModulesMenu: View {
             if host.on["widgets"] == true {
                 Button("Add Widget…") { host.module("widgets", as: WidgetsModule.self)?.openGallery() }.buttonStyle(.link)
             }
+            Button("Settings…") { SettingsWindow.open() }.buttonStyle(.link)
             Button("Quit DockPlus") { NSApp.terminate(nil) }.buttonStyle(.link)
         }
         .padding(.horizontal, DPTokens.Space.m)

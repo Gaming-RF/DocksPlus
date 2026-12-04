@@ -1,10 +1,13 @@
-// Dock drawing: glass strip of app / folder / widget tiles with magnify on hover, running dots and context menus.
+// Dock drawing: app / folder / widget tiles, magnify on hover, running dots, drag to reorder, folder stacks, menus.
 
 import SwiftUI
 
 struct DockView: View {
     @ObservedObject var model: DockModel
+    /// Shared state for tool tiles (shelf, clipboard, colours); the same model the island uses.
+    let tools: IslandModel
     @State private var hovered: String?
+    @State private var stack: String?
 
     private var size: CGFloat { CGFloat(model.settings?.size ?? 48) }
     private var magnify: CGFloat { CGFloat(model.settings?.magnify ?? 1.0) }
@@ -40,14 +43,29 @@ struct DockView: View {
             }
             .help(DockModel.name(e))
             .onHover { hovered = $0 ? e.id : (hovered == e.id ? nil : hovered) }
-            .onTapGesture { model.open(e) }
+            .onTapGesture {
+                if case .folder = e.kind { stack = e.id } else { model.open(e) }
+            }
+            .popover(isPresented: Binding(get: { stack == e.id }, set: { if !$0 { stack = nil } })) {
+                if case .folder(let p) = e.kind { FolderStack(id: p) }
+            }
+            .onDrag { NSItemProvider(object: e.id as NSString) }
+            .onDrop(of: [.text], isTargeted: nil) { providers in
+                _ = providers.first?.loadObject(ofClass: NSString.self) { s, _ in
+                    guard let id = s as? String else { return }
+                    DispatchQueue.main.async { model.move(id, before: e) }
+                }
+                return true
+            }
             .contextMenu { menu(e) }
         }
     }
 
     @ViewBuilder
     private func face(_ e: DockEntry) -> some View {
-        if case .widget(let w) = e.kind {
+        if case .widget(let w) = e.kind, DockTools.icons[w] != nil {
+            DockToolTile(id: w, tools: tools)
+        } else if case .widget(let w) = e.kind {
             DockWidgetTile(widget: w)
         } else {
             Image(nsImage: DockModel.icon(e)).resizable().interpolation(.high)
@@ -63,6 +81,35 @@ struct DockView: View {
         } else {
             Button("Remove from Dock") { model.remove(e) }
         }
+    }
+}
+
+/// Folder tile click: the newest files in it (folder.recent), click opens, plus Open in Finder.
+private struct FolderStack: View {
+    let id: String
+    @State private var files: [DPFileEntry] = []
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(files, id: \.path) { f in
+                Button { NSWorkspace.shared.open(URL(fileURLWithPath: f.path)) } label: {
+                    HStack {
+                        Image(nsImage: NSWorkspace.shared.icon(forFile: f.path)).resizable().frame(width: 20, height: 20)
+                        Text(f.name).lineLimit(1)
+                        Spacer()
+                        if f.partial { Text("downloading…").font(.caption).foregroundStyle(.secondary) }
+                    }
+                }
+                .buttonStyle(.plain)
+                .onDrag { NSItemProvider(contentsOf: URL(fileURLWithPath: f.path)) ?? NSItemProvider() }
+            }
+            if files.isEmpty { Text("Empty").foregroundStyle(.secondary) }
+            Divider()
+            Button("Open in Finder") { NSWorkspace.shared.open(DockModel.folderURL(id)) }.buttonStyle(.link)
+        }
+        .padding(DPTokens.Space.m)
+        .frame(width: 280)
+        .onAppear { files = CoreStore.shared.call { try $0.folderRecent(path: DockModel.folderURL(id).path, query: "", limit: 12) } ?? [] }
     }
 }
 

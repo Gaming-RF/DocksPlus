@@ -32,6 +32,7 @@ cat > "$APP/Info.plist" <<PLIST
 <key>CFBundleShortVersionString</key><string>0.0.0-dev</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
+<key>NSCameraUsageDescription</key><string>Mirror shows your camera while its card is open.</string>
 </dict></plist>
 PLIST
 # Ad-hoc, but with a designated requirement on the bundle id: Accessibility (Tiles, paste-back) granted once

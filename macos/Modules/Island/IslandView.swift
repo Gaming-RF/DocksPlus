@@ -1,4 +1,4 @@
-// Island drawing: closed pill (top activity or the time) and the open panel with Home, Timer, Clipboard, Notes tabs.
+// Island drawing: closed pill (top activity or the time) and the open panel; tab bodies here and in IslandTabs.
 
 import SwiftUI
 
@@ -37,7 +37,7 @@ struct IslandView: View {
 
     private var panel: some View {
         VStack(alignment: .leading, spacing: DPTokens.Space.m) {
-            HStack(spacing: DPTokens.Space.xs) {
+            ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: DPTokens.Space.xs) {
                 ForEach(model.tabs, id: \.self) { t in
                     Button { model.tab = t } label: {
                         Text(Self.title(t)).font(.caption.weight(.semibold))
@@ -46,12 +46,17 @@ struct IslandView: View {
                     }
                     .buttonStyle(.plain)
                 }
-            }
+            } }
             Group {
                 switch model.tab {
                 case "timer": TimersMenu().padding(-DPTokens.Space.m)
                 case "clipboard": clipboard
                 case "notes": NoteEditor(model: model)
+                case "keep_awake": KeepAwakeTab()
+                case "stats": StatsTab(model: model)
+                case "shelf": ShelfTab(model: model)
+                case "downloads": DownloadsTab(model: model)
+                case "color_picker": ColourTab(model: model)
                 default: home
                 }
             }

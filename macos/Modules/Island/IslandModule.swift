@@ -25,6 +25,7 @@ final class IslandModule: MacModule {
 
     func stop() {
         CoreStore.shared.tickHolds -= 1
+        model.unload()
         bag.removeAll()
         panel?.close()
         panel = nil
@@ -34,7 +35,7 @@ final class IslandModule: MacModule {
 @MainActor
 final class IslandPanel: NSPanel {
     static let closed = CGSize(width: 220, height: 0) // height: the menu bar's
-    static let opened = CGSize(width: 460, height: 250)
+    static let opened = CGSize(width: 520, height: 260)
 
     init(model: IslandModel) {
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -65,61 +66,5 @@ final class IslandPanel: NSPanel {
             animator().setFrame(frame, display: true)
         }
         if !open, isKeyWindow { resignKey() }
-    }
-}
-
-@MainActor
-final class IslandModel: ObservableObject {
-    /// Tabs this shell draws, in catalog/island-tabs.toml order; others in island.state wait for macOS views.
-    static let drawn = ["home", "timer", "clipboard", "notes"]
-
-    @Published var open = false
-    @Published var tab = "home"
-    @Published private(set) var tabs: [String] = ["home"]
-    @Published private(set) var activities: [DPActivity] = []
-    @Published private(set) var clips: [DPClipItem] = []
-    @Published var note: DPNote?
-    private var closeWork: DispatchWorkItem?
-
-    func load() {
-        let core = CoreStore.shared
-        if let s = core.call({ try $0.islandState() }) { setTabs(s.tabs) }
-        activities = core.call { try $0.islandActivities() } ?? []
-        note = core.call { try $0.noteList() }?.first
-        clips = core.call { try $0.clipboardList(query: "", filter: "all", limit: 6) } ?? []
-    }
-
-    func on(_ e: DPEvent) {
-        switch e {
-        case .islandState(let s): setTabs(s.tabs)
-        case .islandActivities(let p): activities = p.activities
-        case .noteChanged(let n) where note == nil || note?.id == n.id: note = n
-        case .clipboardAdded, .clipboardChanged, .clipboardRemoved, .clipboardCleared:
-            clips = CoreStore.shared.call { try $0.clipboardList(query: "", filter: "all", limit: 6) } ?? []
-        default: break
-        }
-    }
-
-    private func setTabs(_ shown: [String]) {
-        tabs = ["home"] + shown.filter { $0 != "home" && IslandModel.drawn.contains($0) }
-        if !tabs.contains(tab) { tab = "home" }
-    }
-
-    /// Hover in opens at once; hover out closes after a short grace so a diagonal exit does not flicker.
-    func hover(_ inside: Bool) {
-        closeWork?.cancel()
-        if inside { open = true; return }
-        let work = DispatchWorkItem { [weak self] in self?.open = false }
-        closeWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: work)
-    }
-
-    func saveNote(_ body: String) {
-        let core = CoreStore.shared
-        if let n = note {
-            note = core.call { try $0.noteUpdate(id: n.id, body: body) } ?? n
-        } else if !body.isEmpty {
-            note = core.call { try $0.noteCreate(body: body) }
-        }
     }
 }

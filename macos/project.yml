@@ -31,6 +31,7 @@ targets:
       path: build/Info.plist
       properties:
         LSUIElement: true
+        NSCameraUsageDescription: Mirror shows your camera while its card is open.
         CFBundleDisplayName: DockPlus
         DPAppGroup: $(TeamIdentifierPrefix)io.github.gaming-rf.dockplus   # must equal the entitlement below; read by CoreStore
         SUFeedURL: https://gaming-rf.github.io/DocksPlus/appcast.xml

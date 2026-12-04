@@ -1,4 +1,4 @@
-// Clipboard history panel: floating search field + list; Return or click pastes, Esc closes.
+// Clipboard history panel: search, filter pills (Tab), list; Return / click pastes, ⌘P pins, ⌘⌫ forgets, Esc closes.
 
 import AppKit
 import SwiftUI
@@ -27,7 +27,8 @@ final class ClipPanel: NSPanel {
     func present(previous: NSRunningApplication?) {
         model.target = previous
         model.query = ""
-        model.reload()
+        model.filter = "all"
+        model.selected = 0
         center()
         makeKeyAndOrderFront(nil)
     }
@@ -39,6 +40,10 @@ final class ClipPanel: NSPanel {
 @MainActor
 final class ClipListModel: ObservableObject {
     @Published var query = "" { didSet { reload() } }
+    @Published var filter = "all" { didSet { reload() } }
+    /// Same pills as the GNOME window (clip-window.ts).
+    static let filters = [("all", "All"), ("pinned", "Pinned"), ("text", "Text"), ("link", "Links"),
+                          ("image", "Images"), ("file", "Files"), ("colour", "Colours"), ("code", "Code")]
     @Published private(set) var items: [DPClipItem] = []
     @Published var selected = 0
     var target: NSRunningApplication?
@@ -47,8 +52,28 @@ final class ClipListModel: ObservableObject {
     init(module: ClipModule) { self.module = module }
 
     func reload() {
-        items = CoreStore.shared.call { try $0.clipboardList(query: query, filter: "all", limit: 50) } ?? []
+        items = CoreStore.shared.call { try $0.clipboardList(query: query, filter: filter, limit: 50) } ?? []
+        selected = min(selected, max(items.count - 1, 0))
+    }
+
+    func nextFilter() {
+        let ids = Self.filters.map(\.0)
+        filter = ids[((ids.firstIndex(of: filter) ?? 0) + 1) % ids.count]
         selected = 0
+    }
+
+    func togglePin(_ i: Int) {
+        guard items.indices.contains(i) else { return }
+        let it = items[i]
+        CoreStore.shared.call { try $0.clipboardPin(id: it.id, pinboard: it.pinboard == nil ? "pinned" : nil) }
+        reload()
+    }
+
+    func forget(_ i: Int) {
+        guard items.indices.contains(i) else { return }
+        let id = items[i].id
+        CoreStore.shared.call { try $0.clipboardForget(id: id) }
+        reload()
     }
 
     func pick(_ i: Int) {
@@ -70,19 +95,43 @@ struct ClipListView: View {
                 .onSubmit { model.pick(model.selected); close() }
                 .onKeyPress(.downArrow) { model.selected = min(model.selected + 1, model.items.count - 1); return .handled }
                 .onKeyPress(.upArrow) { model.selected = max(model.selected - 1, 0); return .handled }
+                .onKeyPress(.tab) { model.nextFilter(); return .handled }
+                .onKeyPress(keys: ["p"]) { k in
+                    guard k.modifiers.contains(.command) else { return .ignored }
+                    model.togglePin(model.selected)
+                    return .handled
+                }
+                .onKeyPress(keys: [.delete]) { k in
+                    guard k.modifiers.contains(.command) else { return .ignored }
+                    model.forget(model.selected)
+                    return .handled
+                }
+            HStack(spacing: 4) {
+                ForEach(ClipListModel.filters, id: \.0) { f in
+                    Button { model.filter = f.0 } label: {
+                        Text(f.1).font(.caption).padding(.horizontal, 8).padding(.vertical, 3)
+                            .background(Capsule().fill(model.filter == f.0 ? Color.accentColor.opacity(0.35) : Color.secondary.opacity(0.12)))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
             ScrollViewReader { proxy in
                 List(Array(model.items.enumerated()), id: \.element.id) { i, item in
                     row(item)
                         .listRowBackground(i == model.selected ? Color.accentColor.opacity(0.25) : Color.clear)
                         .contentShape(Rectangle())
                         .onTapGesture { model.pick(i); close() }
+                        .contextMenu {
+                            Button(item.pinboard == nil ? "Pin" : "Unpin") { model.togglePin(i) }
+                            Button("Forget") { model.forget(i) }
+                        }
                         .id(i)
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
                 .onChange(of: model.selected) { _, i in proxy.scrollTo(i) }
             }
-            Text(model.items.isEmpty ? "Nothing copied yet" : "Return paste · ↑↓ choose · Esc close")
+            Text(model.items.isEmpty ? "Nothing copied yet" : "Return paste · Tab filter · ⌘P pin · ⌘⌫ forget · Esc close")
                 .font(.caption).foregroundStyle(.secondary)
         }
         .padding(DPTokens.Space.m)

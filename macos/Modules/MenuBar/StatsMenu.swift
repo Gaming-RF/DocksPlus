@@ -1,4 +1,4 @@
-// Menu Bar module: one NSStatusItem per stats item the core lists (cpu, memory), fed by the core's providers.
+// Menu Bar module: one NSStatusItem per stats item the core lists (cpu, memory) from the core's providers; ToolItems does the rest.
 
 import AppKit
 import Combine
@@ -6,22 +6,26 @@ import Combine
 @MainActor
 final class StatsMenu: MacModule {
     /// Items this shell can draw; the rest of catalog/menubar.toml has no macOS drawing yet.
-    private static let drawn = ["cpu", "memory"]
+    static let drawnIds = ["cpu", "memory"]
+    private static var drawn: [String] { drawnIds }
     private var items: [String: NSStatusItem] = [:]
     private var watched: Set<String> = []
     private var bag: AnyCancellable?
     private var cpu: DPCpuSample?
     private var mem: DPMemorySample?
+    private let tools = ToolItems()
 
     func start() {
         let core = CoreStore.shared
         bag = core.events.sink { [weak self] e in self?.on(e) }
+        tools.start()
         show(core.call { try $0.menubarItems() } ?? [])
     }
 
     func stop() {
         bag = nil
         show([])
+        tools.stop()
     }
 
     private func on(_ e: DPEvent) {
@@ -35,6 +39,7 @@ final class StatsMenu: MacModule {
 
     /// Adds / removes status items and provider watches to match `ids`.
     private func show(_ ids: [String]) {
+        tools.show(ids)
         let want = Set(ids.filter(StatsMenu.drawn.contains))
         for id in watched.subtracting(want) {
             if let item = items.removeValue(forKey: id) { NSStatusBar.system.removeStatusItem(item) }
