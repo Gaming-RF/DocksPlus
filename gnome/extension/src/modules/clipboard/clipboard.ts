@@ -25,6 +25,7 @@ export class ClipboardModule {
     /** The shell's own Super handler, blocked while double-tap is on (so one tap never flashes the overview). */
     private shellOverlay = 0;
     private tapId = 0;
+    private readonly selfTest: number[] = [];
 
     constructor(core: CoreClient, private readonly settings: Gio.Settings) {
         this.capture = new Capture(core);
@@ -38,6 +39,15 @@ export class ClipboardModule {
         this.overlayId = global.display.connect('overlay-key', () => this.onSuperTap());
         this.settingId = settings.connect(`changed::${DOUBLE_TAP_KEY}`, () => this.syncBlock());
         this.syncBlock();
+        // e2e: open the window twice (each logs how long it took to show: first use, then warm) and close it.
+        if (GLib.getenv('DOCKPLUS_E2E_TABS')) {
+            const at = (ms: number, f: () => void) =>
+                this.selfTest.push(GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => (f(), GLib.SOURCE_REMOVE)));
+            for (const t of [1000, 6000, 11000]) {
+                at(t, () => this.window.open());
+                at(t + 4000, () => this.window.close());
+            }
+        }
     }
 
     private blocked = false;
@@ -70,6 +80,7 @@ export class ClipboardModule {
         global.display.disconnect(this.overlayId);
         this.settings.disconnect(this.settingId);
         if (this.tapId) GLib.source_remove(this.tapId);
+        this.selfTest.splice(0).forEach(id => GLib.source_remove(id));
         if (this.blocked) GObject.signal_handler_unblock(global.display, this.shellOverlay);
         this.blocked = false;
         Main.wm.removeKeybinding(SHORTCUT_KEY);

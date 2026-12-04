@@ -151,8 +151,11 @@ password-manager guard, secrets, search, transforms, pins); daemon drops a clien
 3. Phase 3 gate: check focus on GNOME (typing in a window while hovering / opening the island never loses keys).
 4. Island on a real GNOME desktop: Lyrics, Color Picker, Keep Awake (does the screen stay on?), Up Next with a real
    calendar, mic / recording dots, Terminal typing, Mirror with a webcam (Ubuntu 24.04 lacks gstreamer1.0-gtk4).
-5. Phase 2 gate: real password-manager tests; clipboard window open < 80 ms on a real desktop. (10k-item search is
-   measured: 21-26 ms through clipboard.list in release, `cargo test --release -p dp-core --test clipboard_speed -- --ignored`.)
+5. Phase 2 gate: clipboard window open < 80 ms on a real desktop GPU. Measured so far: 10k-item search 21-26 ms
+   (`cargo test --release -p dp-core --test clipboard_speed -- --ignored`); the e2e opens the window with a full 1000-item
+   history and gates the warm open (58-89 ms in the software-rendered VM; the first open there takes ~6 s while llvmpipe
+   compiles shaders, which a GPU caches). KeePassXC tried on COSMIC in a Fedora VM (2026-12-04): its copy is on the
+   clipboard and never reaches history. Left: KeePassXC / 1Password / Bitwarden on a real GNOME desktop.
 6. COSMIC clipboard: `./install.sh --cosmic-shell`, log out/in, copy in a few apps, pick one from the island's
    Clipboard tab and paste (tried here with wl-copy; KeePassXC should never show up).
 7. macOS: CI now compiles the app (unsigned) and runs the core tests on macos-15. Needs a Mac: run it, then the menu

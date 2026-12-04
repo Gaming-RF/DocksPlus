@@ -72,7 +72,21 @@ timeout 8 "$BIN/dockplus" watch 2>/dev/null | grep -m1 -q '^provider.cpu ' || fa
 echo "menubar: provider.cpu samples flowing"
 
 # Phase 2 Clipboard: module on -> the extension captures a copy made in the headless shell.
+# A full history first (the default cap, 1000 items): the window opens once by itself under e2e and logs its time.
+# (adds need the module on; off and on again rebuilds it, so the timed open sees the full history).
 "$BIN/dockplus" module on clipboard
+i=0; while [ $i -lt 1000 ]; do echo "e2e history item $i with some words to search"; i=$((i+1)); done |
+    while read -r line; do "$BIN/dockplus" clipboard add "$line" >/dev/null; done
+"$BIN/dockplus" module off clipboard; sleep 0.5; "$BIN/dockplus" module on clipboard
+for _ in $(seq 20); do [ "$(grep -c "clipboard: window shown with [1-9]" "$E2E_T/shell.log")" -ge 3 ] && break; sleep 1; done
+OPEN_MS=$(grep -o 'window shown with [1-9][0-9]* rows in [0-9.]* ms' "$E2E_T/shell.log" | tail -1)
+[ -n "$OPEN_MS" ] || fail "clipboard: the window did not open"
+echo "clipboard: $OPEN_MS (every open: $(grep -o 'rows in [0-9.]* ms' "$E2E_T/shell.log" | awk '{print $3}' | tr '\n' ' '))"
+# The last open is gated: the first one after the 1000 adds also pays for draining their events.
+ms=$(echo "$OPEN_MS" | awk '{print int($(NF-1))}')
+# The target is 80 ms on a desktop GPU. Headless gnome-shell draws with llvmpipe, which compiles each new shader on
+# first use (first opens take seconds) and is slower after, so only the warm open is gated, with a software budget.
+[ "$ms" -le "${CLIP_OPEN_MS:-150}" ] || fail "clipboard: window took $ms ms to open (budget ${CLIP_OPEN_MS:-150} ms)"
 # Double-tap Super (on by default) holds the shell's own Super handler, so one tap never flashes the overview.
 for _ in 1 2 3 4 5; do grep -q 'shell Super handler held' "$E2E_T/shell.log" && break; sleep 1; done
 grep -q 'shell Super handler held' "$E2E_T/shell.log" || fail "clipboard: did not take over the Super key for double-tap"

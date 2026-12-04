@@ -20,6 +20,8 @@ const PILLS: [string, string][] = [
 const PAGE = 60;
 const WIDTH = 760;
 const SEARCH_DELAY_MS = 60;
+/** e2e: log how long open() takes to the first frame with the list drawn. */
+const TRACE = GLib.getenv('DOCKPLUS_E2E_TABS') !== null;
 const HINTS = 'Return paste · Ctrl+1–9 · Ctrl+K transform · Ctrl+P pin · Ctrl+C copy · Ctrl+Del forget · Tab filter';
 
 export class ClipWindow {
@@ -33,6 +35,7 @@ export class ClipWindow {
     private readonly preview: Preview;
     private items: ClipItem[] = [];
     private rows: ClipRow[] = [];
+    private openedAt = 0;
     private sel = 0;
     private filter = 'all';
     private searchId = 0;
@@ -55,6 +58,7 @@ export class ClipWindow {
 
     open(): void {
         if (this.isOpen || !this.core.up) return;
+        if (TRACE) this.openedAt = GLib.get_monotonic_time();
         const mon = Main.layoutManager.primaryMonitor!;
         const backdrop = new St.Widget({ reactive: true, x: 0, y: 0, width: global.stage.width, height: global.stage.height });
         backdrop.connect('button-press-event', (_a: unknown, ev: Clutter.Event) => {
@@ -95,6 +99,8 @@ export class ClipWindow {
         this.searchId = 0;
         if (this.grab) Main.popModal(this.grab);
         this.grab = null;
+        // The preview lives as long as the window object: keep it out of the destroy, or the next open adds a dead actor.
+        this.preview.actor.get_parent()?.remove_child(this.preview.actor);
         this.backdrop.destroy();
         this.backdrop = null;
         this.transforms = null;
@@ -142,10 +148,12 @@ export class ClipWindow {
         this.core.api.clipboardList({ query, filter: this.filter, limit: PAGE })
             .then(list => {
                 if (!this.isOpen) return;
+                const got = GLib.get_monotonic_time();
                 const keep = this.items[this.sel]?.id;
                 this.items = list;
                 this.render(query !== '');
                 this.select(Math.max(0, list.findIndex(i => i.id === keep)));
+                if (this.openedAt) this.traceShown(list.length, got, GLib.get_monotonic_time());
             })
             .catch(logError);
         this.core.api.clipboardState()
@@ -155,6 +163,18 @@ export class ClipWindow {
                 this.count.text = `${s.count} item${s.count === 1 ? '' : 's'}${paused}`;
             })
             .catch(logError);
+    }
+
+    private traceShown(rows: number, got: number, drawn: number): void {
+        const t0 = this.openedAt;
+        this.openedAt = 0;
+        const stage = global.stage as Clutter.Stage;
+        const id = stage.connect('after-paint', () => {
+            stage.disconnect(id);
+            const ms = (t: number) => ((t - t0) / 1000).toFixed(1);
+            console.log(`DockPlus clipboard: window shown with ${rows} rows in ${ms(GLib.get_monotonic_time())} ms (list ${ms(got)}, rows built ${ms(drawn)})`);
+        });
+        stage.queue_redraw();
     }
 
     private render(searching: boolean): void {
