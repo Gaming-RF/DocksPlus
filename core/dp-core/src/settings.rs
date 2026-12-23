@@ -6,6 +6,7 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 
 use crate::error::Error;
+use crate::private_files;
 pub use crate::settings_modules::{
     ClipboardSettings, MenuBarSettings, TilesSettings, UnlockSettings, WidgetInstance,
     WidgetOption, WidgetsSettings,
@@ -177,22 +178,19 @@ impl Default for Settings {
 
 impl Settings {
     /// Missing file = defaults; unknown keys are ignored so older builds can read newer files.
+    /// A broken file is set aside, its good sections kept (settings_recover.rs).
     pub fn load(path: &Path) -> Result<Self, Error> {
-        match std::fs::read_to_string(path) {
-            Ok(s) => toml::from_str(&s).map_err(|e| Error::Settings(e.to_string())),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Settings::default()),
-            Err(e) => Err(e.into()),
-        }
+        crate::settings_recover::load(path)
     }
 
     /// Writes atomically (temp file + rename).
     pub fn save(&self, path: &Path) -> Result<(), Error> {
         let body = toml::to_string_pretty(self).map_err(|e| Error::Settings(e.to_string()))?;
         if let Some(dir) = path.parent() {
-            std::fs::create_dir_all(dir)?;
+            private_files::create_dir(dir)?;
         }
         let tmp = path.with_extension("toml.tmp");
-        std::fs::write(&tmp, body)?;
+        private_files::write(&tmp, body.as_bytes())?;
         std::fs::rename(tmp, path)?;
         Ok(())
     }

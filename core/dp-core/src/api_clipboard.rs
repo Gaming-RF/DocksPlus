@@ -74,8 +74,11 @@ fn state(st: &State, now: i64) -> Result<Value, Error> {
     )
 }
 
-/// Deletes rows' blobs and turns them into clipboard.removed events.
+/// Wipes deleted rows off the disk, drops their blobs and turns them into clipboard.removed events.
 fn removed(st: &State, gone: Vec<(String, Option<String>)>) -> Events {
+    if !gone.is_empty() {
+        st.store.scrub();
+    }
     gone.into_iter()
         .map(|(id, blob)| {
             if let Some(b) = blob {

@@ -13,6 +13,7 @@ use crate::api_tools::AwakeState;
 use crate::bus::{Bus, Event, SubscriptionId};
 use crate::clock::now_ms;
 use crate::error::Error;
+use crate::private_files;
 use crate::provider_hub::{self, Hub};
 use crate::ring::Surfaces;
 use crate::scheduler;
@@ -136,12 +137,10 @@ impl Core {
         let dir = path.parent().unwrap_or(Path::new(".")).to_path_buf();
         let settings_path = dir.join("settings.toml");
         let settings = Settings::load(&settings_path)?;
-        Self::start(
-            Store::open(path)?,
-            settings,
-            Some(settings_path),
-            dir.join("clipboard"),
-        )
+        private_files::tighten(&settings_path);
+        let blob_dir = dir.join("clipboard");
+        private_files::tighten(&blob_dir);
+        Self::start(Store::open(path)?, settings, Some(settings_path), blob_dir)
     }
 
     /// For tests: nothing persists (blobs go to a fresh temp folder).

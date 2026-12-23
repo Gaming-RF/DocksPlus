@@ -6,6 +6,12 @@ island, Files). The human side (log in, enable the extension, one click in the w
 Phase 7 gate passes (scroll measured). Phase 8 passes on synthetic spoofs; real props are open (see Next).
 
 ## Done (phase 9)
+- Clipboard: forgotten, expired and cleared items are wiped from the disk (`secure_delete` + emptied write-ahead log;
+  older databases are rebuilt once at start). Database, settings and clipboard images are readable by the user only.
+- A broken settings.toml no longer stops the daemon: it is kept as `settings.bad-<time>.toml`, sections that still
+  parse are used, the rest goes back to defaults (`settings_recover.rs`; only logged, no shell shows it yet).
+- Commands widget: a command that leaves something in the background no longer holds a job slot, and the 120 s limit
+  now stops the command's children too (`job_output.rs`).
 - Island (GNOME): new tabs Lyrics (LRCLIB, synced line by line, no polling), Up Next (GNOME calendar: countdown,
   Join), Shelf (hold files; add from the clipboard or newest download, copy back as files), Clipboard (search after
   a click only), Color Picker (crosshair over the screen, copied as #rrggbb, shared recents), Keep Awake (daemon

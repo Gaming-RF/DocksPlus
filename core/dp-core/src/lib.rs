@@ -28,11 +28,13 @@ mod core;
 mod error;
 mod folders;
 pub mod objects;
+mod private_files;
 mod provider_hub;
 mod ring;
 mod scheduler;
 pub mod settings;
 mod settings_modules;
+mod settings_recover;
 mod store;
 
 pub use crate::activities::Activity;

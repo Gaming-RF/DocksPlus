@@ -3,13 +3,14 @@
 use std::path::{Path, PathBuf};
 
 use crate::error::Error;
+use crate::private_files;
 
 pub(crate) fn write(dir: &Path, hash: &str, bytes: &[u8]) -> Result<PathBuf, Error> {
-    std::fs::create_dir_all(dir)?;
+    private_files::create_dir(dir)?;
     let path = dir.join(format!("{hash}.png"));
     if !path.exists() {
         let tmp = dir.join(format!("{hash}.tmp"));
-        std::fs::write(&tmp, bytes)?;
+        private_files::write(&tmp, bytes)?;
         std::fs::rename(tmp, &path)?;
     }
     Ok(path)
