@@ -5,6 +5,7 @@ pub(crate) fn dist(a: (f64, f64), b: (f64, f64)) -> f64 {
 }
 
 /// Solves A x = b (n x n, partial pivoting). None when singular.
+#[allow(clippy::needless_range_loop)] // row and column indices read like the maths
 fn solve(mut a: Vec<Vec<f64>>, mut b: Vec<f64>) -> Option<Vec<f64>> {
     let n = b.len();
     for c in 0..n {
