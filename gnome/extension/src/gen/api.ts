@@ -130,6 +130,7 @@ export interface NowPlaying {
     can_next: boolean;
     can_prev: boolean;
     can_seek: boolean;
+    spotify_id: string;
 }
 
 export interface Activity {
@@ -438,6 +439,14 @@ export interface Lyrics {
     state: string;
     synced: boolean;
     lines: LyricLine[];
+    credit: string;
+    credit_url: string | null;
+}
+
+export interface LyricsSource {
+    spicy_lyrics: boolean;
+    saving: boolean;
+    problem: string | null;
 }
 
 export interface DeviceBattery {
@@ -633,6 +642,11 @@ export class Api {
     /** Fetch now-playing art that players give as https URLs (cached); off means no request for art at all. */
     islandSetRemoteArt(args: { on: boolean }): Promise<IslandState> {
         return this.call('island.set_remote_art', args) as Promise<IslandState>;
+    }
+
+    /** Keep the user's own Spicy Lyrics secret key (sl_sk_…) in the system keyring and use it; "" removes it. lyrics.source follows. */
+    lyricsSetKey(args: { key: string }): Promise<LyricsSource> {
+        return this.call('lyrics.set_key', args) as Promise<LyricsSource>;
     }
 
     /** Switch a little sign (catalog/island-tabs.toml sign) on or off; mic_camera cannot be turned off. */
@@ -991,9 +1005,14 @@ export class Api {
         return this.call('calendar.upcoming', args) as Promise<CalEvent[]>;
     }
 
-    /** Lyrics of the current track. The first ask for a track fetches them from LRCLIB (the only network call); lyrics.changed follows. */
+    /** Lyrics of the current track. The first ask for a track fetches them (LRCLIB, or Spicy Lyrics once the user gave a key); lyrics.changed follows. */
     lyricsNow(): Promise<Lyrics> {
         return this.call('lyrics.now', {}) as Promise<Lyrics>;
+    }
+
+    /** Where lyrics come from. The key itself is never returned. */
+    lyricsSource(): Promise<LyricsSource> {
+        return this.call('lyrics.source', {}) as Promise<LyricsSource>;
     }
 }
 
@@ -1035,6 +1054,7 @@ export interface Events {
     'colour.recent': { colours: string[] };
     'calendar.changed': { events: CalEvent[] };
     'lyrics.changed': Lyrics;
+    'lyrics.source': LyricsSource;
     'provider.devices': DevicesSample;
     'provider.downloads': DownloadsSample;
     'provider.ai_usage': AiUsageSample;

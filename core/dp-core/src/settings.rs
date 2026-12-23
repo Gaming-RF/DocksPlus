@@ -122,6 +122,8 @@ pub struct IslandSettings {
     pub signs_off: Vec<String>,
     /// Fetch now-playing art players give as https URLs (off: no network request for art).
     pub remote_art: bool,
+    /// The user gave a Spicy Lyrics key (kept in the system keyring, never here).
+    pub spicy_lyrics: bool,
 }
 
 impl Default for IslandSettings {
@@ -142,6 +144,7 @@ impl Default for IslandSettings {
             set: Some("everyday".into()),
             signs_off: vec![],
             remote_art: false,
+            spicy_lyrics: false,
         }
     }
 }

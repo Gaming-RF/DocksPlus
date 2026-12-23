@@ -132,6 +132,8 @@ pub const METHODS: &[&str] = &[
     "calendar.set_events",
     "calendar.upcoming",
     "lyrics.now",
+    "lyrics.source",
+    "lyrics.set_key",
     "stopwatch.start",
     "stopwatch.pause",
     "stopwatch.lap",

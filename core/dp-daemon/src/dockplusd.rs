@@ -4,7 +4,9 @@ mod art;
 mod awake;
 mod client_surfaces;
 mod jobs;
+mod keyring;
 mod lyrics;
+mod spicy_fetch;
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -87,8 +89,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let _ = art_tx.send(url);
     }));
     let (lyrics_tx, lyrics_rx) = tokio::sync::mpsc::unbounded_channel();
+    let key_tx = lyrics_tx.clone();
     core.set_lyrics_fetch(Arc::new(move |q| {
-        let _ = lyrics_tx.send(q);
+        let _ = lyrics_tx.send(lyrics::Ask::Track(q));
+    }));
+    core.set_lyrics_key_keeper(Arc::new(move |k| {
+        let _ = key_tx.send(lyrics::Ask::Key(k));
     }));
 
     let clients = ClientSurfaces::default();

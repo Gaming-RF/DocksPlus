@@ -148,6 +148,7 @@ pub struct NowPlaying {
     pub can_next: bool,
     pub can_prev: bool,
     pub can_seek: bool,
+    pub spotify_id: String,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -499,6 +500,15 @@ pub struct Lyrics {
     pub state: String,
     pub synced: bool,
     pub lines: Vec<LyricLine>,
+    pub credit: String,
+    pub credit_url: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct LyricsSource {
+    pub spicy_lyrics: bool,
+    pub saving: bool,
+    pub problem: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -801,6 +811,12 @@ impl Client {
     #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn island_set_remote_art(&self, on: bool) -> Result<IslandState, Error> {
         self.call_typed("island.set_remote_art", serde_json::json!({ "on": on })).await
+    }
+
+    /// Keep the user's own Spicy Lyrics secret key (sl_sk_…) in the system keyring and use it; "" removes it. lyrics.source follows.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn lyrics_set_key(&self, key: &str) -> Result<LyricsSource, Error> {
+        self.call_typed("lyrics.set_key", serde_json::json!({ "key": key })).await
     }
 
     /// Switch a little sign (catalog/island-tabs.toml sign) on or off; mic_camera cannot be turned off.
@@ -1236,10 +1252,16 @@ impl Client {
         self.call_typed("calendar.upcoming", serde_json::json!({ "limit": limit })).await
     }
 
-    /// Lyrics of the current track. The first ask for a track fetches them from LRCLIB (the only network call); lyrics.changed follows.
+    /// Lyrics of the current track. The first ask for a track fetches them (LRCLIB, or Spicy Lyrics once the user gave a key); lyrics.changed follows.
     #[allow(clippy::too_many_arguments)] // one argument per API arg
     pub async fn lyrics_now(&self) -> Result<Lyrics, Error> {
         self.call_typed("lyrics.now", serde_json::json!({  })).await
+    }
+
+    /// Where lyrics come from. The key itself is never returned.
+    #[allow(clippy::too_many_arguments)] // one argument per API arg
+    pub async fn lyrics_source(&self) -> Result<LyricsSource, Error> {
+        self.call_typed("lyrics.source", serde_json::json!({  })).await
     }
 }
 
@@ -1283,6 +1305,7 @@ pub enum Event {
     ColourRecent(ColourRecentPayload),
     CalendarChanged(CalendarChangedPayload),
     LyricsChanged(Lyrics),
+    LyricsSource(LyricsSource),
     ProviderDevices(DevicesSample),
     ProviderDownloads(DownloadsSample),
     ProviderAiUsage(AiUsageSample),
@@ -1337,6 +1360,7 @@ impl Event {
             "colour.recent" => serde_json::from_str(payload).ok().map(Event::ColourRecent),
             "calendar.changed" => serde_json::from_str(payload).ok().map(Event::CalendarChanged),
             "lyrics.changed" => serde_json::from_str(payload).ok().map(Event::LyricsChanged),
+            "lyrics.source" => serde_json::from_str(payload).ok().map(Event::LyricsSource),
             "provider.devices" => serde_json::from_str(payload).ok().map(Event::ProviderDevices),
             "provider.downloads" => serde_json::from_str(payload).ok().map(Event::ProviderDownloads),
             "provider.ai_usage" => serde_json::from_str(payload).ok().map(Event::ProviderAiUsage),

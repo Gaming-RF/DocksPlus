@@ -18,3 +18,4 @@ tokio.workspace = true
 serde_json.workspace = true
 futures-util = "0.3"
 ureq = { version = "2", features = ["json"] }
+secret-service = { version = "5", default-features = false, features = ["rt-tokio-crypto-rust"] }

@@ -1,5 +1,6 @@
 //! dockplus CLI: timers, modules, presets, menu bar items, clipboard, unlock doctor, provider samples, `watch`, raw `call`. Talks to dockplusd.
 
+mod cli_lyrics;
 mod cli_print;
 
 use cli_print::{now_ms, print_clip, print_presets, print_timer, print_unlock};
@@ -27,6 +28,7 @@ const USAGE: &str = "usage:
   dockplus clipboard list [query]           newest first, or best match
   dockplus clipboard add [text]             text, or stdin when omitted
   dockplus clipboard forget <id>|clear hour|today|all|pause <minutes>|resume
+  dockplus lyrics [key|forget-key]          where lyrics come from; key reads your Spicy Lyrics key from stdin
   dockplus provider <id> [count]            print samples (cpu, memory, processes, disk, net)
   dockplus preset [list|<id>|keep]          persona presets (first run), or apply one
   dockplus unlock [doctor|strictness <relaxed|standard|strict>]   face unlock state + Howdy checks
@@ -186,6 +188,7 @@ fn run(args: &[String]) -> Result<(), String> {
                 c => print_clip(&c),
             }
         }
+        ["lyrics", rest @ ..] => cli_lyrics::run(rest, call)?,
         ["clipboard", "forget", id] => {
             call("clipboard.forget", json!({"id": id}))?;
         }

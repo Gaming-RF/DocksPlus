@@ -42,6 +42,18 @@ pub struct NowPlaying {
     pub can_next: bool,
     pub can_prev: bool,
     pub can_seek: bool,
+    /// "" from other players.
+    pub spotify_id: String,
+}
+
+/// Spotify's track id from its MPRIS track id; "" for ads, episodes and other players.
+fn spotify_id(track_id: &str) -> String {
+    ["/com/spotify/track/", "spotify:track:"]
+        .iter()
+        .find_map(|p| track_id.strip_prefix(p))
+        .filter(|id| id.len() == 22 && id.bytes().all(|b| b.is_ascii_alphanumeric()))
+        .unwrap_or_default()
+        .to_string()
 }
 
 /// file:// URL -> local path. https art is fetched only when the user opts in (island.remote_art).
@@ -100,6 +112,7 @@ pub fn now_playing(r: &Raw, now_ms: i64) -> NowPlaying {
         can_next: r.can_next,
         can_prev: r.can_prev,
         can_seek: r.can_seek && r.length_us > 0,
+        spotify_id: spotify_id(&r.track_id),
     }
 }
 
@@ -193,6 +206,15 @@ mod tests {
         );
         assert!(n.playing && n.can_seek);
         assert_eq!(art_path("https://i.scdn.co/image/x"), None);
+    }
+
+    #[test]
+    fn spotify_ids() {
+        let id = "4PTG3Z6ehGkBFwjybzWkR8";
+        assert_eq!(spotify_id(&format!("/com/spotify/track/{id}")), id);
+        assert_eq!(spotify_id(&format!("spotify:track:{id}")), id);
+        assert_eq!(spotify_id("/com/spotify/ad/000000012c6a9b0c"), "");
+        assert_eq!(spotify_id("/org/mpris/MediaPlayer2/firefox"), "");
     }
 
     #[test]

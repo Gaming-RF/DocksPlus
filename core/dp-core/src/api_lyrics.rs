@@ -1,11 +1,12 @@
-//! API: lyrics.now — lyrics of the current track. The platform fetches them (LRCLIB) on first ask; LRC is parsed here.
+//! API: lyrics.now — lyrics of the current track. The platform fetches them (LRCLIB, or Spicy Lyrics with
+//! the user's own key, api_lyrics_key.rs) on first ask; LRC is parsed here.
 
 use std::sync::Arc;
 
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::api::{to_json, Outcome};
+use crate::api::{to_json, Events, Outcome};
 use crate::core::State;
 use crate::error::Error;
 
@@ -17,9 +18,13 @@ pub struct LyricsQuery {
     pub title: String,
     pub album: String,
     pub length_ms: u64,
+    /// "" unless the player is Spotify.
+    pub spotify_id: String,
+    /// Ask Spicy Lyrics first (the user gave a key).
+    pub spicy: bool,
 }
 
-/// Platform lyrics fetcher: starts a lookup and later calls `Core::set_lyrics(track, synced, plain)`.
+/// Platform lyrics fetcher: starts a lookup and later calls `Core::set_lyrics`.
 pub type LyricsFetch = Arc<dyn Fn(LyricsQuery) + Send + Sync>;
 
 /// Matches `type.LyricLine`.
@@ -36,6 +41,8 @@ pub struct Lyrics {
     pub state: &'static str,
     pub synced: bool,
     pub lines: Vec<LyricLine>,
+    pub credit: String,
+    pub credit_url: Option<String>,
 }
 
 impl Lyrics {
@@ -45,6 +52,8 @@ impl Lyrics {
             state,
             synced: false,
             lines: vec![],
+            credit: String::new(),
+            credit_url: None,
         }
     }
 }
@@ -108,6 +117,7 @@ pub fn from_answer(track: &str, synced: Option<&str>, plain: Option<&str>) -> Ly
             state: "found",
             synced: true,
             lines,
+            ..Lyrics::empty(track, "found")
         };
     }
     let lines: Vec<LyricLine> = plain
@@ -126,18 +136,32 @@ pub fn from_answer(track: &str, synced: Option<&str>, plain: Option<&str>) -> Ly
         state: "found",
         synced: false,
         lines,
+        ..Lyrics::empty(track, "found")
     }
 }
 
-pub(crate) fn dispatch(st: &mut State, method: &str, _args: Value) -> Result<Outcome, Error> {
+pub(crate) fn dispatch(st: &mut State, method: &str, args: Value) -> Result<Outcome, Error> {
     if method != "lyrics.now" {
-        return Err(Error::UnknownMethod(method.into()));
+        return crate::api_lyrics_key::dispatch(st, method, args);
     }
+    Ok(Outcome::reply(to_json(&now(st))))
+}
+
+/// The source changed: whoever shows lyrics gets them from the new one.
+pub(crate) fn ask_again(st: &mut State) -> Events {
+    if st.lyrics.take().is_none() {
+        return vec![]; // nobody asked yet
+    }
+    vec![("lyrics.changed", to_json(&now(st)))]
+}
+
+/// The current track's lyrics; the first ask for a track starts the lookup.
+fn now(st: &mut State) -> Lyrics {
     let Some(track) = track_key(st.media.as_ref()) else {
-        return Ok(Outcome::reply(to_json(&Lyrics::empty("", "off"))));
+        return Lyrics::empty("", "off");
     };
     if let Some(l) = st.lyrics.as_ref().filter(|l| l.track == track) {
-        return Ok(Outcome::reply(to_json(l)));
+        return l.clone();
     }
     let l = match st.lyrics_fetch.clone() {
         Some(fetch) => {
@@ -149,13 +173,15 @@ pub(crate) fn dispatch(st: &mut State, method: &str, _args: Value) -> Result<Out
                 title: s("title"),
                 album: s("album"),
                 length_ms: m["length_ms"].as_u64().unwrap_or(0),
+                spotify_id: s("spotify_id"),
+                spicy: st.settings.island.spicy_lyrics,
             });
             Lyrics::empty(&track, "fetching")
         }
         None => Lyrics::empty(&track, "none"),
     };
     st.lyrics = Some(l.clone());
-    Ok(Outcome::reply(to_json(&l)))
+    l
 }
 
 impl crate::core::Core {
@@ -164,12 +190,11 @@ impl crate::core::Core {
         self.shared.state.lock().unwrap().lyrics_fetch = Some(f);
     }
 
-    /// The fetcher's answer for `track`; emits lyrics.changed (dropped if the track changed meanwhile).
-    pub fn set_lyrics(&self, track: &str, synced: Option<&str>, plain: Option<&str>) {
-        let l = crate::api_lyrics::from_answer(track, synced, plain);
+    /// The fetcher's answer; emits lyrics.changed (dropped if the track changed meanwhile).
+    pub fn set_lyrics(&self, l: Lyrics) {
         {
             let mut st = self.shared.state.lock().unwrap();
-            if st.lyrics.as_ref().map(|l| l.track.as_str()) != Some(track) {
+            if st.lyrics.as_ref().map(|l| l.track.as_str()) != Some(l.track.as_str()) {
                 return;
             }
             st.lyrics = Some(l.clone());

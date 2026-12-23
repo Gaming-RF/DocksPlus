@@ -6,6 +6,9 @@ island, Files). The human side (log in, enable the extension, one click in the w
 Phase 7 gate passes (scroll measured). Phase 8 passes on synthetic spoofs; real props are open (see Next).
 
 ## Done (phase 9)
+- Lyrics: Spicy Lyrics as an optional first source with the user's own secret key (ADR 0008): Settings → Island → Lyrics
+  or `dockplus lyrics key`; kept in the system keyring, LRCLIB as fallback, credits shown in the tab and widget. Untried
+  with a real key. Next: word-by-word highlighting (`Syllable` timings), macOS Keychain.
 - Clipboard: forgotten, expired and cleared items are wiped from the disk (`secure_delete` + emptied write-ahead log;
   older databases are rebuilt once at start). Database, settings and clipboard images are readable by the user only.
 - A broken settings.toml no longer stops the daemon: it is kept as `settings.bad-<time>.toml`, sections that still

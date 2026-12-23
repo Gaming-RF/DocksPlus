@@ -137,7 +137,7 @@ fn on_this_day(i: &Inputs) -> Face {
 
 fn lyrics(size: &str, i: &Inputs) -> Face {
     let (Some(l), Some(m)) = (i.lyrics.as_ref(), i.media.as_ref()) else {
-        return text("No lyrics", "Play a song; lyrics come from LRCLIB");
+        return text("No lyrics", "Play a song and its lyrics show here");
     };
     if l["state"] != "found" {
         let why = match l["state"].as_str() {
@@ -179,7 +179,10 @@ fn lyrics(size: &str, i: &Inputs) -> Face {
             .filter(|t| !t.is_empty())
             .unwrap_or("♪")
             .into(),
-        detail: m["title"].as_str().unwrap_or_default().into(),
+        detail: match (m["title"].as_str(), l["credit"].as_str()) {
+            (t, Some(c)) if !c.is_empty() => format!("{} · {c}", t.unwrap_or_default()),
+            (t, _) => t.unwrap_or_default().into(),
+        },
         lines: lines
             .iter()
             .skip(at + 1)

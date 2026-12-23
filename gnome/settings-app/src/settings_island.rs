@@ -7,6 +7,7 @@ use dp_client::IslandState;
 
 use crate::settings_catalog::{here, island_sets, island_signs, island_tabs, title_case};
 use crate::settings_core::Ctx;
+use crate::settings_lyrics;
 use crate::settings_rows::{group, switch, Combo, Guard, Page};
 
 pub fn page(ctx: &Ctx) -> Page {
@@ -67,6 +68,8 @@ pub fn page(ctx: &Ctx) -> Page {
     );
     media_group.add(&remote_art);
     widget.add(&media_group);
+    let lyrics = settings_lyrics::rows(ctx);
+    widget.add(&lyrics.group);
     {
         let (c, g) = (ctx.clone(), guard.clone());
         remote_art.connect_active_notify(move |r| {
@@ -157,6 +160,7 @@ pub fn page(ctx: &Ctx) -> Page {
     let reload: Rc<dyn Fn()> = {
         let ctx = ctx.clone();
         Rc::new(move || {
+            (lyrics.reload)();
             let show = show.clone();
             ctx.call(
                 |cl| async move { cl.island_state().await },

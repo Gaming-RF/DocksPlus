@@ -18,7 +18,7 @@ fn page_for(e: &Event) -> &'static [&'static str] {
         Event::ModuleChanged(_) => &["general", "unlock"],
         Event::PresetState(_) => &["general", "dock", "island", "menubar"],
         Event::DockState(_) => &["dock"],
-        Event::IslandState(_) => &["island"],
+        Event::IslandState(_) | Event::LyricsSource(_) => &["island"],
         Event::MenubarItems(_) => &["menubar"],
         Event::TilesState(_) => &["tiles"],
         Event::WidgetsState(_) => &["widgets"],

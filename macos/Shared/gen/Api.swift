@@ -132,6 +132,7 @@ public struct DPNowPlaying: Codable, Equatable, Sendable {
     public let canNext: Bool
     public let canPrev: Bool
     public let canSeek: Bool
+    public let spotifyId: String
 }
 
 public struct DPActivity: Codable, Equatable, Sendable, Identifiable {
@@ -440,6 +441,14 @@ public struct DPLyrics: Codable, Equatable, Sendable {
     public let state: String
     public let synced: Bool
     public let lines: [DPLyricLine]
+    public let credit: String
+    public let creditUrl: String?
+}
+
+public struct DPLyricsSource: Codable, Equatable, Sendable {
+    public let spicyLyrics: Bool
+    public let saving: Bool
+    public let problem: String?
 }
 
 public struct DPDeviceBattery: Codable, Equatable, Sendable {
@@ -743,6 +752,12 @@ public struct DPApi {
     @discardableResult
     public func islandSetRemoteArt(on: Bool) throws -> DPIslandState {
         try run("island.set_remote_art", ["on": DPArg(on)])
+    }
+
+    /// Keep the user's own Spicy Lyrics secret key (sl_sk_…) in the system keyring and use it; "" removes it. lyrics.source follows.
+    @discardableResult
+    public func lyricsSetKey(key: String) throws -> DPLyricsSource {
+        try run("lyrics.set_key", ["key": DPArg(key)])
     }
 
     /// Switch a little sign (catalog/island-tabs.toml sign) on or off; mic_camera cannot be turned off.
@@ -1178,10 +1193,16 @@ public struct DPApi {
         try run("calendar.upcoming", ["limit": DPArg(limit)])
     }
 
-    /// Lyrics of the current track. The first ask for a track fetches them from LRCLIB (the only network call); lyrics.changed follows.
+    /// Lyrics of the current track. The first ask for a track fetches them (LRCLIB, or Spicy Lyrics once the user gave a key); lyrics.changed follows.
     @discardableResult
     public func lyricsNow() throws -> DPLyrics {
         try run("lyrics.now", [:])
+    }
+
+    /// Where lyrics come from. The key itself is never returned.
+    @discardableResult
+    public func lyricsSource() throws -> DPLyricsSource {
+        try run("lyrics.source", [:])
     }
 }
 
@@ -1224,6 +1245,7 @@ public enum DPEvent: Equatable, Sendable {
     case colourRecent(DPColourRecentPayload)
     case calendarChanged(DPCalendarChangedPayload)
     case lyricsChanged(DPLyrics)
+    case lyricsSource(DPLyricsSource)
     case providerDevices(DPDevicesSample)
     case providerDownloads(DPDownloadsSample)
     case providerAiUsage(DPAiUsageSample)
@@ -1277,6 +1299,7 @@ public enum DPEvent: Equatable, Sendable {
         case "colour.recent": return (try? dpDecoder.decode(DPColourRecentPayload.self, from: d)).map { .colourRecent($0) }
         case "calendar.changed": return (try? dpDecoder.decode(DPCalendarChangedPayload.self, from: d)).map { .calendarChanged($0) }
         case "lyrics.changed": return (try? dpDecoder.decode(DPLyrics.self, from: d)).map { .lyricsChanged($0) }
+        case "lyrics.source": return (try? dpDecoder.decode(DPLyricsSource.self, from: d)).map { .lyricsSource($0) }
         case "provider.devices": return (try? dpDecoder.decode(DPDevicesSample.self, from: d)).map { .providerDevices($0) }
         case "provider.downloads": return (try? dpDecoder.decode(DPDownloadsSample.self, from: d)).map { .providerDownloads($0) }
         case "provider.ai_usage": return (try? dpDecoder.decode(DPAiUsageSample.self, from: d)).map { .providerAiUsage($0) }

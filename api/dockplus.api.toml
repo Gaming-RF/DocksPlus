@@ -120,6 +120,7 @@ playing = "bool"
 can_next = "bool"
 can_prev = "bool"
 can_seek = "bool"
+spotify_id = "string"    # Spotify track id ("" from other players)
 
 [type.Activity]
 kind = "string"          # timer | now_playing | up_next | download | headphones | charging (catalog/island-tabs.toml activity_priority)
@@ -385,6 +386,13 @@ track = "string"         # "artist — title" the lyrics belong to
 state = "string"         # found | none | fetching | off (no track)
 synced = "bool"
 lines = "[LyricLine]"
+credit = "string"        # who to name next to the lyrics; "" = nobody
+credit_url = "?string"   # https page the credit links to
+
+[type.LyricsSource]
+spicy_lyrics = "bool"    # the user gave a Spicy Lyrics key: asked first, LRCLIB when it has nothing
+saving = "bool"          # a key is on its way into the keyring (an unlock prompt may be open)
+problem = "?string"      # no_keyring | locked | missing | refused (LRCLIB is used meanwhile)
 
 [type.DeviceBattery]
 name = "string"
@@ -560,6 +568,11 @@ returns = "IslandState"
 doc = "Fetch now-playing art that players give as https URLs (cached); off means no request for art at all."
 args = { on = "bool" }
 returns = "IslandState"
+
+[command."lyrics.set_key"]
+doc = "Keep the user's own Spicy Lyrics secret key (sl_sk_…) in the system keyring and use it; \"\" removes it. lyrics.source follows."
+args = { key = "string" }
+returns = "LyricsSource"
 
 [command."island.set_sign"]
 doc = "Switch a little sign (catalog/island-tabs.toml sign) on or off; mic_camera cannot be turned off."
@@ -923,9 +936,14 @@ args = { limit = "u32" }
 returns = "[CalEvent]"
 
 [query."lyrics.now"]
-doc = "Lyrics of the current track. The first ask for a track fetches them from LRCLIB (the only network call); lyrics.changed follows."
+doc = "Lyrics of the current track. The first ask for a track fetches them (LRCLIB, or Spicy Lyrics once the user gave a key); lyrics.changed follows."
 args = {}
 returns = "Lyrics"
+
+[query."lyrics.source"]
+doc = "Where lyrics come from. The key itself is never returned."
+args = {}
+returns = "LyricsSource"
 
 # ---- events (pushed to every shell) ----
 
@@ -1035,6 +1053,9 @@ payload = { events = "[CalEvent]" }
 
 [event."lyrics.changed"]
 payload = "Lyrics"
+
+[event."lyrics.source"]
+payload = "LyricsSource"
 
 [event."provider.devices"]
 payload = "DevicesSample"

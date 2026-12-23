@@ -1,13 +1,17 @@
-//! Lyrics: looks the current track up on LRCLIB (lrclib.net, the only network call DockPlus makes on its own).
+//! Lyrics: looks the current track up on LRCLIB (lrclib.net, the only network call DockPlus makes on its own), after
+//! Spicy Lyrics when the user gave a key (spicy_fetch.rs).
 
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
-use dp_core::{Core, LyricsQuery};
+use dp_core::{lrc_lyrics, Core, KeyChange, Lyrics, LyricsQuery};
 use tokio::sync::mpsc::UnboundedReceiver;
 
+use crate::keyring;
+use crate::spicy_fetch::{self, Spicy};
+
 const BASE: &str = "https://lrclib.net/api";
-const AGENT: &str = concat!(
+pub const AGENT: &str = concat!(
     "DockPlus/",
     env!("CARGO_PKG_VERSION"),
     " (https://github.com/Gaming-RF/DocksPlus)"
@@ -61,20 +65,124 @@ fn lookup(q: &LyricsQuery) -> Result<Option<Found>, String> {
     Ok(Some((s("syncedLyrics"), s("plainLyrics"))))
 }
 
+fn lrclib(q: &LyricsQuery) -> Lyrics {
+    let (synced, plain) = match lookup(q) {
+        Ok(found) => found.unwrap_or_default(),
+        Err(e) => {
+            eprintln!("dockplusd: lyrics: {e}");
+            (None, None)
+        }
+    };
+    lrc_lyrics(&q.track, synced.as_deref(), plain.as_deref())
+}
+
+/// What the core asks for, in order: a key change always lands before the lookups that follow it.
+pub enum Ask {
+    Track(LyricsQuery),
+    Key(KeyChange),
+}
+
+/// The optional source: its key once read, and until when it is left alone.
+#[derive(Default)]
+struct SpicySource {
+    key: Option<String>,
+    pause: Option<Instant>,
+}
+
+/// A refused key is tried again this much later (it may have been approved meanwhile).
+const REFUSED_PAUSE: Duration = Duration::from_secs(3600);
+
+/// How long an unlock prompt may stay open; lookups wait meanwhile.
+const PROMPT_WAIT: Duration = Duration::from_secs(120);
+
+impl SpicySource {
+    /// The key, unless there is none to use right now (the core hears why).
+    async fn key(&mut self, core: &Core) -> Option<String> {
+        if self.pause.is_some_and(|t| Instant::now() < t) {
+            return None;
+        }
+        if self.key.is_none() {
+            match keyring::load().await {
+                Ok(Some(k)) => self.key = Some(k),
+                Ok(None) => core.set_lyrics_problem(Some("missing")),
+                Err(why) => core.set_lyrics_problem(Some(why)),
+            }
+        }
+        self.key.clone()
+    }
+
+    async fn find(&mut self, core: &Core, q: &LyricsQuery) -> Option<Lyrics> {
+        let key = self.key(core).await?;
+        let q = q.clone();
+        let got =
+            tokio::task::spawn_blocking(move || spicy_fetch::lookup(spicy_fetch::BASE, &key, &q));
+        match got.await.unwrap_or_else(|e| Spicy::Failed(e.to_string())) {
+            Spicy::Found(l) => {
+                core.set_lyrics_problem(None);
+                return Some(l);
+            }
+            Spicy::Nothing => core.set_lyrics_problem(None),
+            Spicy::Refused => {
+                eprintln!("dockplusd: Spicy Lyrics refused the key");
+                self.pause = Some(Instant::now() + REFUSED_PAUSE);
+                core.set_lyrics_problem(Some("refused"));
+            }
+            Spicy::Busy(wait) => {
+                eprintln!(
+                    "dockplusd: Spicy Lyrics is busy, back in {} s",
+                    wait.as_secs()
+                );
+                self.pause = Some(Instant::now() + wait);
+            }
+            Spicy::Failed(e) => eprintln!("dockplusd: Spicy Lyrics: {e}"),
+        }
+        None
+    }
+
+    async fn change(&mut self, core: &Core, change: KeyChange) {
+        *self = SpicySource::default();
+        match change {
+            KeyChange::Save(key) => {
+                let kept = tokio::time::timeout(PROMPT_WAIT, keyring::save(&key))
+                    .await
+                    .unwrap_or(Err(keyring::LOCKED));
+                if kept.is_ok() {
+                    self.key = Some(key);
+                }
+                core.lyrics_key_saved(kept);
+            }
+            KeyChange::Forget => {
+                if let Err(why) = keyring::forget().await {
+                    core.set_lyrics_problem(Some(why));
+                }
+            }
+        }
+    }
+}
+
 /// Answers each lyrics.now miss; one lookup at a time, the core drops answers for a track no longer playing.
-pub async fn run(core: Arc<Core>, mut asks: UnboundedReceiver<LyricsQuery>) {
-    while let Some(q) = asks.recv().await {
-        let track = q.track.clone();
-        let got = tokio::task::spawn_blocking(move || lookup(&q)).await;
-        match got {
-            Ok(Ok(Some((synced, plain)))) => {
-                core.set_lyrics(&track, synced.as_deref(), plain.as_deref())
+pub async fn run(core: Arc<Core>, mut asks: UnboundedReceiver<Ask>) {
+    let mut spicy = SpicySource::default();
+    while let Some(ask) = asks.recv().await {
+        let q = match ask {
+            Ask::Key(change) => {
+                spicy.change(&core, change).await;
+                continue;
             }
-            Ok(Ok(None)) => core.set_lyrics(&track, None, None),
-            Ok(Err(e)) => {
-                eprintln!("dockplusd: lyrics: {e}");
-                core.set_lyrics(&track, None, None);
-            }
+            Ask::Track(q) => q,
+        };
+        let first = if q.spicy {
+            spicy.find(&core, &q).await
+        } else {
+            None
+        };
+        if let Some(l) = first.as_ref().filter(|l| l.synced) {
+            core.set_lyrics(l.clone());
+            continue;
+        }
+        // Nothing there, or words without timing: LRCLIB may have them in time with the song.
+        match tokio::task::spawn_blocking(move || lrclib(&q)).await {
+            Ok(l) => core.set_lyrics(first.filter(|_| !l.synced).unwrap_or(l)),
             Err(e) => eprintln!("dockplusd: lyrics task: {e}"),
         }
     }

@@ -46,7 +46,7 @@ fn song(playing: bool) -> Value {
     json!({
         "player": "org.mpris.MediaPlayer2.test", "app": "Test", "title": "Song", "artist": "Band",
         "album": "", "art_path": null, "art_url": "", "length_ms": 200000, "position_ms": 1000,
-        "position_at_ms": 1, "playing": playing, "can_next": true, "can_prev": true, "can_seek": true
+        "position_at_ms": 1, "playing": playing, "can_next": true, "can_prev": true, "can_seek": true, "spotify_id": ""
     })
 }
 
@@ -167,4 +167,74 @@ fn sets_and_hand_picked_tabs() {
     assert_eq!(picked["set"], Value::Null);
     assert!(c.call("island.set_tabs", r#"{"tabs":["nope"]}"#).is_err());
     assert!(c.call("island.apply_set", r#"{"set":"nope"}"#).is_err());
+}
+
+#[test]
+fn a_lyrics_key_goes_to_the_keyring_only() {
+    let d = tempfile::tempdir().unwrap();
+    let c = Core::open(&d.path().join("core.sqlite")).unwrap();
+    let log = recorder(&c);
+    let key = "sl_sk_test_0123456789";
+    let set = |k: &str| c.call("lyrics.set_key", &json!({ "key": k }).to_string());
+    assert!(set(key).is_err(), "no key store on this platform");
+
+    let kept = Arc::new(Mutex::new(vec![]));
+    let k = kept.clone();
+    c.set_lyrics_key_keeper(Arc::new(move |change| {
+        k.lock().unwrap().push(match change {
+            dp_core::KeyChange::Save(key) => key,
+            dp_core::KeyChange::Forget => String::new(),
+        })
+    }));
+    let asked = Arc::new(Mutex::new(vec![]));
+    let a = asked.clone();
+    c.set_lyrics_fetch(Arc::new(move |q| {
+        a.lock().unwrap().push((q.spicy, q.spotify_id))
+    }));
+    c.set_media(Some(
+        json!({"title": "T", "artist": "A", "spotify_id": "abc"}),
+    ));
+    let l = call(&c, "lyrics.now", json!({}));
+    assert_eq!(keys(&l), fields("Lyrics"));
+
+    for bad in ["sl_pk_0123456789", "nonsense", "sl_sk_with space 1"] {
+        let e = set(bad).unwrap_err().to_string();
+        assert!(!e.contains(bad), "{e}");
+    }
+    assert!(kept.lock().unwrap().is_empty());
+
+    set(&format!(" {key}\n")).unwrap();
+    let s = call(&c, "lyrics.source", json!({}));
+    assert_eq!(keys(&s), fields("LyricsSource"));
+    assert_eq!(
+        (&s["saving"], &s["spicy_lyrics"]),
+        (&json!(true), &json!(false))
+    );
+    c.lyrics_key_saved(Err("no_keyring"));
+    let s = last(&log, "lyrics.source").unwrap();
+    assert_eq!(
+        (&s["problem"], &s["spicy_lyrics"]),
+        (&json!("no_keyring"), &json!(false))
+    );
+
+    set(key).unwrap();
+    c.lyrics_key_saved(Ok(()));
+    let s = last(&log, "lyrics.source").unwrap();
+    assert_eq!(
+        (&s["problem"], &s["spicy_lyrics"]),
+        (&Value::Null, &json!(true))
+    );
+    c.set_lyrics_problem(Some("refused"));
+    set("").unwrap();
+    // Asked on first show, again with the key, again without it.
+    let want: Vec<_> = [false, true, false].map(|s| (s, "abc".to_string())).into();
+    assert_eq!(*asked.lock().unwrap(), want);
+    assert_eq!(*kept.lock().unwrap(), [key, key, ""]);
+
+    let events = format!("{:?}", log.lock().unwrap());
+    assert!(!events.contains(key), "an event carried the key");
+    for f in std::fs::read_dir(d.path()).unwrap() {
+        let b = std::fs::read(f.unwrap().path()).unwrap();
+        assert!(!b.windows(key.len()).any(|w| w == key.as_bytes()));
+    }
 }

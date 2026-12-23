@@ -7,6 +7,7 @@ mod settings_dock;
 mod settings_dock_tiles;
 mod settings_general;
 mod settings_island;
+mod settings_lyrics;
 mod settings_menubar;
 mod settings_rows;
 mod settings_tiles;

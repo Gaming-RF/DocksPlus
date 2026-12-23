@@ -1,6 +1,7 @@
-// Island Lyrics tab: synced lyrics with the current line highlighted (LRCLIB via the core), or plain lyrics to scroll.
+// Island Lyrics tab: synced lyrics with the current line highlighted (fetched by the core), or plain lyrics to scroll; credits below.
 
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
@@ -21,6 +22,8 @@ export class LyricsTab implements Tab {
     private readonly lines = [label('', 'dp-island-lyric-dim'), label('', 'dp-island-lyric-now'), label('', 'dp-island-lyric-dim')];
     private readonly plain: St.ScrollView;
     private readonly plainList: St.BoxLayout;
+    /** Names the source (and who synced it) wherever its lyrics show; click opens their page. */
+    private readonly credit = new St.Button({ style_class: 'dp-island-lyric-credit', x_align: Clutter.ActorAlign.CENTER, visible: false });
     private readonly subs = new Subs();
     private lyrics: Lyrics | null = null;
     private now: NowPlaying | null = null;
@@ -38,6 +41,11 @@ export class LyricsTab implements Tab {
         this.plainList = list;
         this.actor.add_child(this.synced);
         this.actor.add_child(this.plain);
+        this.credit.connect('clicked', () => {
+            const url = this.lyrics?.credit_url;
+            if (url) Gio.AppInfo.launch_default_for_uri_async(url, null, null, null);
+        });
+        this.actor.add_child(this.credit);
         this.subs.add(core.on('lyrics.changed', l => this.show(l)));
         this.subs.add(core.on('media.changed', ({ now }) => { this.now = now; this.load(); }));
         this.subs.add(() => this.stopTick());
@@ -51,6 +59,9 @@ export class LyricsTab implements Tab {
     private show(l: Lyrics): void {
         this.lyrics = l;
         this.shown = -2;
+        this.credit.label = l.credit;
+        this.credit.visible = l.credit !== '';
+        this.credit.reactive = this.credit.can_focus = l.credit_url !== null;
         const say = (text: string) => {
             this.lines[0].text = this.lines[2].text = '';
             this.lines[1].text = text;

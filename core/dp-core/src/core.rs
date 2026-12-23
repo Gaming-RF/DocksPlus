@@ -41,6 +41,7 @@ pub(crate) struct State {
     /// Lyrics of the last asked-for track, and the platform fetcher.
     pub lyrics: Option<Lyrics>,
     pub lyrics_fetch: Option<LyricsFetch>,
+    pub lyrics_key: crate::api_lyrics_key::KeyState,
     /// Accessory name -> when it was first seen connected (the headphones activity shows briefly).
     pub device_seen: std::collections::BTreeMap<String, i64>,
     /// The app in focus since when (screen time); written to the usage table when focus moves.
@@ -76,6 +77,7 @@ impl State {
             calendar: vec![],
             lyrics: None,
             lyrics_fetch: None,
+            lyrics_key: Default::default(),
             device_seen: Default::default(),
             focus: None,
             jobs: Default::default(),
@@ -176,6 +178,7 @@ impl Core {
             calendar: vec![],
             lyrics: None,
             lyrics_fetch: None,
+            lyrics_key: Default::default(),
             device_seen: Default::default(),
             focus: None,
             jobs: Default::default(),
