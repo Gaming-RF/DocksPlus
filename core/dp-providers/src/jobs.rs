@@ -1,11 +1,12 @@
 //! Widget job runners (blocking, run off the core thread): git status, URL checks, `gh api`, and the user's commands.
 
-use std::io::Read;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
+
+use crate::job_output::output;
 
 const GH_CONTRIB: &str =
     "query { viewer { contributionsCollection { contributionCalendar { totalContributions \
@@ -21,44 +22,6 @@ pub fn run(kind: &str, arg: &str, now_ms: i64) -> Value {
         "shell" => shell(arg, now_ms),
         _ => json!({ "error": format!("unknown job {kind}") }),
     }
-}
-
-/// Output of a command, killed after `limit`: (exit code, stdout, stderr).
-fn output(cmd: &mut Command, limit: Duration) -> Result<(i32, String, String), String> {
-    let mut child = cmd
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|e| e.to_string())?;
-    let (mut so, mut se) = (child.stdout.take().unwrap(), child.stderr.take().unwrap());
-    let out = std::thread::spawn(move || {
-        let mut s = String::new();
-        so.by_ref().take(256 * 1024).read_to_string(&mut s).ok();
-        s
-    });
-    let err = std::thread::spawn(move || {
-        let mut s = String::new();
-        se.by_ref().take(64 * 1024).read_to_string(&mut s).ok();
-        s
-    });
-    let start = Instant::now();
-    let code = loop {
-        if let Some(st) = child.try_wait().map_err(|e| e.to_string())? {
-            break st.code().unwrap_or(-1);
-        }
-        if start.elapsed() > limit {
-            child.kill().ok();
-            child.wait().ok();
-            return Err(format!("took longer than {} s", limit.as_secs()));
-        }
-        std::thread::sleep(Duration::from_millis(50));
-    };
-    Ok((
-        code,
-        out.join().unwrap_or_default(),
-        err.join().unwrap_or_default(),
-    ))
 }
 
 /// `git status --porcelain=v2 --branch` -> branch, ahead/behind and counts.
