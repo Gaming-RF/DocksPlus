@@ -10,6 +10,8 @@ Phase 7 gate passes (scroll measured). Phase 8 passes on synthetic spoofs; real 
   or `dockplus lyrics key`; kept in the system keyring, LRCLIB as fallback, credits shown in the tab and widget. Untried
   with a real key. The tab lights the current line up word by word (`LyricLine.words`, Spicy Lyrics only: LRCLIB has line
   times). Next: macOS Keychain.
+- Clipboard window: a burst of events (many copies, a clean-up) while it is open reloads the list in batches; it used to
+  rebuild it per event and could freeze the shell for seconds. e2e gates it.
 - Clipboard: forgotten, expired and cleared items are wiped from the disk (`secure_delete` + emptied write-ahead log;
   older databases are rebuilt once at start). Database, settings and clipboard images are readable by the user only.
 - A broken settings.toml no longer stops the daemon: it is kept as `settings.bad-<time>.toml`, sections that still

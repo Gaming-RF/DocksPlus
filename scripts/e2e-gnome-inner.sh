@@ -82,7 +82,10 @@ for _ in $(seq 20); do [ "$(grep -c "clipboard: window shown with [1-9]" "$E2E_T
 OPEN_MS=$(grep -o 'window shown with [1-9][0-9]* rows in [0-9.]* ms' "$E2E_T/shell.log" | tail -1)
 [ -n "$OPEN_MS" ] || fail "clipboard: the window did not open"
 echo "clipboard: $OPEN_MS (every open: $(grep -o 'rows in [0-9.]* ms' "$E2E_T/shell.log" | awk '{print $3}' | tr '\n' ' '))"
-# The last open is gated: the first one after the 1000 adds also pays for draining their events.
+# The first open lands in the middle of the 1000 adds: it may wait, but their events must not freeze the shell for seconds.
+SLOW=$(grep -o 'rows in [0-9.]* ms' "$E2E_T/shell.log" | awk '$3 > 3000 {print $3; exit}')
+[ -z "$SLOW" ] || fail "clipboard: a burst of copies held the window up for $SLOW ms (budget 3000 ms)"
+# The last open is the timing gate.
 ms=$(echo "$OPEN_MS" | awk '{print int($(NF-1))}')
 # The target is 80 ms on a desktop GPU. Headless gnome-shell draws with llvmpipe, which compiles each new shader on
 # first use (first opens take seconds) and is slower after, so only the warm open is gated, with a software budget.

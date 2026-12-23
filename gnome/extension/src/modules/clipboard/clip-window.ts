@@ -86,9 +86,10 @@ export class ClipWindow {
         this.entry.grab_key_focus();
         this.entry.clutter_text.connect('key-press-event', (_a: unknown, ev: Clutter.Event) => this.onKey(ev));
         this.entry.clutter_text.connect('text-changed', () => this.searchSoon());
-        const reload = () => this.reload();
+        // Batched: a burst of events (many copies, a clean-up) must not rebuild the list once per item.
+        const soon = () => { if (!this.searchId) this.searchSoon(); };
         this.offs = ['clipboard.added', 'clipboard.changed', 'clipboard.removed', 'clipboard.cleared']
-            .map(t => this.core.on(t as 'clipboard.added', reload));
+            .map(t => this.core.on(t as 'clipboard.added', soon));
         this.reload();
     }
 
