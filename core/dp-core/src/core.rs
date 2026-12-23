@@ -109,6 +109,8 @@ impl State {
 pub(crate) struct Shared {
     pub state: Mutex<State>,
     pub bus: Bus,
+    /// Held while island.activities is worked out and sent (activities::refresh); taken before `state`, never after.
+    pub activities_turn: Mutex<()>,
     /// Wakes the scheduler (timer or clipboard-expiry deadlines changed).
     pub wake: Condvar,
     /// Wakes the provider hub (watches changed).
@@ -189,6 +191,7 @@ impl Core {
         let shared = Arc::new(Shared {
             state: Mutex::new(state),
             bus: Bus::default(),
+            activities_turn: Mutex::new(()),
             wake: Condvar::new(),
             hub_wake: Condvar::new(),
             stop: AtomicBool::new(false),

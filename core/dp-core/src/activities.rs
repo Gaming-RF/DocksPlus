@@ -1,6 +1,8 @@
 //! Live activities for the island (timers, now playing, meeting, download, headphones, charging) in catalog priority; re-sent only on change.
 
+use std::cell::Cell;
 use std::collections::BTreeMap;
+use std::sync::PoisonError;
 
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -228,8 +230,32 @@ pub(crate) fn touches(topic: &str) -> bool {
         )
 }
 
-/// Recompute and emit island.activities if it differs from what was last sent.
+thread_local! {
+    /// This thread is sending island.activities: a listener that calls back into the core must not wait for itself.
+    static SENDING: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Recompute and emit island.activities if it differs from what was last sent. One thread at a time, sending included:
+/// otherwise a newer list could go out before an older one, or a call return before its event is out.
 pub(crate) fn refresh(shared: &Shared) {
+    if SENDING.get() {
+        return send(shared);
+    }
+    // Listeners run inside the turn; one that panics must not stop the island for good.
+    let turn = shared.activities_turn.lock();
+    let _turn = turn.unwrap_or_else(PoisonError::into_inner);
+    struct Done;
+    impl Drop for Done {
+        fn drop(&mut self) {
+            SENDING.set(false);
+        }
+    }
+    let _done = Done;
+    SENDING.set(true);
+    send(shared);
+}
+
+fn send(shared: &Shared) {
     let changed = {
         let mut st = shared.state.lock().unwrap();
         note_devices(&mut st, now_ms());
