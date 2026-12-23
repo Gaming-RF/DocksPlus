@@ -17,12 +17,13 @@ test:
     cargo test --workspace
     cd {{ext}} && npx tsc --noEmit
 
-# fmt check, clippy (deny warnings), generated files + map up to date
+# fmt check, clippy (deny warnings), generated files + map up to date, release version rules
 lint:
     cargo fmt --all --check
     cargo clippy --workspace --all-targets -- -D warnings
     cargo run -q -p dp-codegen -- --check
     scripts/map.sh --check
+    scripts/release-plan-test.sh
 
 # Regenerate gen/ folders (TS + Swift clients, tokens) and Swift UniFFI bindings
 gen:
@@ -136,6 +137,10 @@ package-deb:
 # Release: extensions.gnome.org zip into dist-pkg/
 package-ego:
     scripts/package-ego.sh
+
+# What the next automatic release would be: version + notes (docs/release.md)
+release-plan:
+    scripts/release-plan.sh /dev/stderr
 
 # Phase 9 gate: .deb -> empty HOME -> first run -> preset -> working setup, timed (< 2 min)
 clean-install: package-deb

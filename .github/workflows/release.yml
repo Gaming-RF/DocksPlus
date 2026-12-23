@@ -1,0 +1,74 @@
+# Automatic release: after CI passes on a push to main, publishes a GitHub release when there are new feat / fix / perf commits.
+# Version and notes come from the commit messages (scripts/release-plan.sh). Details: docs/release.md.
+name: release
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+concurrency: release   # one at a time, so two pushes can't take the same version
+
+jobs:
+  plan:
+    # Never for pull requests: a fork's branch can be called main too.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.workflow_run.head_sha }}", fetch-depth: 0, persist-credentials: false }
+      - id: plan
+        env: { SHA: "${{ github.event.workflow_run.head_sha }}" }
+        run: |
+          if [ "$(git rev-parse origin/main)" != "$SHA" ]; then
+              echo "main has moved on: its own CI run makes the release"
+              exit 0
+          fi
+          VERSION=$(scripts/release-plan.sh notes.md)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Release: ${VERSION:-none, no feat / fix / perf commits since the last one}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: steps.plan.outputs.version
+        uses: actions/upload-artifact@v4
+        with: { name: notes, path: notes.md }
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.workflow_run.head_sha }}", persist-credentials: false }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: extractions/setup-just@v2
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libadwaita-1-dev libgtk-4-bin libglib2.0-bin zip
+      - run: cd gnome/extension && npm ci
+      - run: scripts/set-version.sh "$VERSION"
+        env: { VERSION: "${{ needs.plan.outputs.version }}" }
+      - run: just clean-install   # builds the .deb and tries it from an empty home
+      - run: just package-ego
+      # GitHub changes the @ of the uuid in file names, which would break SHA256SUMS.
+      - run: cd dist-pkg && mv ./*.shell-extension.zip "dockplus_$VERSION.shell-extension.zip" && sha256sum -- *.deb *.zip | tee SHA256SUMS
+        env: { VERSION: "${{ needs.plan.outputs.version }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: packages, path: dist-pkg/, if-no-files-found: error }
+
+  # The only job that may write, and it runs no code from the repository.
+  publish:
+    needs: [plan, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true }
+      - run: gh release create "v$VERSION" --target "$SHA" --title "DockPlus $VERSION" --notes-file notes.md ./*.deb ./*.zip SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          SHA: ${{ github.event.workflow_run.head_sha }}

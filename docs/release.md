@@ -11,12 +11,28 @@ packages and runs the clean-install gate on every push.
 | Flathub (Files only) | `packaging/flatpak/io.github.gaming_rf.DockPlus.Files.yml` + cargo-sources.json | `flatpak-builder --user --install`, `appstreamcli validate` |
 | macOS | `scripts/release-mac.sh <version>` on the release Mac | Gatekeeper `spctl`, Sparkle update from the previous version |
 
-## Every release
-1. Bump `version` in `Cargo.toml`, `gnome/files-app/Cargo.toml`, `packaging/linux/dockplus.spec`, the metainfo `<release>`,
-   and `metadata.json` "version-name" if set.
-2. `just lint && just test && just e2e && just files-smoke && just cosmic-smoke && just clean-install`.
+## Automatic (GitHub releases)
+`.github/workflows/release.yml` runs after CI passes on a push to `main`. It looks at the commits since the last `vX.Y.Z` tag:
+
+| Commits | Next version |
+|---|---|
+| `feat:` | minor (0.1.0 → 0.2.0) |
+| only `fix:` / `perf:` | patch (0.1.0 → 0.1.1) |
+| `type!:` or a `BREAKING CHANGE:` footer | major (minor while at 0.x) |
+| only `docs:`, `chore:`, `ci:`, `test:`… | no release |
+
+It builds the .deb and the extension zip with that version, runs the clean-install gate, then tags the commit and publishes
+both with notes from the commit subjects and `SHA256SUMS`. The first release takes the version in `Cargo.toml`.
+- See what is next: `just release-plan` (needs the tags: `git fetch --tags`).
+- The version in the files is not bumped in git: the tag is what counts, `scripts/set-version.sh` writes it when building.
+- Going to 1.0.0 is a decision, so it is by hand: create that release on GitHub with the tag `v1.0.0`; later ones count from it.
+- If publishing fails, re-run the workflow's failed jobs on GitHub.
+
+## By hand
+1. rpm, Flathub and macOS: check out the tag, `scripts/set-version.sh X.Y.Z`, then build as in the table above; attach the
+   `.rpm` and DMG to the release and publish the appcast.
+2. extensions.gnome.org: upload the zip from the release.
 3. Translations: `just pot`; translators send `po/<lang>.po`, listed in `po/LINGUAS`; `node build.mjs` compiles them.
-4. Tag `vX.Y.Z`, attach `.deb`, `.rpm`, DMG, EGO zip; publish the appcast.
 
 ## One-time setup
 - Sparkle: `generate_keys` on the release Mac; put the public key in `macos/project.yml` (`SUPublicEDKey`).

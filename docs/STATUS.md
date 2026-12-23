@@ -67,6 +67,8 @@ Phase 7 gate passes (scroll measured). Phase 8 passes on synthetic spoofs; real 
   build.mjs compiles `po/*.po` into the extension. Welcome dialog strings are translatable; the rest is to do.
 - Packaging: `.deb` (built + checked here, 4.6 MB), rpm spec, Flathub manifest + AppStream metainfo (validated)
   for Files, EGO zip, macOS signing / notarisation / Sparkle script + Sparkle in project.yml. `docs/release.md`.
+- Automatic releases: CI green on `main` + new feat / fix / perf commits → version from the commits, .deb + extension zip,
+  GitHub release (`.github/workflows/release.yml`, `just release-plan`). rpm, Flathub and macOS stay by hand.
 - CI `release` job: builds the packages and runs the clean-install gate. e2e checks first run.
 
 ## Done (phase 8)
