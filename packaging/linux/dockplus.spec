@@ -3,7 +3,7 @@ Name:           dockplus
 Version:        0.1.0
 Release:        1%{?dist}
 Summary:        Dock, island, widgets, files, tiling and clipboard for GNOME
-License:        LicenseRef-Proprietary
+License:        GPL-3.0-or-later
 URL:            https://github.com/Gaming-RF/DocksPlus
 Source0:        %{name}-%{version}.tar.gz
 BuildRequires:  cargo rust nodejs npm gtk4-devel libadwaita-devel glib2-devel

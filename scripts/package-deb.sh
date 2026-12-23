@@ -24,6 +24,17 @@ install -Dm644 gnome/settings-app/data/io.github.gaming_rf.DockPlus.Settings.des
 install -Dm644 gnome/files-app/data/io.github.gaming_rf.DockPlus.Files.desktop "$STAGE/usr/share/applications/io.github.gaming_rf.DockPlus.Files.desktop"
 install -Dm644 gnome/files-app/data/io.github.gaming_rf.DockPlus.Files.metainfo.xml "$STAGE/usr/share/metainfo/io.github.gaming_rf.DockPlus.Files.metainfo.xml"
 install -Dm644 gnome/files-app/data/io.github.gaming_rf.DockPlus.Files.svg "$STAGE/usr/share/icons/hicolor/scalable/apps/io.github.gaming_rf.DockPlus.Files.svg"
+mkdir -p "$STAGE/usr/share/doc/dockplus"
+cat > "$STAGE/usr/share/doc/dockplus/copyright" <<'COPYRIGHT'
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: DockPlus
+Source: https://github.com/Gaming-RF/DocksPlus
+
+Files: *
+Copyright: 2026 Gaming-RF
+License: GPL-3.0-or-later
+ The full text is in /usr/share/common-licenses/GPL-3.
+COPYRIGHT
 install -Dm644 packaging/linux/pam/README.md "$STAGE/usr/share/doc/dockplus/face-unlock.md"
 mkdir -p "$STAGE/usr/share/gnome-shell/extensions"
 cp -r gnome/extension/dist "$STAGE/usr/share/gnome-shell/extensions/$UUID"

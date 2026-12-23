@@ -86,3 +86,7 @@ just cli timer start 5m Tea   # terminal 2
 just install                  # real install; log out and in, then enable the extension
 ```
 Read `AGENTS.md` first. What is done and what is next: `docs/STATUS.md`. How releases work: `docs/release.md`.
+
+## License
+DockPlus is free software under the [GNU General Public License, version 3 or later](LICENSE). You may use, change and
+share it; if you share a changed version, share its source under the same license.

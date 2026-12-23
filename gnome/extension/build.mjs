@@ -24,6 +24,7 @@ await build({
     logLevel: 'warning',
 });
 copyFileSync('metadata.json', 'dist/metadata.json');
+copyFileSync('../../LICENSE', 'dist/LICENSE');
 // Terminal / Mirror windows run as their own GJS process (VTE and the camera cannot live in the shell).
 mkdirSync('dist/popup', { recursive: true });
 copyFileSync('popup/dockplus-popup.js', 'dist/popup/dockplus-popup.js');

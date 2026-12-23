@@ -28,5 +28,5 @@ Name, icon, copy and artwork are original: never reuse ZincWolf names or assets.
 | Linux | COSMIC Epoch 1, Wayland | libcosmic applets + layer-shell surfaces (Rust) | Pop!_OS 24.04+, Fedora COSMIC; details `docs/plan/cosmic.md` |
 
 ## Open decisions
-See `docs/adr/`. Undecided: icon/logo, license+pricing, min macOS (14 vs 15), ship Mac Unlock,
+See `docs/adr/`. Undecided: icon/logo, pricing, min macOS (14 vs 15), ship Mac Unlock,
 Linux packaging of dockplusd, launch AI tools, lyrics default, Axon-OS preinstall.

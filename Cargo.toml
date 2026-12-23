@@ -7,7 +7,7 @@ members = ["core/dp-client", "core/dp-core", "core/dp-providers", "core/dp-clipb
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-license = "UNLICENSED" # open decision: docs/adr/0003-license.md
+license = "GPL-3.0-or-later"
 rust-version = "1.88"
 
 [workspace.dependencies]
