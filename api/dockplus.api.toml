@@ -377,9 +377,14 @@ end_ms = "i64"
 all_day = "bool"
 url = "?string"          # a meeting link found in the event (Join)
 
+[type.LyricWord]
+at_ms = "u64"
+text = "string"          # a word or syllable, with the space or bracket around it: all of a line's joined = its text
+
 [type.LyricLine]
 at_ms = "u64"            # 0 for every line when the lyrics are not synced
 text = "string"
+words = "[LyricWord]"    # empty when only the line's start is known
 
 [type.Lyrics]
 track = "string"         # "artist — title" the lyrics belong to

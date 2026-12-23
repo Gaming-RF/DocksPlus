@@ -16,6 +16,7 @@ import { DownloadsTab } from './tabs/downloads-tab.js';
 import { HomeTab } from './tabs/home-tab.js';
 import { KeepAwakeTab } from './tabs/keep-awake-tab.js';
 import { LyricsTab } from './tabs/lyrics-tab.js';
+import { lyricsSelfTest } from './tabs/lyrics-selftest.js';
 import { NotesTab } from './tabs/notes-tab.js';
 import { NowPlayingTab } from './tabs/now-playing-tab.js';
 import { PopupTab } from './tabs/popup-tab.js';
@@ -162,6 +163,7 @@ export class IslandPanel implements TabHost {
         }
         this.close();
         console.log(`DockPlus island: self-test built ${ok} of ${Object.keys(BUILT).length} tabs`);
+        lyricsSelfTest();
     }
 
     /** Called by a tab when the user clicks one of its text fields (only tabs with focus = true do). */

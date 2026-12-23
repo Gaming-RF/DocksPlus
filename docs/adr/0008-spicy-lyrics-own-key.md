@@ -19,4 +19,4 @@ So DockPlus ships no key. A user who has their own Server app can give its secre
 - Lyrics are kept in memory for the current track only.
 - Refused key: left alone for an hour. 429 / 503: `Retry-After`.
 
-Word timings (`Syllable`) are not used yet. The macOS app has no key store yet, so `lyrics.set_key` fails there.
+The macOS app has no key store yet, so `lyrics.set_key` fails there.

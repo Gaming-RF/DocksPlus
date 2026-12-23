@@ -1,4 +1,4 @@
-// Island Lyrics tab: synced lyrics with the current line highlighted (fetched by the core), or plain lyrics to scroll; credits below.
+// Island Lyrics tab: synced lyrics, the current line lit up word by word when the timing is known, or plain lyrics to scroll; credits below.
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -7,7 +7,10 @@ import St from 'gi://St';
 
 import { CoreClient } from '../../../core-client.js';
 import { Lyrics, NowPlaying } from '../../../gen/api.js';
+import { nextWordAt, wordMarkup } from './lyrics-words.js';
 import { Subs, Tab, label, logError, scrollList } from './tab.js';
+
+const TRACE = GLib.getenv('DOCKPLUS_E2E_TABS') !== null;
 
 /** Index of the line being sung at `pos` (last line whose stamp has passed); -1 before the first. */
 export function currentLine(l: Lyrics, pos: number): number {
@@ -29,6 +32,7 @@ export class LyricsTab implements Tab {
     private now: NowPlaying | null = null;
     private tickId = 0;
     private shown = -2;
+    private markup = '';
 
     constructor(private readonly core: CoreClient) {
         for (const l of this.lines) {
@@ -53,7 +57,11 @@ export class LyricsTab implements Tab {
     }
 
     private load(): void {
-        this.core.api.lyricsNow().then(this.subs.guard(l => this.show(l))).catch(logError);
+        this.core.api.lyricsNow().then(this.subs.guard(l => {
+            // A quick answer (lyrics.changed) can overtake this reply, which then still says "fetching": keep the answer.
+            const got = this.lyrics;
+            this.show(l.state === 'fetching' && got?.track === l.track ? got : l);
+        })).catch(logError);
     }
 
     private show(l: Lyrics): void {
@@ -64,7 +72,7 @@ export class LyricsTab implements Tab {
         this.credit.reactive = this.credit.can_focus = l.credit_url !== null;
         const say = (text: string) => {
             this.lines[0].text = this.lines[2].text = '';
-            this.lines[1].text = text;
+            this.setNow(GLib.markup_escape_text(text, -1));
         };
         this.synced.visible = l.state !== 'found' || l.synced;
         this.plain.visible = l.state === 'found' && !l.synced;
@@ -75,6 +83,14 @@ export class LyricsTab implements Tab {
         if (l.synced) return this.drawSynced();
         this.plainList.destroy_all_children();
         for (const line of l.lines) this.plainList.add_child(label(line.text || ' ', 'dp-island-lyric-plain'));
+    }
+
+    /** The middle line. Always as markup: plain text equal to what is shown would keep the old words' dimming. */
+    private setNow(markup: string): void {
+        if (markup === this.markup) return;
+        this.markup = markup;
+        this.lines[1].clutter_text.set_markup(markup);
+        if (TRACE) console.log(`DockPlus lyrics: now ${markup}`);
     }
 
     private position(): number {
@@ -88,21 +104,22 @@ export class LyricsTab implements Tab {
         if (!l?.synced) return;
         const pos = this.position();
         const i = currentLine(l, pos);
-        // No polling: wake exactly when the next line starts (only while playing).
+        const line = l.lines[i];
+        // No polling: wake exactly when the next word or line starts (only while playing).
         this.stopTick();
-        const next = l.lines[i + 1];
-        if (next && this.now?.playing) {
-            this.tickId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.max(50, next.at_ms - pos), () => {
+        const next = Math.min(l.lines[i + 1]?.at_ms ?? Infinity, line ? nextWordAt(line, pos) : Infinity);
+        if (next < Infinity && this.now?.playing) {
+            this.tickId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.max(16, next - pos), () => {
                 this.tickId = 0;
                 this.drawSynced();
                 return GLib.SOURCE_REMOVE;
             });
         }
+        this.setNow(line?.text ? wordMarkup(line, pos) : '♪');
         if (i === this.shown) return;
         this.shown = i;
         const at = (k: number) => (k >= 0 && k < l.lines.length ? l.lines[k].text || '♪' : '');
         this.lines[0].text = at(i - 1);
-        this.lines[1].text = i < 0 ? '♪' : at(i);
         this.lines[2].text = at(i + 1);
     }
 

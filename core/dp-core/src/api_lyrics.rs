@@ -27,11 +27,20 @@ pub struct LyricsQuery {
 /// Platform lyrics fetcher: starts a lookup and later calls `Core::set_lyrics`.
 pub type LyricsFetch = Arc<dyn Fn(LyricsQuery) + Send + Sync>;
 
+/// Matches `type.LyricWord`: a word or syllable; a line's words joined are its text.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct LyricWord {
+    pub at_ms: u64,
+    pub text: String,
+}
+
 /// Matches `type.LyricLine`.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct LyricLine {
     pub at_ms: u64,
     pub text: String,
+    /// Empty when only the line's start is known.
+    pub words: Vec<LyricWord>,
 }
 
 /// Matches `type.Lyrics`.
@@ -86,6 +95,7 @@ pub fn parse_lrc(lrc: &str) -> Vec<LyricLine> {
             out.push(LyricLine {
                 at_ms: ms,
                 text: rest.trim().to_string(),
+                words: vec![],
             });
         }
     }
@@ -126,6 +136,7 @@ pub fn from_answer(track: &str, synced: Option<&str>, plain: Option<&str>) -> Ly
         .map(|t| LyricLine {
             at_ms: 0,
             text: t.trim().into(),
+            words: vec![],
         })
         .collect();
     if lines.iter().all(|l| l.text.is_empty()) {

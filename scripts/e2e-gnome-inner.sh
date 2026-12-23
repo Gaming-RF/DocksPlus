@@ -116,6 +116,7 @@ TABS=$(grep -o "self-test built [0-9]* of [0-9]* tabs" "$E2E_T/shell.log" | tail
 set -- $TABS
 [ "$3" = "$5" ] || fail "island: $TABS"
 echo "island: $TABS"
+. "$E2E_ROOT/scripts/e2e-lyrics.sh"
 # A meeting within 10 minutes (reported like the shell's calendar feed does) is a live activity.
 "$BIN/dockplus" call calendar.set_events "{\"events\":[{\"id\":\"m\",\"title\":\"Standup https://meet.google.com/abc-defg-hij\",\"start_ms\":$(( $(date +%s) * 1000 + 300000 )),\"end_ms\":$(( $(date +%s) * 1000 + 900000 )),\"all_day\":false,\"url\":null}]}" >/dev/null
 "$BIN/dockplus" call island.activities | grep -q '"kind":"up_next"' || fail "island: a meeting in 5 min is not a live activity"

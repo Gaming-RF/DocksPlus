@@ -429,9 +429,15 @@ export interface CalEvent {
     url: string | null;
 }
 
+export interface LyricWord {
+    at_ms: number;
+    text: string;
+}
+
 export interface LyricLine {
     at_ms: number;
     text: string;
+    words: LyricWord[];
 }
 
 export interface Lyrics {

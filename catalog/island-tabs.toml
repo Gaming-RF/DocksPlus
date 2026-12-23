@@ -5,7 +5,7 @@
 tab = [
   { id = "home",        name = "Home",        does = "Time, week strip, battery, next meeting with Join", sets = ["everyday", "developer", "designer", "student", "minimal"], shells = ["gnome", "cosmic"] },
   { id = "now_playing", name = "Now Playing", does = "Glowing artwork, scrubber, controls",              sets = ["everyday", "designer", "minimal"], shells = ["gnome", "cosmic"] },
-  { id = "lyrics",      name = "Lyrics",      does = "Synced lyrics, current line highlighted",          sets = ["everyday"], shells = ["gnome"] },
+  { id = "lyrics",      name = "Lyrics",      does = "Synced lyrics, lit up line by line or word by word",          sets = ["everyday"], shells = ["gnome"] },
   { id = "timer",       name = "Timer",       does = "Shared timers; rings once in one app",             sets = ["everyday", "developer", "student", "minimal"], shells = ["gnome", "cosmic"] },
   { id = "battery",     name = "Battery",     does = "Status; charging is a live activity",              sets = ["everyday", "minimal"], shells = ["gnome"] },
   { id = "up_next",     name = "Up Next",     does = "Next meeting, countdown, Join",                    sets = ["everyday", "student"], shells = ["gnome"] },

@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use crate::api_lyrics::{LyricLine, Lyrics};
+use crate::api_lyrics::{LyricLine, LyricWord, Lyrics};
 
 /// Replies carry their data in `Body`.
 fn body(reply: &Value) -> &Value {
@@ -26,33 +26,51 @@ fn ms(v: &Value) -> Option<u64> {
     Some((s * 1000.0).round() as u64)
 }
 
-/// A vocal group's words: syllables joined, with a space wherever a word ends.
-fn words(group: &Value) -> String {
-    let mut out = String::new();
+/// A vocal group's syllables, with a space wherever a word ends (but not at the end). A syllable without a start goes
+/// with the one before; `from` is the line's start.
+fn words(group: &Value, from: u64) -> Vec<LyricWord> {
+    let mut at = ms(&group["StartTime"]).unwrap_or(from);
+    let mut out: Vec<LyricWord> = vec![];
+    let mut space = false;
     for s in group["Syllables"].as_array().into_iter().flatten() {
-        out.push_str(s["Text"].as_str().unwrap_or_default());
-        if s["IsPartOfWord"] != true {
-            out.push(' ');
+        let text = s["Text"].as_str().unwrap_or_default().trim();
+        at = ms(&s["StartTime"]).unwrap_or(at);
+        if !text.is_empty() {
+            if let Some(last) = out.last_mut().filter(|_| space) {
+                last.text.push(' ');
+            }
+            out.push(LyricWord {
+                at_ms: at,
+                text: text.into(),
+            });
         }
+        space = s["IsPartOfWord"] != true;
     }
-    out.trim().to_string()
+    out
 }
 
-/// One `Content` entry: start (when it has one) and text. Background vocals follow in brackets.
-fn line(v: &Value) -> (Option<u64>, String) {
+/// One `Content` or `Lines` entry: start (when it has one), text and timed words. Background vocals follow in brackets.
+fn line(v: &Value) -> (Option<u64>, String, Vec<LyricWord>) {
     let Some(lead) = v.get("Lead") else {
         let text = v["Text"].as_str().unwrap_or_default();
-        return (ms(&v["StartTime"]), text.trim().to_string());
+        return (ms(&v["StartTime"]), text.trim().to_string(), vec![]);
     };
     let start = ms(&lead["StartTime"]).or_else(|| ms(&lead["Syllables"][0]["StartTime"]));
-    let mut text = words(lead);
+    let mut all = words(lead, start.unwrap_or(0));
     for b in v["Background"].as_array().into_iter().flatten() {
-        let w = words(b);
-        if !w.is_empty() {
-            text = format!("{text} ({w})").trim().to_string();
+        let mut w = words(b, start.unwrap_or(0));
+        let Some(first) = w.first_mut() else { continue };
+        first.text.insert(0, '(');
+        if let Some(last) = w.last_mut() {
+            last.text.push(')');
         }
+        if let Some(last) = all.last_mut() {
+            last.text.push(' ');
+        }
+        all.append(&mut w);
     }
-    (start, text)
+    let text = all.iter().map(|w| w.text.as_str()).collect();
+    (start, text, if start.is_some() { all } else { vec![] })
 }
 
 /// Who to name wherever these lyrics show, and the uploader's page.
@@ -72,21 +90,22 @@ fn credit(b: &Value) -> (String, Option<String>) {
     (text, url.map(str::to_string))
 }
 
-/// `/v1/lyrics/{id}` -> lines. Word timings are read but only the line starts are kept for now.
+/// `/v1/lyrics/{id}` -> lines, with their words when the sync has them (`Type` Syllable).
 pub fn spicy_lyrics(track: &str, reply: &Value) -> Lyrics {
     let b = body(reply);
     let list = b.get("Content").unwrap_or(&b["Lines"]);
     let parsed: Vec<_> = list.as_array().into_iter().flatten().map(line).collect();
-    let synced = b["Type"] != "Static" && parsed.iter().any(|(start, _)| start.is_some());
+    let synced = b["Type"] != "Static" && parsed.iter().any(|(start, ..)| start.is_some());
     let mut last = 0;
     let mut lines: Vec<LyricLine> = parsed
         .into_iter()
-        .filter(|(_, text)| !text.is_empty() || !synced)
-        .map(|(start, text)| {
+        .filter(|(_, text, _)| !text.is_empty() || !synced)
+        .map(|(start, text, words)| {
             last = start.unwrap_or(last); // a line without a start stays with the one before
             LyricLine {
                 at_ms: if synced { last } else { 0 },
                 text,
+                words,
             }
         })
         .collect();
@@ -124,13 +143,29 @@ mod tests {
         "Content": [
             {"Type": "Vocal", "Lead": {"StartTime": 1.2345, "Syllables": [
                 {"Text": "Hel", "StartTime": 1.2345, "IsPartOfWord": true},
-                {"Text": "lo"}, {"Text": "there"}]},
-             "Background": [{"Syllables": [{"Text": "oh"}, {"Text": "yes"}]}]},
+                {"Text": "lo", "StartTime": 1.5}, {"Text": "there", "StartTime": 2}]},
+             "Background": [{"StartTime": 2.5, "Syllables": [{"Text": "oh"}, {"Text": "yes", "StartTime": 3}]}]},
             {"Type": "Vocal", "Lead": {"Syllables": [{"Text": "Bye", "StartTime": 4}]}}
         ]}});
         let l = spicy_lyrics("t", &r);
         assert!(l.synced);
         assert_eq!(got(&l), [(1235, "Hello there (oh yes)"), (4000, "Bye")]);
+        let w = l.lines[0].words.iter();
+        let w: Vec<_> = w.map(|w| (w.at_ms, w.text.as_str())).collect();
+        assert_eq!(
+            w,
+            [
+                (1235, "Hel"),
+                (1500, "lo "),
+                (2000, "there "),
+                (2500, "(oh "),
+                (3000, "yes)")
+            ]
+        );
+        for line in &l.lines {
+            let joined: String = line.words.iter().map(|w| w.text.as_str()).collect();
+            assert_eq!(joined, line.text);
+        }
         assert_eq!(l.credit, "Spicy Lyrics · synced by bo, uploaded by ada");
         assert_eq!(
             l.credit_url.as_deref(),

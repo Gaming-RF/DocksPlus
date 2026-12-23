@@ -50,7 +50,8 @@ Never takes keyboard focus unless a text field is clicked; works on notch, non-n
 - Phase 9 (GNOME): Lyrics, Up Next, Shelf, Clipboard, Color Picker, Keep Awake, Downloads, Devices tabs;
   meeting / download / headphones activities; mic, camera (GNOME 47+ indicator), screen-recording dots;
   connectivity and Do Not Disturb signs. Up Next reads the date menu's loaded range (the shown month), never
-  changes it. Lyrics: LRCLIB (or Spicy Lyrics first, with the user's own key: ADR 0008) only when the tab asks, the next line is a one-shot timeout (no polling).
+  changes it. Lyrics: LRCLIB (or Spicy Lyrics first, with the user's own key: ADR 0008) only when the tab asks,
+  lit up word by word when the source has word times; the next word or line is a one-shot timeout (no polling).
   Shelf: shells can't take drops from apps (Wayland DnD stops at the compositor), so files come from the clipboard.
 - AI Usage reads local logs only (provider `ai_usage`). Terminal and Mirror are a GJS helper process
   (`gnome/extension/popup/dockplus-popup.js`) the island pins under the pill (`popup-window.ts`).

@@ -431,9 +431,15 @@ public struct DPCalEvent: Codable, Equatable, Sendable, Identifiable {
     public let url: String?
 }
 
+public struct DPLyricWord: Codable, Equatable, Sendable {
+    public let atMs: UInt64
+    public let text: String
+}
+
 public struct DPLyricLine: Codable, Equatable, Sendable {
     public let atMs: UInt64
     public let text: String
+    public let words: [DPLyricWord]
 }
 
 public struct DPLyrics: Codable, Equatable, Sendable {
